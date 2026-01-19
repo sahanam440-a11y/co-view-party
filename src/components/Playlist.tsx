@@ -262,8 +262,9 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
         </div>
       )}
 
-      <ScrollArea className="flex-1">
-        <div className="p-2 pr-4">
+      {/* Playlist items (native scroll on mobile to avoid scrollbar overlay blocking taps) */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="p-2">
           {filteredItems.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Music className="h-12 w-12 mx-auto mb-2 opacity-50" />
@@ -278,9 +279,18 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center gap-2 p-2 group hover:bg-muted/50 transition-colors ${
-                      isPlaying ? 'bg-primary/10 border-l-2 border-primary' : ''
+                    className={`flex items-center gap-2 p-2 transition-colors touch-manipulation ${
+                      isPlaying ? 'bg-primary/10 border-l-2 border-primary' : 'hover:bg-muted/50'
                     }`}
+                    onClick={() => onPlay(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onPlay(item);
+                      }
+                    }}
                   >
                     {/* Thumbnail */}
                     <div className="w-16 h-10 md:w-24 md:h-14 bg-muted flex-shrink-0 overflow-hidden relative">
@@ -289,6 +299,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                           src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
                           alt={item.video_title}
                           className="w-full h-full object-cover"
+                          loading="lazy"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
@@ -306,14 +317,14 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                       )}
                     </div>
 
-                    {/* Buttons container */}
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      {/* Play button */}
+                    {/* Buttons (stack on mobile to avoid overlap) */}
+                    <div className="flex flex-col sm:flex-row items-center gap-1 flex-shrink-0">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
+                        aria-label={`Play ${item.video_title}`}
+                        className="h-7 w-7 sm:h-8 sm:w-8 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -323,12 +334,12 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                         <Play className="h-4 w-4 fill-current" />
                       </Button>
 
-                      {/* Delete button */}
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
+                        aria-label={`Remove ${item.video_title} from playlist`}
+                        className="h-7 w-7 sm:h-8 sm:w-8 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -344,7 +355,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
             </div>
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 };

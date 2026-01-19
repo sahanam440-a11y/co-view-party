@@ -99,6 +99,7 @@ export const YouTubePlayer = ({
         videoId,
         playerVars: {
           autoplay: 1,
+          playsinline: 1,
           controls: 0,
           disablekb: 1,
           modestbranding: 1,
@@ -272,7 +273,7 @@ export const YouTubePlayer = ({
       </div>
 
       {/* Controls overlay */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/90 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/90 to-transparent p-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
         {/* Progress bar */}
         <div className="mb-3">
           <Slider
