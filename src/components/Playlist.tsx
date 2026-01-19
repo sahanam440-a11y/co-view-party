@@ -279,21 +279,12 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                 return (
                   <div
                     key={item.id}
-                    className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-2 p-2 transition-colors touch-manipulation ${
+                    className={`relative flex items-center gap-2 p-2 transition-colors ${
                       isPlaying ? 'bg-primary/10 border-l-2 border-primary' : 'hover:bg-muted/50'
                     }`}
-                    onClick={() => onPlay(item)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onPlay(item);
-                      }
-                    }}
                   >
                     {/* Thumbnail */}
-                    <div className="w-16 h-10 md:w-24 md:h-14 bg-muted flex-shrink-0 overflow-hidden relative">
+                    <div className="w-16 h-10 md:w-20 md:h-12 bg-muted flex-shrink-0 overflow-hidden">
                       {videoId ? (
                         <img
                           src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
@@ -303,29 +294,30 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Music className="h-6 w-6 text-muted-foreground" />
+                          <Music className="h-5 w-5 text-muted-foreground" />
                         </div>
                       )}
                     </div>
 
                     {/* Title & Info */}
-                    <div className="min-w-0 overflow-hidden">
+                    <div className="flex-1 min-w-0 overflow-hidden">
                       <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
                       {isPlaying && <span className="text-xs text-primary font-medium">Now Playing</span>}
                     </div>
 
-                    {/* Actions (fixed width so buttons never overlap / clip on mobile) */}
-                    <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-10 flex-shrink-0">
+                    {/* Actions - horizontal layout */}
+                    <div className="flex items-center gap-1 flex-shrink-0">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         aria-label={`Play ${item.video_title}`}
-                        className="h-8 w-8 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
+                        className="h-9 w-9 text-primary hover:text-primary hover:bg-primary/10"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
+                          console.log('Play clicked for:', item.video_title);
                           onPlay(item);
                         }}
                       >
@@ -337,10 +329,11 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                         variant="ghost"
                         size="icon"
                         aria-label={`Remove ${item.video_title} from playlist`}
-                        className="h-8 w-8 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
+                          console.log('Delete clicked for:', item.id);
                           onRemove(item.id);
                         }}
                       >

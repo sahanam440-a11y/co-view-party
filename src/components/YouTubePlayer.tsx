@@ -115,8 +115,6 @@ export const YouTubePlayer = ({
             }
           },
           onStateChange: (event: { data: number }) => {
-            if (!isHost) return;
-            
             const player = playerRef.current;
             if (!player || isSeekingRef.current) return;
 
@@ -148,35 +146,18 @@ export const YouTubePlayer = ({
     };
   }, [videoId]);
 
-  // Sync playback for non-hosts
+  // Sync playback state from server for all users
   useEffect(() => {
-    if (!playerRef.current || !isReady || isHost) return;
+    if (!playerRef.current || !isReady) return;
 
-    const now = Date.now();
-    if (now - lastSyncRef.current < 500) return;
-    lastSyncRef.current = now;
-
-    isSeekingRef.current = true;
-    
     const player = playerRef.current;
-    const currentPlayerTime = player.getCurrentTime();
-    const drift = Math.abs(currentPlayerTime - playbackPosition);
-
-    // Sync if drift > 2 seconds
-    if (drift > 2) {
-      player.seekTo(playbackPosition, true);
-    }
-
+    
     if (playbackState === 'playing') {
       player.playVideo();
     } else {
       player.pauseVideo();
     }
-
-    setTimeout(() => {
-      isSeekingRef.current = false;
-    }, 100);
-  }, [playbackState, playbackPosition, isReady, isHost]);
+  }, [playbackState, isReady]);
 
   // Update current time periodically
   useEffect(() => {
@@ -193,7 +174,7 @@ export const YouTubePlayer = ({
   }, [isReady]);
 
   const handlePlayPause = useCallback(() => {
-    if (!playerRef.current || !isHost) return;
+    if (!playerRef.current) return;
     
     const player = playerRef.current;
     const state = player.getPlayerState();
@@ -203,10 +184,10 @@ export const YouTubePlayer = ({
     } else {
       player.playVideo();
     }
-  }, [isHost]);
+  }, []);
 
   const handleSeek = useCallback((values: number[]) => {
-    if (!playerRef.current || !isHost) return;
+    if (!playerRef.current) return;
     
     isSeekingRef.current = true;
     playerRef.current.seekTo(values[0], true);
@@ -215,7 +196,7 @@ export const YouTubePlayer = ({
     setTimeout(() => {
       isSeekingRef.current = false;
     }, 100);
-  }, [isHost, onPlaybackChange, playbackState]);
+  }, [onPlaybackChange, playbackState]);
 
   const handleVolumeChange = useCallback((values: number[]) => {
     if (!playerRef.current) return;
@@ -267,13 +248,14 @@ export const YouTubePlayer = ({
   }
 
   return (
-    <div ref={containerRef} className="relative group">
+    <div ref={containerRef} className="flex flex-col">
+      {/* Video container */}
       <div className="aspect-video bg-card border border-border overflow-hidden">
         <div id="youtube-player" className="w-full h-full" />
       </div>
 
-      {/* Controls overlay */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/90 to-transparent p-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+      {/* Controls below video */}
+      <div className="bg-card border border-border border-t-0 p-3">
         {/* Progress bar */}
         <div className="mb-3">
           <Slider
@@ -281,7 +263,6 @@ export const YouTubePlayer = ({
             max={duration || 100}
             step={1}
             onValueChange={handleSeek}
-            disabled={!isHost}
             className="cursor-pointer"
           />
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
@@ -292,13 +273,12 @@ export const YouTubePlayer = ({
 
         {/* Control buttons */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Button
               variant="ghost"
               size="icon"
               onClick={handlePlayPause}
-              disabled={!isHost}
-              title={!isHost ? 'Only the host can control playback' : ''}
+              className="h-9 w-9"
             >
               {playbackState === 'playing' ? (
                 <Pause className="h-5 w-5" />
@@ -311,13 +291,13 @@ export const YouTubePlayer = ({
               variant="ghost"
               size="icon"
               onClick={onNextVideo}
-              disabled={!isHost}
+              className="h-9 w-9"
             >
               <SkipForward className="h-5 w-5" />
             </Button>
 
-            <div className="flex items-center gap-2 ml-2">
-              <Button variant="ghost" size="icon" onClick={toggleMute}>
+            <div className="flex items-center gap-1 sm:gap-2 ml-1 sm:ml-2">
+              <Button variant="ghost" size="icon" onClick={toggleMute} className="h-9 w-9">
                 {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
               </Button>
               <Slider
@@ -325,26 +305,22 @@ export const YouTubePlayer = ({
                 max={100}
                 step={1}
                 onValueChange={handleVolumeChange}
-                className="w-24"
+                className="w-16 sm:w-24"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {videoTitle && (
-              <span className="text-sm text-muted-foreground truncate max-w-xs">
-                {videoTitle}
-              </span>
-            )}
-            <Button variant="ghost" size="icon" onClick={handleFullscreen}>
+            <Button variant="ghost" size="icon" onClick={handleFullscreen} className="h-9 w-9">
               <Maximize className="h-5 w-5" />
             </Button>
           </div>
         </div>
 
-        {!isHost && (
-          <p className="text-xs text-muted-foreground text-center mt-2">
-            Host controls playback • You're synced automatically
+        {/* Now playing title */}
+        {videoTitle && (
+          <p className="text-sm text-muted-foreground truncate mt-2">
+            Now playing: {videoTitle}
           </p>
         )}
       </div>

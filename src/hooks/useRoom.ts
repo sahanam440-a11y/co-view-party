@@ -103,9 +103,9 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     }
   }, [room?.id, sessionId, userName, userColor, room?.host_id]);
 
-  // Update playback state
+  // Update playback state - allow all participants to control
   const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {
-    if (!room?.id || !isHost) return;
+    if (!room?.id) return;
 
     const updates: Partial<Room> = {
       playback_state: state,
@@ -120,7 +120,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .from('rooms')
       .update(updates)
       .eq('id', room.id);
-  }, [room?.id, isHost]);
+  }, [room?.id]);
 
   // Send message
   const sendMessage = useCallback(async (message: string, isReaction = false) => {
