@@ -1,12 +1,22 @@
 import { useState } from 'react';
-import { Plus, Trash2, Play, Music, Search, X } from 'lucide-react';
+import { Plus, Trash2, Play, Music, Search, X, Loader2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
+
+interface YouTubeSearchResult {
+  id: string;
+  title: string;
+  thumbnail: string;
+  channelTitle: string;
+  publishedAt: string;
+}
 
 interface PlaylistProps {
   items: PlaylistItem[];
@@ -35,8 +45,15 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [playlistFilter, setPlaylistFilter] = useState('');
+  
+  // YouTube search state
+  const [youtubeSearchQuery, setYoutubeSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<YouTubeSearchResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
-  const handleAdd = async () => {
+  const handleAddManual = async () => {
     if (!url.trim()) return;
 
     const videoId = extractVideoId(url);
@@ -49,9 +66,49 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
     setIsOpen(false);
   };
 
+  const handleSearch = async () => {
+    if (!youtubeSearchQuery.trim()) return;
+
+    setIsSearching(true);
+    setSearchError(null);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('youtube-search', {
+        body: { query: youtubeSearchQuery, maxResults: 12 },
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Search failed');
+      }
+
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      setSearchResults(data.results || []);
+    } catch (err) {
+      console.error('YouTube search error:', err);
+      setSearchError(err instanceof Error ? err.message : 'Failed to search YouTube');
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleAddFromSearch = (result: YouTubeSearchResult) => {
+    const videoUrl = `https://www.youtube.com/watch?v=${result.id}`;
+    onAdd(videoUrl, result.title, result.thumbnail);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
   const filteredItems = items.filter(item =>
-    item.video_title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.added_by.toLowerCase().includes(searchQuery.toLowerCase())
+    item.video_title.toLowerCase().includes(playlistFilter.toLowerCase()) ||
+    item.added_by.toLowerCase().includes(playlistFilter.toLowerCase())
   );
 
   return (
@@ -69,31 +126,116 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
               Add
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
             <DialogHeader>
               <DialogTitle>Add Video</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 pt-4">
-              <div>
-                <label className="text-sm font-medium mb-2 block">YouTube URL</label>
-                <Input
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://youtube.com/watch?v=..."
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-2 block">Title (optional)</label>
-                <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Video title"
-                />
-              </div>
-              <Button onClick={handleAdd} className="w-full">
-                Add to Playlist
-              </Button>
-            </div>
+            
+            <Tabs defaultValue="search" className="flex-1 flex flex-col min-h-0">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="search">
+                  <Search className="h-4 w-4 mr-2" />
+                  Search YouTube
+                </TabsTrigger>
+                <TabsTrigger value="url">
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  Paste URL
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="search" className="flex-1 flex flex-col min-h-0 mt-4">
+                <div className="flex gap-2 mb-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      value={youtubeSearchQuery}
+                      onChange={(e) => setYoutubeSearchQuery(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      placeholder="Search for videos..."
+                      className="pl-9"
+                    />
+                  </div>
+                  <Button onClick={handleSearch} disabled={isSearching || !youtubeSearchQuery.trim()}>
+                    {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Search'}
+                  </Button>
+                </div>
+
+                {searchError && (
+                  <div className="bg-destructive/10 border border-destructive/20 p-3 mb-4 text-sm text-destructive">
+                    {searchError}
+                  </div>
+                )}
+
+                <ScrollArea className="flex-1 min-h-0">
+                  {searchResults.length === 0 && !isSearching && !searchError && (
+                    <div className="text-center py-12 text-muted-foreground">
+                      <Search className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                      <p>Search YouTube for videos to add</p>
+                    </div>
+                  )}
+
+                  {isSearching && (
+                    <div className="text-center py-12">
+                      <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+                      <p className="text-muted-foreground">Searching...</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-4">
+                    {searchResults.map((result) => (
+                      <div
+                        key={result.id}
+                        className="flex gap-3 p-2 border border-border hover:bg-muted/50 transition-colors group cursor-pointer"
+                        onClick={() => handleAddFromSearch(result)}
+                      >
+                        <div className="w-32 h-20 flex-shrink-0 overflow-hidden relative">
+                          <img
+                            src={result.thumbnail}
+                            alt={result.title}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Plus className="h-6 w-6" />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm line-clamp-2" title={result.title}>
+                            {result.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1 truncate">
+                            {result.channelTitle}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </TabsContent>
+
+              <TabsContent value="url" className="mt-4">
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">YouTube URL</label>
+                    <Input
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                      placeholder="https://youtube.com/watch?v=..."
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Title (optional)</label>
+                    <Input
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Video title"
+                    />
+                  </div>
+                  <Button onClick={handleAddManual} className="w-full" disabled={!url.trim()}>
+                    Add to Playlist
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
           </DialogContent>
         </Dialog>
       </div>
@@ -103,14 +245,14 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search playlist..."
+              value={playlistFilter}
+              onChange={(e) => setPlaylistFilter(e.target.value)}
+              placeholder="Filter playlist..."
               className="pl-9 pr-8"
             />
-            {searchQuery && (
+            {playlistFilter && (
               <button
-                onClick={() => setSearchQuery('')}
+                onClick={() => setPlaylistFilter('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2"
               >
                 <X className="h-4 w-4 text-muted-foreground" />
