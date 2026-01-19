@@ -282,10 +282,8 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                       isPlaying ? 'bg-primary/10 border-l-2 border-primary' : ''
                     }`}
                   >
-                    <div
-                      className="w-24 h-14 bg-muted flex-shrink-0 overflow-hidden cursor-pointer relative"
-                      onClick={() => isHost && onPlay(item)}
-                    >
+                    {/* Thumbnail with play button */}
+                    <div className="w-24 h-14 bg-muted flex-shrink-0 overflow-hidden relative">
                       {videoId ? (
                         <img
                           src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
@@ -298,9 +296,17 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                         </div>
                       )}
                       {isHost && (
-                        <div className="absolute inset-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <button
+                          type="button"
+                          className="absolute inset-0 bg-background/50 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-center justify-center touch-manipulation"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onPlay(item);
+                          }}
+                        >
                           <Play className="h-6 w-6" />
-                        </div>
+                        </button>
                       )}
                     </div>
 
@@ -312,11 +318,16 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                       )}
                     </div>
 
+                    {/* Delete button - always visible on mobile */}
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => onRemove(item.id)}
+                      className="opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex-shrink-0 touch-manipulation"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onRemove(item.id);
+                      }}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
