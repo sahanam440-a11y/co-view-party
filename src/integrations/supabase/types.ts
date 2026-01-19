@@ -14,7 +14,162 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      chat_messages: {
+        Row: {
+          created_at: string
+          id: string
+          is_reaction: boolean
+          message: string
+          room_id: string
+          user_color: string
+          user_name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_reaction?: boolean
+          message: string
+          room_id: string
+          user_color?: string
+          user_name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_reaction?: boolean
+          message?: string
+          room_id?: string
+          user_color?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      playlist_items: {
+        Row: {
+          added_by: string
+          created_at: string
+          id: string
+          position: number
+          room_id: string
+          video_thumbnail: string | null
+          video_title: string
+          video_url: string
+        }
+        Insert: {
+          added_by: string
+          created_at?: string
+          id?: string
+          position?: number
+          room_id: string
+          video_thumbnail?: string | null
+          video_title: string
+          video_url: string
+        }
+        Update: {
+          added_by?: string
+          created_at?: string
+          id?: string
+          position?: number
+          room_id?: string
+          video_thumbnail?: string | null
+          video_title?: string
+          video_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlist_items_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_participants: {
+        Row: {
+          id: string
+          is_host: boolean
+          joined_at: string
+          room_id: string
+          session_id: string
+          user_color: string
+          user_name: string
+        }
+        Insert: {
+          id?: string
+          is_host?: boolean
+          joined_at?: string
+          room_id: string
+          session_id: string
+          user_color?: string
+          user_name: string
+        }
+        Update: {
+          id?: string
+          is_host?: boolean
+          joined_at?: string
+          room_id?: string
+          session_id?: string
+          user_color?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_participants_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          code: string
+          created_at: string
+          current_video_title: string | null
+          current_video_url: string | null
+          host_id: string
+          id: string
+          last_sync_at: string
+          name: string
+          playback_position: number
+          playback_state: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          current_video_title?: string | null
+          current_video_url?: string | null
+          host_id: string
+          id?: string
+          last_sync_at?: string
+          name: string
+          playback_position?: number
+          playback_state?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          current_video_title?: string | null
+          current_video_url?: string | null
+          host_id?: string
+          id?: string
+          last_sync_at?: string
+          name?: string
+          playback_position?: number
+          playback_state?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -1,0 +1,219 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
+
+type Room = Database['public']['Tables']['rooms']['Row'];
+type Participant = Database['public']['Tables']['room_participants']['Row'];
+type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
+type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
+
+export const useRoom = (roomCode: string, sessionId: string, userName: string, userColor: string) => {
+  const [room, setRoom] = useState<Room | null>(null);
+  const [participants, setParticipants] = useState<Participant[]>([]);
+  const [playlist, setPlaylist] = useState<PlaylistItem[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isHost, setIsHost] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch room data
+  const fetchRoom = useCallback(async () => {
+    if (!roomCode) return;
+    
+    const { data, error } = await supabase
+      .from('rooms')
+      .select('*')
+      .eq('code', roomCode)
+      .maybeSingle();
+
+    if (error) {
+      setError('Failed to fetch room');
+      return;
+    }
+
+    if (!data) {
+      setError('Room not found');
+      return;
+    }
+
+    setRoom(data);
+    setIsHost(data.host_id === sessionId);
+  }, [roomCode, sessionId]);
+
+  // Fetch participants
+  const fetchParticipants = useCallback(async () => {
+    if (!room?.id) return;
+
+    const { data } = await supabase
+      .from('room_participants')
+      .select('*')
+      .eq('room_id', room.id)
+      .order('joined_at', { ascending: true });
+
+    if (data) setParticipants(data);
+  }, [room?.id]);
+
+  // Fetch playlist
+  const fetchPlaylist = useCallback(async () => {
+    if (!room?.id) return;
+
+    const { data } = await supabase
+      .from('playlist_items')
+      .select('*')
+      .eq('room_id', room.id)
+      .order('position', { ascending: true });
+
+    if (data) setPlaylist(data);
+  }, [room?.id]);
+
+  // Fetch messages
+  const fetchMessages = useCallback(async () => {
+    if (!room?.id) return;
+
+    const { data } = await supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('room_id', room.id)
+      .order('created_at', { ascending: true })
+      .limit(100);
+
+    if (data) setMessages(data);
+  }, [room?.id]);
+
+  // Join room
+  const joinRoom = useCallback(async () => {
+    if (!room?.id || !sessionId || !userName) return;
+
+    // Check if already joined
+    const { data: existing } = await supabase
+      .from('room_participants')
+      .select('id')
+      .eq('room_id', room.id)
+      .eq('session_id', sessionId)
+      .maybeSingle();
+
+    if (!existing) {
+      await supabase.from('room_participants').insert({
+        room_id: room.id,
+        user_name: userName,
+        user_color: userColor,
+        session_id: sessionId,
+        is_host: room.host_id === sessionId,
+      });
+    }
+  }, [room?.id, sessionId, userName, userColor, room?.host_id]);
+
+  // Update playback state
+  const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {
+    if (!room?.id || !isHost) return;
+
+    const updates: Partial<Room> = {
+      playback_state: state,
+      playback_position: position,
+      last_sync_at: new Date().toISOString(),
+    };
+
+    if (videoUrl !== undefined) updates.current_video_url = videoUrl;
+    if (videoTitle !== undefined) updates.current_video_title = videoTitle;
+
+    await supabase
+      .from('rooms')
+      .update(updates)
+      .eq('id', room.id);
+  }, [room?.id, isHost]);
+
+  // Send message
+  const sendMessage = useCallback(async (message: string, isReaction = false) => {
+    if (!room?.id || !userName) return;
+
+    await supabase.from('chat_messages').insert({
+      room_id: room.id,
+      user_name: userName,
+      user_color: userColor,
+      message,
+      is_reaction: isReaction,
+    });
+  }, [room?.id, userName, userColor]);
+
+  // Add to playlist
+  const addToPlaylist = useCallback(async (videoUrl: string, videoTitle: string, videoThumbnail?: string) => {
+    if (!room?.id || !userName) return;
+
+    const maxPosition = playlist.length > 0 ? Math.max(...playlist.map(p => p.position)) : -1;
+
+    await supabase.from('playlist_items').insert({
+      room_id: room.id,
+      video_url: videoUrl,
+      video_title: videoTitle,
+      video_thumbnail: videoThumbnail || null,
+      added_by: userName,
+      position: maxPosition + 1,
+    });
+  }, [room?.id, userName, playlist]);
+
+  // Remove from playlist
+  const removeFromPlaylist = useCallback(async (itemId: string) => {
+    await supabase.from('playlist_items').delete().eq('id', itemId);
+  }, []);
+
+  // Initial load
+  useEffect(() => {
+    const init = async () => {
+      setLoading(true);
+      await fetchRoom();
+      setLoading(false);
+    };
+    init();
+  }, [fetchRoom]);
+
+  // Fetch data when room is loaded
+  useEffect(() => {
+    if (room?.id) {
+      fetchParticipants();
+      fetchPlaylist();
+      fetchMessages();
+      if (userName) joinRoom();
+    }
+  }, [room?.id, fetchParticipants, fetchPlaylist, fetchMessages, joinRoom, userName]);
+
+  // Real-time subscriptions
+  useEffect(() => {
+    if (!room?.id) return;
+
+    const roomChannel = supabase
+      .channel(`room-${room.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${room.id}` }, (payload) => {
+        if (payload.eventType === 'UPDATE') {
+          setRoom(payload.new as Room);
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, () => {
+        fetchParticipants();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'playlist_items', filter: `room_id=eq.${room.id}` }, () => {
+        fetchPlaylist();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
+        setMessages(prev => [...prev, payload.new as ChatMessage]);
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(roomChannel);
+    };
+  }, [room?.id, fetchParticipants, fetchPlaylist]);
+
+  return {
+    room,
+    participants,
+    playlist,
+    messages,
+    isHost,
+    loading,
+    error,
+    updatePlayback,
+    sendMessage,
+    addToPlaylist,
+    removeFromPlaylist,
+  };
+};

@@ -1,0 +1,209 @@
+import { useState, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { YouTubePlayer } from '@/components/YouTubePlayer';
+import { ChatPanel } from '@/components/ChatPanel';
+import { Playlist } from '@/components/Playlist';
+import { ParticipantsList } from '@/components/ParticipantsList';
+import { useSession } from '@/hooks/useSession';
+import { useRoom } from '@/hooks/useRoom';
+import { toast } from 'sonner';
+import type { Database } from '@/integrations/supabase/types';
+
+type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
+
+const Room = () => {
+  const { code } = useParams<{ code: string }>();
+  const navigate = useNavigate();
+  const { sessionId, userName, userColor } = useSession();
+  const [copied, setCopied] = useState(false);
+
+  const {
+    room,
+    participants,
+    playlist,
+    messages,
+    isHost,
+    loading,
+    error,
+    updatePlayback,
+    sendMessage,
+    addToPlaylist,
+    removeFromPlaylist,
+  } = useRoom(code || '', sessionId, userName, userColor);
+
+  const handleCopyCode = async () => {
+    if (!code) return;
+    await navigator.clipboard.writeText(code);
+    setCopied(true);
+    toast.success('Room code copied!');
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleShare = async () => {
+    if (!code) return;
+    const url = `${window.location.origin}/room/${code}`;
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Join my Group Media Hub room',
+          text: `Join me in watching videos together! Room code: ${code}`,
+          url,
+        });
+      } catch {
+        await navigator.clipboard.writeText(url);
+        toast.success('Link copied to clipboard!');
+      }
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link copied to clipboard!');
+    }
+  };
+
+  const handlePlaybackChange = useCallback((state: string, position: number) => {
+    updatePlayback(state, position);
+  }, [updatePlayback]);
+
+  const handlePlayVideo = useCallback((item: PlaylistItem) => {
+    updatePlayback('playing', 0, item.video_url, item.video_title);
+  }, [updatePlayback]);
+
+  const handleNextVideo = useCallback(() => {
+    if (!room?.current_video_url) return;
+    
+    const currentIndex = playlist.findIndex(p => p.video_url === room.current_video_url);
+    const nextItem = playlist[currentIndex + 1];
+    
+    if (nextItem) {
+      handlePlayVideo(nextItem);
+    } else if (playlist.length > 0) {
+      handlePlayVideo(playlist[0]); // Loop back to start
+    }
+  }, [room?.current_video_url, playlist, handlePlayVideo]);
+
+  if (!userName) {
+    // Redirect to home if no username
+    navigate('/');
+    return null;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading room...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-destructive text-lg mb-4">{error}</p>
+          <Button onClick={() => navigate('/')}>Go Home</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <header className="border-b border-border flex-shrink-0">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div>
+              <h1 className="font-semibold">{room?.name || 'Room'}</h1>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>Code: {code}</span>
+                <button onClick={handleCopyCode} className="hover:text-foreground transition-colors">
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleShare}>
+              <Share2 className="h-4 w-4 mr-2" />
+              Share
+            </Button>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-hidden">
+        {/* Left: Video & Playlist */}
+        <div className="flex-1 flex flex-col gap-4 min-w-0">
+          {/* Video Player */}
+          <div className="flex-shrink-0">
+            <YouTubePlayer
+              videoUrl={room?.current_video_url || null}
+              videoTitle={room?.current_video_title || null}
+              playbackState={room?.playback_state || 'paused'}
+              playbackPosition={room?.playback_position || 0}
+              isHost={isHost}
+              onPlaybackChange={handlePlaybackChange}
+              onNextVideo={handleNextVideo}
+            />
+          </div>
+
+          {/* Playlist - visible on larger screens */}
+          <div className="hidden lg:block flex-1 min-h-0">
+            <Playlist
+              items={playlist}
+              currentVideoUrl={room?.current_video_url || null}
+              isHost={isHost}
+              onAdd={addToPlaylist}
+              onRemove={removeFromPlaylist}
+              onPlay={handlePlayVideo}
+            />
+          </div>
+        </div>
+
+        {/* Right Sidebar: Participants & Chat */}
+        <div className="w-full lg:w-80 flex flex-col gap-4 lg:h-[calc(100vh-120px)]">
+          {/* Participants */}
+          <ParticipantsList
+            participants={participants}
+            currentSessionId={sessionId}
+          />
+
+          {/* Chat */}
+          <div className="flex-1 min-h-64 lg:min-h-0">
+            <ChatPanel
+              messages={messages}
+              onSendMessage={sendMessage}
+              userName={userName}
+            />
+          </div>
+        </div>
+
+        {/* Playlist - visible on mobile */}
+        <div className="lg:hidden">
+          <Playlist
+            items={playlist}
+            currentVideoUrl={room?.current_video_url || null}
+            isHost={isHost}
+            onAdd={addToPlaylist}
+            onRemove={removeFromPlaylist}
+            onPlay={handlePlayVideo}
+          />
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Room;
