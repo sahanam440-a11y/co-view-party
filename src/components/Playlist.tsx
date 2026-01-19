@@ -279,7 +279,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center gap-2 p-2 transition-colors touch-manipulation ${
+                    className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-2 p-2 transition-colors touch-manipulation ${
                       isPlaying ? 'bg-primary/10 border-l-2 border-primary' : 'hover:bg-muted/50'
                     }`}
                     onClick={() => onPlay(item)}
@@ -309,22 +309,20 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                     </div>
 
                     {/* Title & Info */}
-                    <div className="flex-1 min-w-0 overflow-hidden">
+                    <div className="min-w-0 overflow-hidden">
                       <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
-                      {isPlaying && (
-                        <span className="text-xs text-primary font-medium">Now Playing</span>
-                      )}
+                      {isPlaying && <span className="text-xs text-primary font-medium">Now Playing</span>}
                     </div>
 
-                    {/* Buttons (stack on mobile to avoid overlap) */}
-                    <div className="flex flex-col sm:flex-row items-center gap-1 flex-shrink-0">
+                    {/* Actions (fixed width so buttons never overlap / clip on mobile) */}
+                    <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-10 flex-shrink-0">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         aria-label={`Play ${item.video_title}`}
-                        className="h-7 w-7 sm:h-8 sm:w-8 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
+                        className="h-8 w-8 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -339,7 +337,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                         variant="ghost"
                         size="icon"
                         aria-label={`Remove ${item.video_title} from playlist`}
-                        className="h-7 w-7 sm:h-8 sm:w-8 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
