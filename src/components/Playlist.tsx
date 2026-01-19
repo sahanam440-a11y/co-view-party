@@ -263,7 +263,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
       )}
 
       <ScrollArea className="flex-1">
-        <div className="p-2">
+        <div className="p-2 pr-4">
           {filteredItems.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Music className="h-12 w-12 mx-auto mb-2 opacity-50" />

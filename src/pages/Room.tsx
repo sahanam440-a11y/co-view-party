@@ -143,7 +143,7 @@ const Room = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-hidden">
+      <main className="flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden">
         {/* Left: Video & Playlist */}
         <div className="flex-1 flex flex-col gap-4 min-w-0">
           {/* Video Player */}
