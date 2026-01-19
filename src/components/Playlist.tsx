@@ -278,12 +278,12 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                 return (
                   <div
                     key={item.id}
-                    className={`flex gap-3 p-2 group hover:bg-muted/50 transition-colors ${
+                    className={`flex items-center gap-2 p-2 group hover:bg-muted/50 transition-colors ${
                       isPlaying ? 'bg-primary/10 border-l-2 border-primary' : ''
                     }`}
                   >
                     {/* Thumbnail */}
-                    <div className="w-20 h-12 md:w-24 md:h-14 bg-muted flex-shrink-0 overflow-hidden relative">
+                    <div className="w-16 h-10 md:w-24 md:h-14 bg-muted flex-shrink-0 overflow-hidden relative">
                       {videoId ? (
                         <img
                           src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
@@ -297,43 +297,47 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{item.video_title}</p>
-                      <p className="text-xs text-muted-foreground">Added by {item.added_by}</p>
+                    {/* Title & Info */}
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                      <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
+                      <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
                       {isPlaying && (
                         <span className="text-xs text-primary font-medium">Now Playing</span>
                       )}
                     </div>
 
-                    {/* Play button - always visible */}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="flex-shrink-0 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onPlay(item);
-                      }}
-                    >
-                      <Play className="h-5 w-5 fill-current" />
-                    </Button>
+                    {/* Buttons container */}
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      {/* Play button */}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onPlay(item);
+                        }}
+                      >
+                        <Play className="h-4 w-4 fill-current" />
+                      </Button>
 
-                    {/* Delete button - always visible */}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="flex-shrink-0 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onRemove(item.id);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                      {/* Delete button */}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onRemove(item.id);
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 );
               })}
