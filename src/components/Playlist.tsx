@@ -282,8 +282,8 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                       isPlaying ? 'bg-primary/10 border-l-2 border-primary' : ''
                     }`}
                   >
-                    {/* Thumbnail with play button */}
-                    <div className="w-24 h-14 bg-muted flex-shrink-0 overflow-hidden relative">
+                    {/* Thumbnail */}
+                    <div className="w-20 h-12 md:w-24 md:h-14 bg-muted flex-shrink-0 overflow-hidden relative">
                       {videoId ? (
                         <img
                           src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
@@ -295,19 +295,6 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                           <Music className="h-6 w-6 text-muted-foreground" />
                         </div>
                       )}
-                      {isHost && (
-                        <button
-                          type="button"
-                          className="absolute inset-0 bg-background/50 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-center justify-center touch-manipulation"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onPlay(item);
-                          }}
-                        >
-                          <Play className="h-6 w-6" />
-                        </button>
-                      )}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -318,11 +305,27 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                       )}
                     </div>
 
-                    {/* Delete button - always visible on mobile */}
+                    {/* Play button - always visible */}
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
-                      className="opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex-shrink-0 touch-manipulation"
+                      className="flex-shrink-0 touch-manipulation text-primary hover:text-primary hover:bg-primary/10"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onPlay(item);
+                      }}
+                    >
+                      <Play className="h-5 w-5 fill-current" />
+                    </Button>
+
+                    {/* Delete button - always visible */}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="flex-shrink-0 touch-manipulation text-destructive hover:text-destructive hover:bg-destructive/10"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
