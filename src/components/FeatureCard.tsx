@@ -12,9 +12,9 @@ export const FeatureCard = ({ icon: Icon, title, description, delay = 0 }: Featu
   return (
     <div 
       className={cn(
-        "group relative bg-card border border-border p-6 overflow-hidden",
+        "group relative bg-card/40 backdrop-blur-md border border-border/50 p-6 overflow-hidden",
         "transition-all duration-500 ease-out",
-        "hover:shadow-lg hover:border-primary/50 hover:-translate-y-1",
+        "hover:shadow-lg hover:border-primary/50 hover:-translate-y-1 hover:bg-card/60",
         "animate-fade-in-up"
       )}
       style={{ animationDelay: `${delay}ms` }}

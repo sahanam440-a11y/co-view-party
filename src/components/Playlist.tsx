@@ -141,8 +141,8 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
   );
 
   return (
-    <div className="bg-card border border-border h-full flex flex-col">
-      <div className="p-3 border-b border-border flex items-center justify-between">
+    <div className="bg-card/40 backdrop-blur-md border border-border/50 h-full flex flex-col">
+      <div className="p-3 border-b border-border/50 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Music className="h-5 w-5" />
           <h3 className="font-semibold">Playlist</h3>
@@ -270,7 +270,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
       </div>
 
       {items.length > 3 && (
-        <div className="p-3 border-b border-border">
+        <div className="p-3 border-b border-border/50">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
