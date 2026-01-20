@@ -88,6 +88,17 @@ const Room = () => {
     }
   }, [room?.current_video_url, playlist, handlePlayVideo]);
 
+  // Get player API for rendering video and controls separately
+  const playerAPI = YouTubePlayer({
+    videoUrl: room?.current_video_url || null,
+    videoTitle: room?.current_video_title || null,
+    playbackState: room?.playback_state || 'paused',
+    playbackPosition: room?.playback_position || 0,
+    isHost: isHost,
+    onPlaybackChange: handlePlaybackChange,
+    onNextVideo: handleNextVideo,
+  });
+
   if (!userName) {
     // Redirect to home if no username
     navigate('/');
@@ -159,18 +170,15 @@ const Room = () => {
           </div>
         </header>
 
-        {/* Sticky Video Player */}
-        <div className="container mx-auto px-4 pb-3">
-          <YouTubePlayer
-            videoUrl={room?.current_video_url || null}
-            videoTitle={room?.current_video_title || null}
-            playbackState={room?.playback_state || 'paused'}
-            playbackPosition={room?.playback_position || 0}
-            isHost={isHost}
-            onPlaybackChange={handlePlaybackChange}
-            onNextVideo={handleNextVideo}
-          />
+        {/* Sticky Video Player - only video, no controls */}
+        <div className="container mx-auto px-4 pb-2">
+          {playerAPI.renderVideoOnly()}
         </div>
+      </div>
+
+      {/* Scrollable Controls - below sticky section */}
+      <div className="relative z-10 container mx-auto px-4 pb-2">
+        {playerAPI.renderControls()}
       </div>
 
       {/* Scrollable Content Below Video */}
