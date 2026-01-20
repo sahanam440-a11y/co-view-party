@@ -95,11 +95,11 @@ const Index = () => {
       {/* Header */}
       <header className="absolute top-0 left-0 right-0 z-20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3 group">
+          <div className="flex items-center gap-3 group bg-background/70 backdrop-blur-md px-4 py-2 rounded-full border border-border/50 shadow-lg">
             <div className="animate-butterfly-float">
               <ButterflyLogo size="md" />
             </div>
-            <span className="text-xl font-bold text-foreground drop-shadow-md">
+            <span className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               Manyu's play
             </span>
           </div>
