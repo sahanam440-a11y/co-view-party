@@ -52,6 +52,132 @@ export type Database = {
           },
         ]
       }
+      game_moves: {
+        Row: {
+          created_at: string
+          game_id: string
+          id: string
+          move_data: Json
+          move_type: string
+          session_id: string
+          user_name: string
+        }
+        Insert: {
+          created_at?: string
+          game_id: string
+          id?: string
+          move_data?: Json
+          move_type: string
+          session_id: string
+          user_name: string
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          id?: string
+          move_data?: Json
+          move_type?: string
+          session_id?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_moves_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_players: {
+        Row: {
+          game_id: string
+          id: string
+          joined_at: string
+          player_state: Json | null
+          score: number
+          session_id: string
+          user_color: string
+          user_name: string
+        }
+        Insert: {
+          game_id: string
+          id?: string
+          joined_at?: string
+          player_state?: Json | null
+          score?: number
+          session_id: string
+          user_color?: string
+          user_name: string
+        }
+        Update: {
+          game_id?: string
+          id?: string
+          joined_at?: string
+          player_state?: Json | null
+          score?: number
+          session_id?: string
+          user_color?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_players_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_sessions: {
+        Row: {
+          created_at: string
+          current_turn: string | null
+          game_state: Json | null
+          game_type: string
+          id: string
+          room_id: string
+          status: string
+          turn_order: string[] | null
+          updated_at: string
+          winner_session_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          current_turn?: string | null
+          game_state?: Json | null
+          game_type: string
+          id?: string
+          room_id: string
+          status?: string
+          turn_order?: string[] | null
+          updated_at?: string
+          winner_session_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          current_turn?: string | null
+          game_state?: Json | null
+          game_type?: string
+          id?: string
+          room_id?: string
+          status?: string
+          turn_order?: string[] | null
+          updated_at?: string
+          winner_session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_sessions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       playlist_items: {
         Row: {
           added_by: string

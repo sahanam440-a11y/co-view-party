@@ -10,6 +10,7 @@ import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
+import { GamePanel } from '@/components/games/GamePanel';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -186,8 +187,19 @@ const Room = () => {
           </div>
         </div>
 
-        {/* Right Sidebar: Participants & Chat */}
+        {/* Right Sidebar: Games, Participants & Chat */}
         <div className="w-full lg:w-80 flex flex-col gap-4 lg:h-[calc(100vh-120px)]">
+          {/* Games Panel */}
+          {room && (
+            <GamePanel
+              roomId={room.id}
+              sessionId={sessionId}
+              userName={userName}
+              userColor={userColor}
+              participantCount={participants.length}
+            />
+          )}
+
           {/* Participants */}
           <ParticipantsList
             participants={participants}
