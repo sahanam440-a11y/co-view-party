@@ -237,7 +237,7 @@ export const YouTubePlayer = ({
 
   if (!videoId) {
     return (
-      <div className="aspect-video bg-card flex items-center justify-center border border-border">
+      <div className="aspect-video bg-card/40 backdrop-blur-md flex items-center justify-center border border-border/50">
         <div className="text-center text-muted-foreground">
           <Play className="h-16 w-16 mx-auto mb-4 opacity-50" />
           <p className="text-lg">No video playing</p>
@@ -250,12 +250,12 @@ export const YouTubePlayer = ({
   return (
     <div ref={containerRef} className="flex flex-col">
       {/* Video container */}
-      <div className="aspect-video bg-card border border-border overflow-hidden">
+      <div className="aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
         <div id="youtube-player" className="w-full h-full" />
       </div>
 
       {/* Controls below video */}
-      <div className="bg-card border border-border border-t-0 p-3">
+      <div className="bg-card/40 backdrop-blur-md border border-border/50 border-t-0 p-3">
         {/* Progress bar */}
         <div className="mb-3">
           <Slider

@@ -12,9 +12,9 @@ export const ActionCard = ({ title, children, variant = 'primary', delay = 0 }: 
   return (
     <div 
       className={cn(
-        "relative bg-card border border-border p-6 overflow-hidden",
+        "relative bg-card/40 backdrop-blur-md border border-border/50 p-6 overflow-hidden",
         "transition-all duration-500 ease-out",
-        "hover:shadow-xl hover:-translate-y-1",
+        "hover:shadow-xl hover:-translate-y-1 hover:bg-card/60",
         variant === 'primary' && "hover:border-primary/50",
         variant === 'secondary' && "hover:border-secondary/50",
         "animate-fade-in-up"

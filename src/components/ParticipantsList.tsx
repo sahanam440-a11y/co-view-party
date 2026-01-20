@@ -11,8 +11,8 @@ interface ParticipantsListProps {
 
 export const ParticipantsList = ({ participants, currentSessionId }: ParticipantsListProps) => {
   return (
-    <div className="bg-card border border-border">
-      <div className="p-3 border-b border-border flex items-center gap-2">
+    <div className="bg-card/40 backdrop-blur-md border border-border/50">
+      <div className="p-3 border-b border-border/50 flex items-center gap-2">
         <Users className="h-5 w-5" />
         <h3 className="font-semibold">Participants</h3>
         <span className="text-sm text-muted-foreground">({participants.length})</span>

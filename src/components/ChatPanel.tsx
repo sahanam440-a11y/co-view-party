@@ -43,8 +43,8 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
   };
 
   return (
-    <div className="flex flex-col h-full bg-card border border-border">
-      <div className="p-3 border-b border-border">
+    <div className="flex flex-col h-full bg-card/40 backdrop-blur-md border border-border/50">
+      <div className="p-3 border-b border-border/50">
         <h3 className="font-semibold">Chat</h3>
       </div>
 
@@ -93,7 +93,7 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
 
       {/* Reaction picker */}
       {showReactions && (
-        <div className="p-2 border-t border-border flex gap-1 flex-wrap justify-center bg-muted/50">
+        <div className="p-2 border-t border-border/50 flex gap-1 flex-wrap justify-center bg-muted/30 backdrop-blur-sm">
           {REACTIONS.map((emoji) => (
             <button
               key={emoji}
@@ -106,7 +106,7 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
         </div>
       )}
 
-      <form onSubmit={handleSend} className="p-3 border-t border-border flex gap-2">
+      <form onSubmit={handleSend} className="p-3 border-t border-border/50 flex gap-2">
         <Button
           type="button"
           variant="ghost"

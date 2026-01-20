@@ -9,6 +9,8 @@ import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
+import { MoonlightBackground } from '@/components/MoonlightBackground';
+import { MountainSilhouette } from '@/components/MountainSilhouette';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -94,33 +96,49 @@ const Room = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <ButterflyLoader message="Loading room..." />
+      <div className="min-h-screen relative overflow-hidden">
+        <MoonlightBackground />
+        <div className="relative z-10 flex items-center justify-center min-h-screen">
+          <ButterflyLoader message="Loading room..." />
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-destructive text-lg mb-4">{error}</p>
-          <Button onClick={() => navigate('/')}>Go Home</Button>
+      <div className="min-h-screen relative overflow-hidden">
+        <MoonlightBackground />
+        <div className="relative z-10 flex items-center justify-center min-h-screen">
+          <div className="text-center bg-card/40 backdrop-blur-md border border-border/50 p-8">
+            <p className="text-destructive text-lg mb-4">{error}</p>
+            <Button onClick={() => navigate('/')}>Go Home</Button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen relative overflow-hidden flex flex-col">
+      {/* Moonlight Background */}
+      <MoonlightBackground />
+      
+      {/* Mountain silhouette at bottom */}
+      <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
+        <MountainSilhouette />
+      </div>
+      
       {/* Header */}
-      <header className="border-b border-border flex-shrink-0">
+      <header className="relative z-10 border-b border-border/50 bg-card/30 backdrop-blur-md flex-shrink-0">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
+            <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <ButterflyLogo size="sm" />
+            <div className="animate-butterfly-float">
+              <ButterflyLogo size="sm" />
+            </div>
             <div>
               <h1 className="font-semibold">{room?.name || 'Room'}</h1>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -133,7 +151,7 @@ const Room = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleShare}>
+            <Button variant="outline" size="sm" onClick={handleShare} className="bg-card/40 backdrop-blur-sm border-border/50">
               <Share2 className="h-4 w-4 mr-2" />
               Share
             </Button>
@@ -143,7 +161,7 @@ const Room = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden">
+      <main className="relative z-10 flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden">
         {/* Left: Video & Playlist */}
         <div className="flex-1 flex flex-col gap-4 min-w-0">
           {/* Video Player */}
