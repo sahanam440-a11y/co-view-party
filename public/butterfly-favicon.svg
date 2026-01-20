@@ -1,0 +1,60 @@
+<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="leftWing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="1" />
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0.8" />
+    </linearGradient>
+    <linearGradient id="rightWing" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="1" />
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0.8" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Left upper wing -->
+  <path d="M60 50 Q30 20 15 35 Q5 50 20 65 Q35 75 55 55 Z" fill="url(#leftWing)" filter="url(#glow)"/>
+  
+  <!-- Left lower wing -->
+  <path d="M60 50 Q40 60 25 75 Q20 85 35 88 Q50 85 58 60 Z" fill="url(#leftWing)" opacity="0.85"/>
+  
+  <!-- Right upper wing -->
+  <path d="M60 50 Q90 20 105 35 Q115 50 100 65 Q85 75 65 55 Z" fill="url(#rightWing)" filter="url(#glow)"/>
+  
+  <!-- Right lower wing -->
+  <path d="M60 50 Q80 60 95 75 Q100 85 85 88 Q70 85 62 60 Z" fill="url(#rightWing)" opacity="0.85"/>
+  
+  <!-- Wing patterns -->
+  <circle cx="35" cy="45" r="6" fill="#8B5CF6" opacity="0.4"/>
+  <circle cx="30" cy="55" r="4" fill="#A855F7" opacity="0.5"/>
+  <circle cx="40" cy="72" r="4" fill="#EC4899" opacity="0.4"/>
+  <circle cx="85" cy="45" r="6" fill="#8B5CF6" opacity="0.4"/>
+  <circle cx="90" cy="55" r="4" fill="#A855F7" opacity="0.5"/>
+  <circle cx="80" cy="72" r="4" fill="#EC4899" opacity="0.4"/>
+  
+  <!-- Body -->
+  <ellipse cx="60" cy="50" rx="4" ry="20" fill="#1a1a2e"/>
+  <ellipse cx="60" cy="38" rx="3" ry="4" fill="#1a1a2e"/>
+  <ellipse cx="60" cy="50" rx="3.5" ry="5" fill="#1a1a2e"/>
+  <ellipse cx="60" cy="62" rx="3" ry="4" fill="#1a1a2e"/>
+  
+  <!-- Head -->
+  <circle cx="60" cy="30" r="5" fill="#1a1a2e"/>
+  
+  <!-- Eyes -->
+  <circle cx="57" cy="28" r="1.5" fill="#8B5CF6"/>
+  <circle cx="63" cy="28" r="1.5" fill="#8B5CF6"/>
+  
+  <!-- Antennae -->
+  <path d="M58 26 Q52 18 48 15" stroke="#1a1a2e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M62 26 Q68 18 72 15" stroke="#1a1a2e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <circle cx="48" cy="15" r="2" fill="#8B5CF6"/>
+  <circle cx="72" cy="15" r="2" fill="#8B5CF6"/>
+</svg>
