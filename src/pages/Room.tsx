@@ -8,8 +8,8 @@ import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
-import { MoonlightBackground } from '@/components/MoonlightBackground';
-import { MountainSilhouette } from '@/components/MountainSilhouette';
+import { RoomBackground } from '@/components/RoomBackground';
+import { RoomMountains } from '@/components/RoomMountains';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -96,7 +96,7 @@ const Room = () => {
   if (loading) {
     return (
       <div className="min-h-screen relative overflow-hidden">
-        <MoonlightBackground />
+        <RoomBackground />
         <div className="relative z-10 flex items-center justify-center min-h-screen">
           <ButterflyLoader message="Loading room..." />
         </div>
@@ -107,7 +107,7 @@ const Room = () => {
   if (error) {
     return (
       <div className="min-h-screen relative overflow-hidden">
-        <MoonlightBackground />
+        <RoomBackground />
         <div className="relative z-10 flex items-center justify-center min-h-screen">
           <div className="text-center bg-card/40 backdrop-blur-md border border-border/50 p-8">
             <p className="text-destructive text-lg mb-4">{error}</p>
@@ -120,12 +120,12 @@ const Room = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden flex flex-col">
-      {/* Moonlight Background */}
-      <MoonlightBackground />
+      {/* Lightweight Room Background - optimized for video playback */}
+      <RoomBackground />
       
-      {/* Mountain silhouette at bottom */}
+      {/* Simplified mountain silhouette */}
       <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
-        <MountainSilhouette />
+        <RoomMountains />
       </div>
       
       {/* Header */}
