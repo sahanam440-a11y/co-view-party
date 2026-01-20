@@ -51,7 +51,7 @@ const Room = () => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Join my Group Media Hub room',
+          title: "Join my Manyu's play room",
           text: `Join me in watching videos together! Room code: ${code}`,
           url,
         });

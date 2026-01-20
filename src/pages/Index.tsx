@@ -90,7 +90,7 @@ const Index = () => {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <ButterflyLogo size="md" />
-            <span className="text-xl font-bold">Group Media Hub</span>
+            <span className="text-xl font-bold">Manyu's play</span>
           </div>
           <ThemeToggle />
         </div>
