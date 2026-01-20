@@ -16,15 +16,15 @@ export const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-transparent" />
         
-        {/* Animated glow effects */}
-        <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-glow-pulse" />
-        <div className="absolute bottom-1/3 right-1/4 w-40 h-40 bg-secondary/20 rounded-full blur-3xl animate-glow-pulse" style={{ animationDelay: '1s' }} />
+        {/* Static glow effects - no animation */}
+        <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-primary/15 rounded-full blur-3xl opacity-70" />
+        <div className="absolute bottom-1/3 right-1/4 w-40 h-40 bg-secondary/15 rounded-full blur-3xl opacity-60" />
         
         {/* Content overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-end pb-8 md:pb-12 px-4">
           {/* Sparkle badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-background/80 backdrop-blur-sm border border-primary/30 mb-6 animate-fade-in-up shadow-lg">
-            <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+            <Sparkles className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium text-foreground">Watch & listen together in real-time</span>
           </div>
           
