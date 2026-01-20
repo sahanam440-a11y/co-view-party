@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Zap, Play, ArrowRight } from 'lucide-react';
+import { Users, Zap, Play, ArrowRight, Download, Share, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
@@ -10,6 +10,7 @@ import { MountainSilhouette } from '@/components/MountainSilhouette';
 import { FeatureCard } from '@/components/FeatureCard';
 import { ActionCard } from '@/components/ActionCard';
 import { useSession } from '@/hooks/useSession';
+import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -25,10 +26,25 @@ const generateRoomCode = () => {
 const Index = () => {
   const navigate = useNavigate();
   const { sessionId, userName, updateUserName } = useSession();
+  const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [name, setName] = useState(userName);
   const [roomCode, setRoomCode] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
+
+  const handleInstallClick = async () => {
+    if (isIOS) {
+      toast.info('Tap the Share button, then "Add to Home Screen"', {
+        duration: 5000,
+      });
+      return;
+    }
+    
+    const installed = await promptInstall();
+    if (installed) {
+      toast.success('App installed successfully!');
+    }
+  };
 
   const handleCreateRoom = async () => {
     if (!name.trim()) {
@@ -205,7 +221,37 @@ const Index = () => {
         <div className="relative z-10 pt-32 pb-8">
           <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
             <p className="drop-shadow-sm">Watch videos and listen to music together with friends in real-time.</p>
-            <p className="mt-2 opacity-70">powered by <a href="https://www.pranabhaytechsolutions.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition-colors">Pranabhay Tech Solutions</a></p>
+            
+            {/* Install App Button */}
+            <div className="mt-4 flex justify-center">
+              {isInstalled ? (
+                <div className="flex items-center gap-2 text-primary">
+                  <CheckCircle className="h-4 w-4" />
+                  <span>App Installed</span>
+                </div>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleInstallClick}
+                  className="gap-2"
+                >
+                  {isIOS ? (
+                    <>
+                      <Share className="h-4 w-4" />
+                      Add to Home Screen
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4" />
+                      Install App
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+            
+            <p className="mt-4 opacity-70">powered by <a href="https://www.pranabhaytechsolutions.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition-colors">Pranabhay Tech Solutions</a></p>
           </div>
         </div>
       </footer>
