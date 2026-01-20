@@ -7,6 +7,7 @@ import { YouTubePlayer } from '@/components/YouTubePlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
 import { ParticipantsList } from '@/components/ParticipantsList';
+import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -93,10 +94,7 @@ const Room = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading room...</p>
-        </div>
+        <ButterflyLoader message="Loading room..." />
       </div>
     );
   }
