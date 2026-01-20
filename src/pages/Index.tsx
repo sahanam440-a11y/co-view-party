@@ -93,8 +93,8 @@ const Index = () => {
       {/* Moonlight Background - Stars, Moon, Night Sky */}
       <MoonlightBackground />
       
-      {/* Header - Fixed on top */}
-      <header className="relative z-20 bg-transparent">
+      {/* Header */}
+      <header className="absolute top-0 left-0 right-0 z-20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3 group">
             <div className="animate-butterfly-float">
