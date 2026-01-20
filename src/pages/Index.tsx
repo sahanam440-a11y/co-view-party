@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { HeroSection } from '@/components/HeroSection';
+import { MoonlightBackground } from '@/components/MoonlightBackground';
+import { MountainSilhouette } from '@/components/MountainSilhouette';
 import { FeatureCard } from '@/components/FeatureCard';
 import { ActionCard } from '@/components/ActionCard';
 import { useSession } from '@/hooks/useSession';
@@ -87,9 +89,12 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Header - Fixed on top of hero */}
-      <header className="absolute top-0 left-0 right-0 z-20 bg-transparent">
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Moonlight Background - Stars, Moon, Night Sky */}
+      <MoonlightBackground />
+      
+      {/* Header - Fixed on top */}
+      <header className="relative z-20 bg-transparent">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3 group">
             <div className="animate-butterfly-float">
@@ -193,11 +198,17 @@ const Index = () => {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative border-t border-border py-8 bg-background/90 backdrop-blur-sm">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>Watch YouTube videos together with friends in real-time.</p>
-          <p className="mt-2 opacity-70">Powered by YouTube IFrame Player API</p>
+      {/* Footer with Mountain Silhouette */}
+      <footer className="relative mt-16 pb-0">
+        {/* Mountain silhouette background */}
+        <MountainSilhouette />
+        
+        {/* Footer content */}
+        <div className="relative z-10 pt-32 pb-8">
+          <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
+            <p className="drop-shadow-sm">Watch YouTube videos together with friends in real-time.</p>
+            <p className="mt-2 opacity-70">Powered by YouTube IFrame Player API</p>
+          </div>
         </div>
       </footer>
     </div>

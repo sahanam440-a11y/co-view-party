@@ -204,6 +204,73 @@ export default {
 				'100%': {
 					backgroundPosition: '0% 50%'
 				}
+			},
+			'twinkle': {
+				'0%, 100%': {
+					opacity: '0.3',
+					transform: 'scale(1)'
+				},
+				'50%': {
+					opacity: '1',
+					transform: 'scale(1.2)'
+				}
+			},
+			'moon-glow': {
+				'0%, 100%': {
+					opacity: '0.4',
+					transform: 'scale(1)'
+				},
+				'50%': {
+					opacity: '0.6',
+					transform: 'scale(1.05)'
+				}
+			},
+			'shooting-star': {
+				'0%': {
+					opacity: '0',
+					transform: 'translateX(0) translateY(0)'
+				},
+				'10%': {
+					opacity: '1'
+				},
+				'100%': {
+					opacity: '0',
+					transform: 'translateX(300px) translateY(300px)'
+				}
+			},
+			'cloud-drift': {
+				'0%': {
+					transform: 'translateX(-100%)',
+					opacity: '0'
+				},
+				'50%': {
+					opacity: '1'
+				},
+				'100%': {
+					transform: 'translateX(100vw)',
+					opacity: '0'
+				}
+			},
+			'cloud-drift-reverse': {
+				'0%': {
+					transform: 'translateX(100%)',
+					opacity: '0'
+				},
+				'50%': {
+					opacity: '1'
+				},
+				'100%': {
+					transform: 'translateX(-100vw)',
+					opacity: '0'
+				}
+			},
+			'mountain-subtle': {
+				'0%, 100%': {
+					transform: 'translateY(0)'
+				},
+				'50%': {
+					transform: 'translateY(-2px)'
+				}
 			}
 		},
 		animation: {
@@ -221,7 +288,13 @@ export default {
 			'gradient-shift': 'gradient-shift 3s linear infinite',
 			'float-orb-3': 'float-orb-3 20s ease-in-out infinite',
 			'line-draw': 'line-draw 3s ease-out forwards',
-			'line-draw-delayed': 'line-draw 3s ease-out 0.5s forwards'
+			'line-draw-delayed': 'line-draw 3s ease-out 0.5s forwards',
+			'twinkle': 'twinkle 3s ease-in-out infinite',
+			'moon-glow': 'moon-glow 4s ease-in-out infinite',
+			'shooting-star': 'shooting-star 3s ease-out infinite',
+			'cloud-drift': 'cloud-drift 60s linear infinite',
+			'cloud-drift-reverse': 'cloud-drift-reverse 45s linear infinite',
+			'mountain-subtle': 'mountain-subtle 8s ease-in-out infinite'
 		},
   		boxShadow: {
   			'2xs': 'var(--shadow-2xs)',
