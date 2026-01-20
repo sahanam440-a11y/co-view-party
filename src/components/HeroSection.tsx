@@ -33,7 +33,7 @@ export const HeroSection = () => {
             style={{ animationDelay: '100ms' }}
           >
             Watch & Listen<br />
-            <span className="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-shift">
+            <span className="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">
               Together
             </span>
           </h1>
