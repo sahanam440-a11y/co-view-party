@@ -40,7 +40,7 @@ export const AntakshariGame = ({
   const [songInput, setSongInput] = useState('');
   const [timeLeft, setTimeLeft] = useState(30);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [useHindi, setUseHindi] = useState(true);
+  const [useHindi, setUseHindi] = useState(false); // Default to English
 
   const gameState = game.game_state as {
     currentLetter?: string | null;
