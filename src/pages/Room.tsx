@@ -130,7 +130,7 @@ const Room = () => {
       </div>
       
       {/* Header */}
-      <header className="relative z-10 border-b border-border/50 bg-card/30 backdrop-blur-md flex-shrink-0">
+      <header className="relative z-10 flex-shrink-0">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
@@ -151,7 +151,7 @@ const Room = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleShare} className="bg-card/40 backdrop-blur-sm border-border/50">
+            <Button variant="outline" size="sm" onClick={handleShare}>
               <Share2 className="h-4 w-4 mr-2" />
               Share
             </Button>
