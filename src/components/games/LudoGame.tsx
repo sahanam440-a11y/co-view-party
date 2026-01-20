@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from 'lucide-react';
+import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GameSession, GamePlayer, GameMove } from '@/hooks/useGames';
 import { useGameSounds } from '@/hooks/useGameSounds';
@@ -42,7 +42,7 @@ export const LudoGame = ({
   const [selectedToken, setSelectedToken] = useState<number | null>(null);
   const [hasRolled, setHasRolled] = useState(false);
 
-  const { playDiceRoll, playTokenMove, playCapture, playVictory, playSixRolled } = useGameSounds();
+  const { playDiceRoll, playTokenMove, playCapture, playVictory, playSixRolled, isMuted, toggleMute } = useGameSounds();
 
   const myPlayerIndex = players.findIndex(p => p.session_id === sessionId);
   const currentTurnPlayer = players.find(p => p.session_id === game.current_turn);
@@ -385,24 +385,41 @@ export const LudoGame = ({
 
       {/* Dice and controls */}
       <div className="flex flex-col items-center gap-3">
-        <button
-          onClick={rollDice}
-          disabled={!isMyTurn || isRolling || hasRolled}
-          className={cn(
-            "p-4 rounded-xl transition-all border-2",
-            isMyTurn && !hasRolled
-              ? "bg-primary/20 hover:bg-primary/30 cursor-pointer animate-pulse border-primary/50"
-              : "bg-muted/20 border-border",
-            isRolling && "animate-bounce"
-          )}
-        >
-          <DiceIcon 
+        <div className="flex items-center gap-2">
+          <button
+            onClick={rollDice}
+            disabled={!isMyTurn || isRolling || hasRolled}
             className={cn(
-              "h-12 w-12",
-              isMyTurn && !hasRolled ? "text-primary" : "text-muted-foreground"
+              "p-4 rounded-xl transition-all border-2",
+              isMyTurn && !hasRolled
+                ? "bg-primary/20 hover:bg-primary/30 cursor-pointer animate-pulse border-primary/50"
+                : "bg-muted/20 border-border",
+              isRolling && "animate-bounce"
             )}
-          />
-        </button>
+          >
+            <DiceIcon 
+              className={cn(
+                "h-12 w-12",
+                isMyTurn && !hasRolled ? "text-primary" : "text-muted-foreground"
+              )}
+            />
+          </button>
+          
+          {/* Sound toggle button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleMute}
+            className="h-10 w-10 rounded-full"
+            title={isMuted ? "Unmute sounds" : "Mute sounds"}
+          >
+            {isMuted ? (
+              <VolumeX className="h-5 w-5 text-muted-foreground" />
+            ) : (
+              <Volume2 className="h-5 w-5 text-primary" />
+            )}
+          </Button>
+        </div>
         
         {diceValue && (
           <span className="text-lg font-bold">

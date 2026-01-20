@@ -1,8 +1,21 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 
 // Web Audio API-based sound effects for games
 export const useGameSounds = () => {
   const audioContextRef = useRef<AudioContext | null>(null);
+  const [isMuted, setIsMuted] = useState(() => {
+    const stored = localStorage.getItem('game-sounds-muted');
+    return stored === 'true';
+  });
+
+  // Persist mute state
+  useEffect(() => {
+    localStorage.setItem('game-sounds-muted', String(isMuted));
+  }, [isMuted]);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted(prev => !prev);
+  }, []);
 
   const getAudioContext = useCallback(() => {
     if (!audioContextRef.current) {
@@ -13,6 +26,7 @@ export const useGameSounds = () => {
 
   // Dice roll sound - rapid clicking/rattling effect
   const playDiceRoll = useCallback(() => {
+    if (isMuted) return;
     const ctx = getAudioContext();
     const now = ctx.currentTime;
 
@@ -46,10 +60,11 @@ export const useGameSounds = () => {
     finalGain.gain.exponentialRampToValueAtTime(0.01, now + 0.9);
     finalOsc.start(now + 0.7);
     finalOsc.stop(now + 0.9);
-  }, [getAudioContext]);
+  }, [getAudioContext, isMuted]);
 
   // Token move sound - soft pop
   const playTokenMove = useCallback(() => {
+    if (isMuted) return;
     const ctx = getAudioContext();
     const now = ctx.currentTime;
 
@@ -68,10 +83,11 @@ export const useGameSounds = () => {
     
     osc.start(now);
     osc.stop(now + 0.15);
-  }, [getAudioContext]);
+  }, [getAudioContext, isMuted]);
 
   // Token capture sound - dramatic hit
   const playCapture = useCallback(() => {
+    if (isMuted) return;
     const ctx = getAudioContext();
     const now = ctx.currentTime;
 
@@ -102,10 +118,11 @@ export const useGameSounds = () => {
     noiseGain.connect(ctx.destination);
     noiseGain.gain.setValueAtTime(0.15, now);
     noise.start(now);
-  }, [getAudioContext]);
+  }, [getAudioContext, isMuted]);
 
   // Victory fanfare
   const playVictory = useCallback(() => {
+    if (isMuted) return;
     const ctx = getAudioContext();
     const now = ctx.currentTime;
 
@@ -146,10 +163,11 @@ export const useGameSounds = () => {
       osc.start(startTime);
       osc.stop(startTime + 0.8);
     });
-  }, [getAudioContext]);
+  }, [getAudioContext, isMuted]);
 
   // Six rolled - special sound
   const playSixRolled = useCallback(() => {
+    if (isMuted) return;
     const ctx = getAudioContext();
     const now = ctx.currentTime;
 
@@ -168,7 +186,7 @@ export const useGameSounds = () => {
       osc.start(startTime);
       osc.stop(startTime + 0.15);
     });
-  }, [getAudioContext]);
+  }, [getAudioContext, isMuted]);
 
   return {
     playDiceRoll,
@@ -176,5 +194,7 @@ export const useGameSounds = () => {
     playCapture,
     playVictory,
     playSixRolled,
+    isMuted,
+    toggleMute,
   };
 };
