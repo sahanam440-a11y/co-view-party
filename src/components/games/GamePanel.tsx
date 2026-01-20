@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Gamepad2, Users, Dice1, Music, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -50,7 +50,15 @@ export const GamePanel = ({
   userColor,
   participantCount,
 }: GamePanelProps) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  // Auto-expand when there are enough players for games
+  const [isExpanded, setIsExpanded] = useState(participantCount >= 2);
+  
+  // Auto-expand when participant count reaches 2+
+  useEffect(() => {
+    if (participantCount >= 2) {
+      setIsExpanded(true);
+    }
+  }, [participantCount]);
   const {
     activeGame,
     players,
