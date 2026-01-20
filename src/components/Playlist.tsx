@@ -4,6 +4,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
@@ -53,6 +63,25 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
+  // Delete confirmation state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<PlaylistItem | null>(null);
+
+  const handleDeleteClick = (e: React.MouseEvent, item: PlaylistItem) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setItemToDelete(item);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (itemToDelete) {
+      console.log('Confirmed delete for:', itemToDelete.id);
+      onRemove(itemToDelete.id);
+    }
+    setDeleteConfirmOpen(false);
+    setItemToDelete(null);
+  };
   const handleAddManual = async () => {
     if (!url.trim()) return;
 
@@ -330,12 +359,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                         size="icon"
                         aria-label={`Remove ${item.video_title} from playlist`}
                         className="h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          console.log('Delete clicked for:', item.id);
-                          onRemove(item.id);
-                        }}
+                        onClick={(e) => handleDeleteClick(e, item)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -347,6 +371,27 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove from playlist?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove "{itemToDelete?.video_title}" from the playlist? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
