@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Zap, Play, ArrowRight } from 'lucide-react';
+import { Users, Zap, Play, ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
+import { FloatingParticles } from '@/components/FloatingParticles';
+import { FeatureCard } from '@/components/FeatureCard';
+import { ActionCard } from '@/components/ActionCard';
 import { useSession } from '@/hooks/useSession';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -84,66 +87,81 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Animated background elements */}
+      <FloatingParticles />
+      
+      {/* Gradient orbs */}
+      <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-glow-pulse" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-glow-pulse" style={{ animationDelay: '1.5s' }} />
+      
       {/* Header */}
-      <header className="border-b border-border">
+      <header className="relative border-b border-border bg-background/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <ButterflyLogo size="md" />
-            <span className="text-xl font-bold">Manyu's play</span>
+          <div className="flex items-center gap-3 group">
+            <div className="animate-butterfly-float">
+              <ButterflyLogo size="md" />
+            </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text">
+              Manyu's play
+            </span>
           </div>
           <ThemeToggle />
         </div>
       </header>
 
       {/* Hero Section */}
-      <main className="container mx-auto px-4 py-16 md:py-24">
+      <main className="relative container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-4xl mx-auto text-center mb-16">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">
+          {/* Sparkle badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 mb-8 animate-fade-in-up">
+            <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+            <span className="text-sm font-medium text-primary">Watch videos together in real-time</span>
+          </div>
+          
+          <h1 
+            className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in-up"
+            style={{ animationDelay: '100ms' }}
+          >
             Watch Together,<br />
-            <span className="text-primary">Anywhere</span>
+            <span className="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent bg-[length:200%_auto] animate-[gradient_3s_linear_infinite]">
+              Anywhere
+            </span>
           </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p 
+            className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto animate-fade-in-up"
+            style={{ animationDelay: '200ms' }}
+          >
             Create a room, invite your friends, and enjoy synchronized video playback with live chat and reactions.
           </p>
 
           {/* Features */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div className="bg-card border border-border p-6">
-              <div className="w-12 h-12 bg-primary/10 flex items-center justify-center mb-4 mx-auto">
-                <Users className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="font-semibold mb-2">Watch Together</h3>
-              <p className="text-sm text-muted-foreground">
-                Synchronized playback keeps everyone in perfect sync
-              </p>
-            </div>
-            <div className="bg-card border border-border p-6">
-              <div className="w-12 h-12 bg-primary/10 flex items-center justify-center mb-4 mx-auto">
-                <Zap className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="font-semibold mb-2">Real-Time Chat</h3>
-              <p className="text-sm text-muted-foreground">
-                React with emojis and chat while watching
-              </p>
-            </div>
-            <div className="bg-card border border-border p-6">
-              <div className="w-12 h-12 bg-primary/10 flex items-center justify-center mb-4 mx-auto">
-                <Play className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="font-semibold mb-2">Shared Playlists</h3>
-              <p className="text-sm text-muted-foreground">
-                Build and manage playlists together
-              </p>
-            </div>
+            <FeatureCard
+              icon={Users}
+              title="Watch Together"
+              description="Synchronized playback keeps everyone in perfect sync"
+              delay={300}
+            />
+            <FeatureCard
+              icon={Zap}
+              title="Real-Time Chat"
+              description="React with emojis and chat while watching"
+              delay={400}
+            />
+            <FeatureCard
+              icon={Play}
+              title="Shared Playlists"
+              description="Build and manage playlists together"
+              delay={500}
+            />
           </div>
         </div>
 
         {/* Action Cards */}
         <div className="max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Create Room */}
-          <div className="bg-card border border-border p-6">
-            <h2 className="text-xl font-semibold mb-4">Create a Room</h2>
+          <ActionCard title="Create a Room" variant="primary" delay={600}>
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Your Name</label>
@@ -151,22 +169,22 @@ const Index = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"
+                  className="transition-all duration-300 focus:shadow-md"
                 />
               </div>
               <Button 
                 onClick={handleCreateRoom} 
-                className="w-full"
+                className="w-full group transition-all duration-300 hover:shadow-lg"
                 disabled={isCreating}
               >
                 {isCreating ? 'Creating...' : 'Create Room'}
-                <ArrowRight className="h-4 w-4 ml-2" />
+                <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
             </div>
-          </div>
+          </ActionCard>
 
           {/* Join Room */}
-          <div className="bg-card border border-border p-6">
-            <h2 className="text-xl font-semibold mb-4">Join a Room</h2>
+          <ActionCard title="Join a Room" variant="secondary" delay={700}>
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Your Name</label>
@@ -174,6 +192,7 @@ const Index = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"
+                  className="transition-all duration-300 focus:shadow-md"
                 />
               </div>
               <div>
@@ -183,27 +202,28 @@ const Index = () => {
                   onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
                   placeholder="Enter 6-digit code"
                   maxLength={6}
+                  className="transition-all duration-300 focus:shadow-md font-mono tracking-widest"
                 />
               </div>
               <Button 
                 onClick={handleJoinRoom} 
                 variant="secondary" 
-                className="w-full"
+                className="w-full group transition-all duration-300 hover:shadow-lg"
                 disabled={isJoining}
               >
                 {isJoining ? 'Joining...' : 'Join Room'}
-                <ArrowRight className="h-4 w-4 ml-2" />
+                <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
             </div>
-          </div>
+          </ActionCard>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8 mt-16">
+      <footer className="relative border-t border-border py-8 mt-16 bg-background/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
           <p>Watch YouTube videos together with friends in real-time.</p>
-          <p className="mt-2">Powered by YouTube IFrame Player API</p>
+          <p className="mt-2 opacity-70">Powered by YouTube IFrame Player API</p>
         </div>
       </footer>
     </div>
