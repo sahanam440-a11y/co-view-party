@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Users, Zap, Play, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
@@ -104,7 +103,6 @@ const Index = () => {
               Manyu's play
             </span>
           </div>
-          <ThemeToggle />
         </div>
       </header>
 

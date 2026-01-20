@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -150,13 +149,10 @@ const Room = () => {
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
-            </Button>
-            <ThemeToggle />
-          </div>
+          <Button variant="outline" size="sm" onClick={handleShare}>
+            <Share2 className="h-4 w-4 mr-2" />
+            Share
+          </Button>
         </div>
       </header>
 
