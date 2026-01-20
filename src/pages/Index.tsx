@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { FloatingParticles } from '@/components/FloatingParticles';
+import { AnimatedHeroBackground } from '@/components/AnimatedHeroBackground';
 import { FeatureCard } from '@/components/FeatureCard';
 import { ActionCard } from '@/components/ActionCard';
 import { useSession } from '@/hooks/useSession';
@@ -88,12 +89,16 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Animated background elements */}
+      {/* Animated hero background illustration */}
+      <AnimatedHeroBackground />
+      
+      {/* Floating particles overlay */}
       <FloatingParticles />
       
-      {/* Gradient orbs */}
+      {/* Gradient orbs for extra depth */}
       <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-glow-pulse" />
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-glow-pulse" style={{ animationDelay: '1.5s' }} />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl animate-glow-pulse" style={{ animationDelay: '0.75s' }} />
       
       {/* Header */}
       <header className="relative border-b border-border bg-background/80 backdrop-blur-sm">

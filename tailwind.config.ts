@@ -117,6 +117,82 @@ export default {
 				'50%': {
 					transform: 'translateY(-10px) rotate(2deg)'
 				}
+			},
+			'wave-slow': {
+				'0%': {
+					transform: 'translateX(0) translateY(0)'
+				},
+				'50%': {
+					transform: 'translateX(-25px) translateY(-10px)'
+				},
+				'100%': {
+					transform: 'translateX(0) translateY(0)'
+				}
+			},
+			'wave-medium': {
+				'0%': {
+					transform: 'translateX(0) translateY(0)'
+				},
+				'50%': {
+					transform: 'translateX(30px) translateY(-15px)'
+				},
+				'100%': {
+					transform: 'translateX(0) translateY(0)'
+				}
+			},
+			'wave-fast': {
+				'0%': {
+					transform: 'translateX(0) translateY(0)'
+				},
+				'50%': {
+					transform: 'translateX(-20px) translateY(-8px)'
+				},
+				'100%': {
+					transform: 'translateX(0) translateY(0)'
+				}
+			},
+			'float-orb-1': {
+				'0%, 100%': {
+					transform: 'translate(0, 0) scale(1)'
+				},
+				'33%': {
+					transform: 'translate(30px, -20px) scale(1.1)'
+				},
+				'66%': {
+					transform: 'translate(-20px, 10px) scale(0.95)'
+				}
+			},
+			'float-orb-2': {
+				'0%, 100%': {
+					transform: 'translate(0, 0) scale(1)'
+				},
+				'33%': {
+					transform: 'translate(-25px, 15px) scale(1.05)'
+				},
+				'66%': {
+					transform: 'translate(15px, -25px) scale(0.98)'
+				}
+			},
+			'float-orb-3': {
+				'0%, 100%': {
+					transform: 'translate(0, 0) scale(1)'
+				},
+				'50%': {
+					transform: 'translate(20px, -30px) scale(1.15)'
+				}
+			},
+			'line-draw': {
+				'0%': {
+					strokeDasharray: '0 1500',
+					opacity: '0'
+				},
+				'50%': {
+					opacity: '0.15'
+				},
+				'100%': {
+					strokeDasharray: '1500 0',
+					opacity: '0.1'
+				}
 			}
 		},
 		animation: {
@@ -125,7 +201,15 @@ export default {
 			'fade-in-up': 'fade-in-up 0.6s ease-out forwards',
 			'float': 'float 15s ease-in-out infinite',
 			'glow-pulse': 'glow-pulse 3s ease-in-out infinite',
-			'butterfly-float': 'butterfly-float 4s ease-in-out infinite'
+			'butterfly-float': 'butterfly-float 4s ease-in-out infinite',
+			'wave-slow': 'wave-slow 20s ease-in-out infinite',
+			'wave-medium': 'wave-medium 15s ease-in-out infinite',
+			'wave-fast': 'wave-fast 10s ease-in-out infinite',
+			'float-orb-1': 'float-orb-1 25s ease-in-out infinite',
+			'float-orb-2': 'float-orb-2 30s ease-in-out infinite',
+			'float-orb-3': 'float-orb-3 20s ease-in-out infinite',
+			'line-draw': 'line-draw 3s ease-out forwards',
+			'line-draw-delayed': 'line-draw 3s ease-out 0.5s forwards'
 		},
   		boxShadow: {
   			'2xs': 'var(--shadow-2xs)',
