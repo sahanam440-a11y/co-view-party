@@ -236,7 +236,7 @@ export const YouTubePlayer = ({
   };
 
   if (!videoId) {
-    return (
+    const renderVideoOnly = () => (
       <div className="aspect-video bg-card/40 backdrop-blur-md flex items-center justify-center border border-border/50">
         <div className="text-center text-muted-foreground">
           <Play className="h-16 w-16 mx-auto mb-4 opacity-50" />
@@ -245,85 +245,87 @@ export const YouTubePlayer = ({
         </div>
       </div>
     );
+    const renderControls = () => null;
+    return { renderVideoOnly, renderControls };
   }
 
-  return (
-    <div ref={containerRef} className="flex flex-col">
-      {/* Video container */}
-      <div className="aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
-        <div id="youtube-player" className="w-full h-full" />
-      </div>
-
-      {/* Controls below video */}
-      <div className="bg-card/40 backdrop-blur-md border border-border/50 border-t-0 p-3">
-        {/* Progress bar */}
-        <div className="mb-3">
-          <Slider
-            value={[currentTime]}
-            max={duration || 100}
-            step={1}
-            onValueChange={handleSeek}
-            className="cursor-pointer"
-          />
-          <div className="flex justify-between text-xs text-muted-foreground mt-1">
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
-          </div>
-        </div>
-
-        {/* Control buttons */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handlePlayPause}
-              className="h-9 w-9"
-            >
-              {playbackState === 'playing' ? (
-                <Pause className="h-5 w-5" />
-              ) : (
-                <Play className="h-5 w-5" />
-              )}
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onNextVideo}
-              className="h-9 w-9"
-            >
-              <SkipForward className="h-5 w-5" />
-            </Button>
-
-            <div className="flex items-center gap-1 sm:gap-2 ml-1 sm:ml-2">
-              <Button variant="ghost" size="icon" onClick={toggleMute} className="h-9 w-9">
-                {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-              </Button>
-              <Slider
-                value={[isMuted ? 0 : volume]}
-                max={100}
-                step={1}
-                onValueChange={handleVolumeChange}
-                className="w-16 sm:w-24"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={handleFullscreen} className="h-9 w-9">
-              <Maximize className="h-5 w-5" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Now playing title */}
-        {videoTitle && (
-          <p className="text-sm text-muted-foreground truncate mt-2">
-            Now playing: {videoTitle}
-          </p>
-        )}
-      </div>
+  const renderVideoOnly = () => (
+    <div ref={containerRef} className="aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
+      <div id="youtube-player" className="w-full h-full" />
     </div>
   );
+
+  const renderControls = () => (
+    <div className="bg-card/40 backdrop-blur-md border border-border/50 p-3">
+      {/* Progress bar */}
+      <div className="mb-3">
+        <Slider
+          value={[currentTime]}
+          max={duration || 100}
+          step={1}
+          onValueChange={handleSeek}
+          className="cursor-pointer"
+        />
+        <div className="flex justify-between text-xs text-muted-foreground mt-1">
+          <span>{formatTime(currentTime)}</span>
+          <span>{formatTime(duration)}</span>
+        </div>
+      </div>
+
+      {/* Control buttons */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handlePlayPause}
+            className="h-9 w-9"
+          >
+            {playbackState === 'playing' ? (
+              <Pause className="h-5 w-5" />
+            ) : (
+              <Play className="h-5 w-5" />
+            )}
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onNextVideo}
+            className="h-9 w-9"
+          >
+            <SkipForward className="h-5 w-5" />
+          </Button>
+
+          <div className="flex items-center gap-1 sm:gap-2 ml-1 sm:ml-2">
+            <Button variant="ghost" size="icon" onClick={toggleMute} className="h-9 w-9">
+              {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            </Button>
+            <Slider
+              value={[isMuted ? 0 : volume]}
+              max={100}
+              step={1}
+              onValueChange={handleVolumeChange}
+              className="w-16 sm:w-24"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={handleFullscreen} className="h-9 w-9">
+            <Maximize className="h-5 w-5" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Now playing title */}
+      {videoTitle && (
+        <p className="text-sm text-muted-foreground truncate mt-2">
+          Now playing: {videoTitle}
+        </p>
+      )}
+    </div>
+  );
+
+  return { renderVideoOnly, renderControls };
 };
