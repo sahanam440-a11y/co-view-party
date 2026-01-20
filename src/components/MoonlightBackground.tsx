@@ -30,11 +30,10 @@ export const MoonlightBackground = () => {
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
       {/* Night sky gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(230,40%,8%)] via-[hsl(240,30%,12%)] to-[hsl(250,25%,18%)] dark:opacity-100 opacity-0 transition-opacity duration-500" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(210,30%,90%)] via-[hsl(220,25%,85%)] to-[hsl(230,20%,80%)] dark:opacity-0 opacity-100 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(230,40%,8%)] via-[hsl(240,30%,12%)] to-[hsl(250,25%,18%)]" />
       
       {/* Stars */}
-      <div className="absolute inset-0 dark:opacity-100 opacity-20 transition-opacity duration-500">
+      <div className="absolute inset-0">
         {stars.map((star) => (
           <div
             key={star.id}
