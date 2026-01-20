@@ -25,16 +25,16 @@ export const HeroSection = () => {
           {/* Sparkle badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-background/80 backdrop-blur-sm border border-primary/30 mb-6 animate-fade-in-up shadow-lg">
             <Sparkles className="h-4 w-4 text-primary animate-pulse" />
-            <span className="text-sm font-medium text-foreground">Watch videos together in real-time</span>
+            <span className="text-sm font-medium text-foreground">Watch & listen together in real-time</span>
           </div>
           
           <h1 
             className="text-4xl md:text-6xl lg:text-7xl font-bold text-center mb-4 animate-fade-in-up text-foreground drop-shadow-lg"
             style={{ animationDelay: '100ms' }}
           >
-            Watch Together,<br />
+            Watch & Listen<br />
             <span className="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-shift">
-              Anywhere
+              Together
             </span>
           </h1>
           
@@ -42,7 +42,7 @@ export const HeroSection = () => {
             className="text-lg md:text-xl text-foreground/90 text-center max-w-2xl mx-auto animate-fade-in-up drop-shadow-md"
             style={{ animationDelay: '200ms' }}
           >
-            Create a room, invite your friends, and enjoy synchronized video playback with live chat and reactions.
+            Create a room, invite your friends, and enjoy synchronized videos & music with live chat and reactions.
           </p>
         </div>
       </div>

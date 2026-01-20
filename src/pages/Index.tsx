@@ -116,7 +116,7 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             <FeatureCard
               icon={Users}
-              title="Watch Together"
+              title="Watch & Listen Together"
               description="Synchronized playback keeps everyone in perfect sync"
               delay={100}
             />
@@ -204,8 +204,8 @@ const Index = () => {
         {/* Footer content */}
         <div className="relative z-10 pt-32 pb-8">
           <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-            <p className="drop-shadow-sm">Watch YouTube videos together with friends in real-time.</p>
-            <p className="mt-2 opacity-70">Powered by YouTube IFrame Player API</p>
+            <p className="drop-shadow-sm">Watch videos and listen to music together with friends in real-time.</p>
+            <p className="mt-2 opacity-70">Powered by YouTube</p>
           </div>
         </div>
       </footer>
