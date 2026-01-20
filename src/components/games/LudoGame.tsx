@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GameSession, GamePlayer, GameMove } from '@/hooks/useGames';
+import { useGameSounds } from '@/hooks/useGameSounds';
 import { cn } from '@/lib/utils';
-
 interface LudoGameProps {
   game: GameSession;
   players: GamePlayer[];
@@ -42,6 +42,8 @@ export const LudoGame = ({
   const [selectedToken, setSelectedToken] = useState<number | null>(null);
   const [hasRolled, setHasRolled] = useState(false);
 
+  const { playDiceRoll, playTokenMove, playCapture, playVictory, playSixRolled } = useGameSounds();
+
   const myPlayerIndex = players.findIndex(p => p.session_id === sessionId);
   const currentTurnPlayer = players.find(p => p.session_id === game.current_turn);
 
@@ -64,6 +66,7 @@ export const LudoGame = ({
     if (!isMyTurn || isRolling || hasRolled) return;
 
     setIsRolling(true);
+    playDiceRoll(); // Play dice roll sound
     
     const rollAnimation = setInterval(() => {
       setDiceValue(Math.floor(Math.random() * 6) + 1);
@@ -75,6 +78,11 @@ export const LudoGame = ({
       setDiceValue(finalValue);
       setIsRolling(false);
       setHasRolled(true);
+
+      // Play special sound if rolled a 6
+      if (finalValue === 6) {
+        playSixRolled();
+      }
 
       await onMove('dice_roll', { value: finalValue });
 
@@ -113,7 +121,9 @@ export const LudoGame = ({
     }
 
     tokens[tokenIndex] = newPos;
+    playTokenMove(); // Play token move sound
 
+    let didCapture = false;
     for (const player of players) {
       if (player.session_id === sessionId) continue;
       
@@ -123,9 +133,15 @@ export const LudoGame = ({
       otherTokens.forEach((pos, idx) => {
         if (pos === newPos && !safeSpots.includes(pos)) {
           otherTokens[idx] = -1;
+          didCapture = true;
           onUpdatePlayer(player.id, { player_state: { tokens: otherTokens } });
         }
       });
+    }
+
+    // Play capture sound if we captured an opponent
+    if (didCapture) {
+      setTimeout(() => playCapture(), 150);
     }
 
     await onMove('token_move', { tokenIndex, from: currentPos, to: newPos, diceValue });
@@ -133,6 +149,7 @@ export const LudoGame = ({
 
     const allHome = tokens.every(t => t >= 52);
     if (allHome) {
+      playVictory(); // Play victory fanfare
       await onEndGame(sessionId);
       return;
     }
