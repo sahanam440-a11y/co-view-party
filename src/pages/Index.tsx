@@ -205,7 +205,7 @@ const Index = () => {
         <div className="relative z-10 pt-32 pb-8">
           <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
             <p className="drop-shadow-sm">Watch videos and listen to music together with friends in real-time.</p>
-            <p className="mt-2 opacity-70">powered by www.pranabhaytechsolutions.com</p>
+            <p className="mt-2 opacity-70">powered by <a href="https://www.pranabhaytechsolutions.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition-colors">Pranabhay Tech Solutions</a></p>
           </div>
         </div>
       </footer>
