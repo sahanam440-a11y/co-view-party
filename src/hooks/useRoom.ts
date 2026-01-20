@@ -153,8 +153,21 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
 
   // Remove from playlist
   const removeFromPlaylist = useCallback(async (itemId: string) => {
-    await supabase.from('playlist_items').delete().eq('id', itemId);
-  }, []);
+    if (!room?.id) return;
+
+    const { error } = await supabase.from('playlist_items').delete().eq('id', itemId);
+
+    if (error) {
+      console.error('Failed to remove playlist item:', error);
+      return;
+    }
+
+    // Optimistic local update (realtime DELETE events can be inconsistent depending on replication settings)
+    setPlaylist((prev) => prev.filter((p) => p.id !== itemId));
+
+    // Ensure we re-sync ordering/positions
+    fetchPlaylist();
+  }, [room?.id, fetchPlaylist]);
 
   // Initial load
   useEffect(() => {
