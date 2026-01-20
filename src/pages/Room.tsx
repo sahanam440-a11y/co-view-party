@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
@@ -115,10 +116,11 @@ const Room = () => {
       {/* Header */}
       <header className="border-b border-border flex-shrink-0">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
+            <ButterflyLogo size="sm" />
             <div>
               <h1 className="font-semibold">{room?.name || 'Room'}</h1>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
