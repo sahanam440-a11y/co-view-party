@@ -120,7 +120,7 @@ const Room = () => {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden flex flex-col">
+    <div className="min-h-screen relative flex flex-col">
       {/* Lightweight Room Background - optimized for video playback */}
       <RoomBackground />
       
