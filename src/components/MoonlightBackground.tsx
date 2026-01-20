@@ -51,6 +51,66 @@ export const MoonlightBackground = () => {
         ))}
       </div>
 
+      {/* Aurora Borealis */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Aurora layer 1 - Green/Cyan */}
+        <div 
+          className="absolute top-0 left-0 w-full h-[60%] animate-aurora-wave-1"
+          style={{
+            background: 'linear-gradient(180deg, transparent 0%, rgba(34, 197, 94, 0.08) 20%, rgba(6, 182, 212, 0.12) 40%, rgba(34, 197, 94, 0.06) 60%, transparent 100%)',
+            filter: 'blur(40px)',
+            transform: 'skewY(-5deg)',
+          }}
+        />
+        
+        {/* Aurora layer 2 - Purple/Pink */}
+        <div 
+          className="absolute top-0 left-1/4 w-3/4 h-[50%] animate-aurora-wave-2"
+          style={{
+            background: 'linear-gradient(180deg, transparent 0%, rgba(168, 85, 247, 0.06) 25%, rgba(236, 72, 153, 0.08) 50%, rgba(168, 85, 247, 0.04) 75%, transparent 100%)',
+            filter: 'blur(50px)',
+            transform: 'skewY(3deg)',
+          }}
+        />
+        
+        {/* Aurora layer 3 - Blue/Teal */}
+        <div 
+          className="absolute top-[5%] right-0 w-2/3 h-[45%] animate-aurora-wave-3"
+          style={{
+            background: 'linear-gradient(180deg, transparent 0%, rgba(59, 130, 246, 0.07) 30%, rgba(20, 184, 166, 0.1) 50%, rgba(59, 130, 246, 0.05) 70%, transparent 100%)',
+            filter: 'blur(45px)',
+            transform: 'skewY(-3deg)',
+          }}
+        />
+        
+        {/* Aurora vertical streaks */}
+        <div className="absolute top-0 left-[10%] w-24 h-[40%] animate-aurora-streak-1"
+          style={{
+            background: 'linear-gradient(180deg, transparent, rgba(34, 197, 94, 0.15), rgba(6, 182, 212, 0.1), transparent)',
+            filter: 'blur(20px)',
+          }}
+        />
+        <div className="absolute top-[5%] left-[30%] w-16 h-[35%] animate-aurora-streak-2"
+          style={{
+            background: 'linear-gradient(180deg, transparent, rgba(168, 85, 247, 0.12), rgba(236, 72, 153, 0.08), transparent)',
+            filter: 'blur(15px)',
+          }}
+        />
+        <div className="absolute top-0 left-[55%] w-20 h-[45%] animate-aurora-streak-3"
+          style={{
+            background: 'linear-gradient(180deg, transparent, rgba(59, 130, 246, 0.1), rgba(34, 197, 94, 0.12), transparent)',
+            filter: 'blur(18px)',
+          }}
+        />
+        <div className="absolute top-[8%] left-[75%] w-14 h-[30%] animate-aurora-streak-1"
+          style={{
+            background: 'linear-gradient(180deg, transparent, rgba(20, 184, 166, 0.12), rgba(168, 85, 247, 0.08), transparent)',
+            filter: 'blur(12px)',
+            animationDelay: '2s',
+          }}
+        />
+      </div>
+
       {/* Shooting stars */}
       <div className="absolute top-20 left-1/4 w-1 h-1 bg-foreground rounded-full animate-shooting-star opacity-0" style={{ animationDelay: '2s' }} />
       <div className="absolute top-32 right-1/3 w-1 h-1 bg-foreground rounded-full animate-shooting-star opacity-0" style={{ animationDelay: '7s' }} />

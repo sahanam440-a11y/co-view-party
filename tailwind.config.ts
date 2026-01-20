@@ -271,6 +271,106 @@ export default {
 				'50%': {
 					transform: 'translateY(-2px)'
 				}
+			},
+			'aurora-wave-1': {
+				'0%': {
+					transform: 'skewY(-5deg) translateX(-10%) scaleY(1)',
+					opacity: '0.6'
+				},
+				'25%': {
+					transform: 'skewY(-3deg) translateX(5%) scaleY(1.2)',
+					opacity: '0.8'
+				},
+				'50%': {
+					transform: 'skewY(-7deg) translateX(10%) scaleY(0.9)',
+					opacity: '0.5'
+				},
+				'75%': {
+					transform: 'skewY(-4deg) translateX(-5%) scaleY(1.1)',
+					opacity: '0.7'
+				},
+				'100%': {
+					transform: 'skewY(-5deg) translateX(-10%) scaleY(1)',
+					opacity: '0.6'
+				}
+			},
+			'aurora-wave-2': {
+				'0%': {
+					transform: 'skewY(3deg) translateX(5%) scaleY(1)',
+					opacity: '0.5'
+				},
+				'33%': {
+					transform: 'skewY(5deg) translateX(-10%) scaleY(1.3)',
+					opacity: '0.7'
+				},
+				'66%': {
+					transform: 'skewY(2deg) translateX(8%) scaleY(0.8)',
+					opacity: '0.4'
+				},
+				'100%': {
+					transform: 'skewY(3deg) translateX(5%) scaleY(1)',
+					opacity: '0.5'
+				}
+			},
+			'aurora-wave-3': {
+				'0%': {
+					transform: 'skewY(-3deg) translateX(0%) scaleY(1)',
+					opacity: '0.4'
+				},
+				'50%': {
+					transform: 'skewY(-5deg) translateX(-8%) scaleY(1.2)',
+					opacity: '0.6'
+				},
+				'100%': {
+					transform: 'skewY(-3deg) translateX(0%) scaleY(1)',
+					opacity: '0.4'
+				}
+			},
+			'aurora-streak-1': {
+				'0%, 100%': {
+					transform: 'scaleY(1) translateY(0)',
+					opacity: '0.3'
+				},
+				'25%': {
+					transform: 'scaleY(1.3) translateY(-5%)',
+					opacity: '0.6'
+				},
+				'50%': {
+					transform: 'scaleY(0.8) translateY(5%)',
+					opacity: '0.2'
+				},
+				'75%': {
+					transform: 'scaleY(1.1) translateY(-3%)',
+					opacity: '0.5'
+				}
+			},
+			'aurora-streak-2': {
+				'0%, 100%': {
+					transform: 'scaleY(1) translateY(0)',
+					opacity: '0.4'
+				},
+				'33%': {
+					transform: 'scaleY(1.4) translateY(-8%)',
+					opacity: '0.7'
+				},
+				'66%': {
+					transform: 'scaleY(0.7) translateY(3%)',
+					opacity: '0.3'
+				}
+			},
+			'aurora-streak-3': {
+				'0%, 100%': {
+					transform: 'scaleY(1) translateY(0)',
+					opacity: '0.35'
+				},
+				'40%': {
+					transform: 'scaleY(1.2) translateY(-6%)',
+					opacity: '0.55'
+				},
+				'80%': {
+					transform: 'scaleY(0.9) translateY(2%)',
+					opacity: '0.25'
+				}
 			}
 		},
 		animation: {
@@ -294,7 +394,13 @@ export default {
 			'shooting-star': 'shooting-star 3s ease-out infinite',
 			'cloud-drift': 'cloud-drift 60s linear infinite',
 			'cloud-drift-reverse': 'cloud-drift-reverse 45s linear infinite',
-			'mountain-subtle': 'mountain-subtle 8s ease-in-out infinite'
+			'mountain-subtle': 'mountain-subtle 8s ease-in-out infinite',
+			'aurora-wave-1': 'aurora-wave-1 15s ease-in-out infinite',
+			'aurora-wave-2': 'aurora-wave-2 20s ease-in-out infinite',
+			'aurora-wave-3': 'aurora-wave-3 18s ease-in-out infinite',
+			'aurora-streak-1': 'aurora-streak-1 8s ease-in-out infinite',
+			'aurora-streak-2': 'aurora-streak-2 10s ease-in-out infinite',
+			'aurora-streak-3': 'aurora-streak-3 12s ease-in-out infinite'
 		},
   		boxShadow: {
   			'2xs': 'var(--shadow-2xs)',
