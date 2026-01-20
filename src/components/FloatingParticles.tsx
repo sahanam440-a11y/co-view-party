@@ -1,42 +1,29 @@
-import { useEffect, useState } from 'react';
-
-interface Particle {
-  id: number;
-  x: number;
-  y: number;
-  size: number;
-  delay: number;
-  duration: number;
-}
+import { useMemo } from 'react';
 
 export const FloatingParticles = () => {
-  const [particles, setParticles] = useState<Particle[]>([]);
-
-  useEffect(() => {
-    const newParticles: Particle[] = Array.from({ length: 20 }, (_, i) => ({
+  // Pre-compute particles once with useMemo - no state, no re-renders
+  const particles = useMemo(() => 
+    Array.from({ length: 8 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      size: Math.random() * 4 + 2,
-      delay: Math.random() * 5,
-      duration: Math.random() * 10 + 10,
-    }));
-    setParticles(newParticles);
-  }, []);
+      size: Math.random() * 3 + 2,
+      delay: Math.random() * 3,
+    })), []
+  );
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {particles.map((particle) => (
         <div
           key={particle.id}
-          className="absolute rounded-full bg-primary/20 animate-float"
+          className="absolute rounded-full bg-primary/15 animate-float"
           style={{
             left: `${particle.x}%`,
             top: `${particle.y}%`,
             width: `${particle.size}px`,
             height: `${particle.size}px`,
             animationDelay: `${particle.delay}s`,
-            animationDuration: `${particle.duration}s`,
           }}
         />
       ))}
