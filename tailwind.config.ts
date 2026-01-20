@@ -193,6 +193,17 @@ export default {
 					strokeDasharray: '1500 0',
 					opacity: '0.1'
 				}
+			},
+			'gradient-shift': {
+				'0%': {
+					backgroundPosition: '0% 50%'
+				},
+				'50%': {
+					backgroundPosition: '100% 50%'
+				},
+				'100%': {
+					backgroundPosition: '0% 50%'
+				}
 			}
 		},
 		animation: {
@@ -207,6 +218,7 @@ export default {
 			'wave-fast': 'wave-fast 10s ease-in-out infinite',
 			'float-orb-1': 'float-orb-1 25s ease-in-out infinite',
 			'float-orb-2': 'float-orb-2 30s ease-in-out infinite',
+			'gradient-shift': 'gradient-shift 3s linear infinite',
 			'float-orb-3': 'float-orb-3 20s ease-in-out infinite',
 			'line-draw': 'line-draw 3s ease-out forwards',
 			'line-draw-delayed': 'line-draw 3s ease-out 0.5s forwards'
