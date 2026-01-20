@@ -32,10 +32,7 @@ export const HeroSection = () => {
             className="text-4xl md:text-6xl lg:text-7xl font-bold text-center mb-4 animate-fade-in-up text-foreground drop-shadow-lg"
             style={{ animationDelay: '100ms' }}
           >
-            Watch & Listen<br />
-            <span className="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">
-              Together
-            </span>
+            Watch & Listen Together
           </h1>
           
           <p 
