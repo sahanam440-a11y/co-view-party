@@ -11,7 +11,6 @@ import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 import { GamePanel } from '@/components/games/GamePanel';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -132,9 +131,7 @@ const Room = () => {
   }
 
   return (
-    // NOTE: Use a fixed, viewport-sized shell so global #root padding/max-width
-    // can't clip the desktop split panes.
-    <div className="fixed inset-0 flex flex-col overflow-hidden">
+    <div className="min-h-screen relative flex flex-col">
       {/* Lightweight Room Background - optimized for video playback */}
       <RoomBackground />
       
@@ -143,122 +140,63 @@ const Room = () => {
         <RoomMountains />
       </div>
       
-      {/* Header */}
-      <header className="relative z-20 bg-background/95 backdrop-blur-sm shrink-0">
-        <div className="container mx-auto px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
-              <ArrowLeft className="h-5 w-5" />
+      {/* Fixed Header + Video Section */}
+      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm">
+        {/* Header */}
+        <header className="relative">
+          <div className="container mx-auto px-4 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <div className="animate-butterfly-float">
+                <ButterflyLogo size="sm" />
+              </div>
+              <div>
+                <h1 className="font-semibold text-sm">{room?.name || 'Room'}</h1>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>Code: {code}</span>
+                  <button onClick={handleCopyCode} className="hover:text-foreground transition-colors">
+                    {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <Button variant="outline" size="sm" onClick={handleShare}>
+              <Share2 className="h-4 w-4 mr-2" />
+              Share
             </Button>
-            <div className="animate-butterfly-float">
-              <ButterflyLogo size="sm" />
-            </div>
-            <div>
-              <h1 className="font-semibold text-sm">{room?.name || 'Room'}</h1>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>Code: {code}</span>
-                <button onClick={handleCopyCode} className="hover:text-foreground transition-colors">
-                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                </button>
-              </div>
-            </div>
           </div>
-          
-          <Button variant="outline" size="sm" onClick={handleShare}>
-            <Share2 className="h-4 w-4 mr-2" />
-            Share
-          </Button>
+        </header>
+
+        {/* Sticky Video Player - only video, no controls */}
+        <div className="container mx-auto px-4 pb-2">
+          {playerAPI.renderVideoOnly()}
         </div>
-      </header>
-
-      {/* Desktop Layout - YouTube Style with Resizable Panels (min-width: 1024px) */}
-      <div className="relative z-10 flex-1 hidden lg:block px-4 py-4 min-h-0 overflow-hidden">
-        <ResizablePanelGroup direction="horizontal" className="h-full">
-          {/* Left Side: Video + Controls + Playlist */}
-          <ResizablePanel defaultSize={70} minSize={50} maxSize={80}>
-            <div className="h-full flex flex-col gap-3 min-w-0 min-h-0 overflow-hidden pr-3">
-              {/* Video + controls: video grows, controls stay below */}
-              <div className="flex-1 min-h-0 flex flex-col">
-                <div className="flex-1 min-h-0 flex items-center">
-                  {/* Keep 16:9 and make it fit available height */}
-                  <div className="aspect-video w-full max-h-full">
-                    {playerAPI.renderVideoOnly()}
-                  </div>
-                </div>
-
-                {/* Video Controls - directly below video */}
-                <div className="mt-2 shrink-0">
-                  {playerAPI.renderControls()}
-                </div>
-              </div>
-
-              {/* Playlist: always visible (4-5 rows) + internal scroll for long lists */}
-              <div className="shrink-0 h-[clamp(260px,32vh,380px)] min-h-0 overflow-hidden">
-                <Playlist
-                  items={playlist}
-                  currentVideoUrl={room?.current_video_url || null}
-                  isHost={isHost}
-                  onAdd={addToPlaylist}
-                  onRemove={removeFromPlaylist}
-                  onPlay={handlePlayVideo}
-                />
-              </div>
-            </div>
-          </ResizablePanel>
-
-          {/* Draggable Resizer Handle */}
-          <ResizableHandle withHandle className="mx-1" />
-
-          {/* Right Sidebar: Participants, Games & Chat */}
-          <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
-            <div className="h-full flex flex-col gap-3 shrink-0 min-h-0 overflow-hidden pl-3">
-              {/* Participants - compact */}
-              <div className="shrink-0">
-                <ParticipantsList
-                  participants={participants}
-                  currentSessionId={sessionId}
-                />
-              </div>
-              
-              {/* Games Panel */}
-              {room && (
-                <div className="shrink-0">
-                  <GamePanel
-                    roomId={room.id}
-                    sessionId={sessionId}
-                    userName={userName}
-                    userColor={userColor}
-                    participantCount={participants.length}
-                  />
-                </div>
-              )}
-
-              {/* Chat - takes remaining space */}
-              <div className="flex-1 min-h-0 overflow-hidden">
-                <ChatPanel
-                  messages={messages}
-                  onSendMessage={sendMessage}
-                  userName={userName}
-                />
-              </div>
-            </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
       </div>
 
-      {/* Mobile Layout (below 1024px) */}
-      <div className="relative z-10 flex-1 lg:hidden flex flex-col overflow-y-auto">
-        {/* Sticky Video on Mobile */}
-        <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm">
-          <div className="container mx-auto px-4 py-2">
-            {playerAPI.renderVideoOnly()}
-          </div>
+      {/* Scrollable Controls - below sticky section */}
+      <div className="relative z-10 container mx-auto px-4 pb-2">
+        {playerAPI.renderControls()}
+      </div>
+
+      {/* Scrollable Content Below Video */}
+      <main className="relative z-10 flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-x-hidden">
+        {/* Left: Playlist on larger screens */}
+        <div className="hidden lg:flex flex-1 flex-col gap-4 min-w-0 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
+          <Playlist
+            items={playlist}
+            currentVideoUrl={room?.current_video_url || null}
+            isHost={isHost}
+            onAdd={addToPlaylist}
+            onRemove={removeFromPlaylist}
+            onPlay={handlePlayVideo}
+          />
         </div>
-        
-        <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
-          {/* Video Controls */}
-          {playerAPI.renderControls()}
-          
+
+        {/* Right Sidebar: Games, Participants & Chat */}
+        <div className="w-full lg:w-80 flex flex-col gap-4 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
           {/* Games Panel */}
           {room && (
             <GamePanel
@@ -284,8 +222,10 @@ const Room = () => {
               userName={userName}
             />
           </div>
+        </div>
 
-          {/* Playlist */}
+        {/* Playlist - visible on mobile */}
+        <div className="lg:hidden">
           <Playlist
             items={playlist}
             currentVideoUrl={room?.current_video_url || null}
@@ -295,7 +235,7 @@ const Room = () => {
             onPlay={handlePlayVideo}
           />
         </div>
-      </div>
+      </main>
     </div>
   );
 };
