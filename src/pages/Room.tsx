@@ -12,6 +12,7 @@ import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 import { GamePanel } from '@/components/games/GamePanel';
 import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
+import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -24,6 +25,7 @@ const Room = () => {
   const navigate = useNavigate();
   const { sessionId, userName, userColor } = useSession();
   const [copied, setCopied] = useState(false);
+  const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
 
   const {
     room,
@@ -131,10 +133,15 @@ const Room = () => {
     );
   }
 
+  const isLovebirdsRoom = room?.room_type === 'lovebirds';
+
   return (
     <div className="min-h-screen relative flex flex-col">
       {/* Lightweight Room Background - optimized for video playback */}
       <RoomBackground />
+      
+      {/* Romantic Ambiance Effects for Lovebirds rooms */}
+      {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
       {/* Simplified mountain silhouette */}
       <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
@@ -164,10 +171,20 @@ const Room = () => {
               </div>
             </div>
             
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
-            </Button>
+            <div className="flex items-center gap-2">
+              {/* Romantic Ambiance Toggle for Lovebirds rooms */}
+              {isLovebirdsRoom && (
+                <RomanticAmbianceToggle 
+                  theme={ambianceTheme} 
+                  onThemeChange={setAmbianceTheme} 
+                />
+              )}
+              
+              <Button variant="outline" size="sm" onClick={handleShare}>
+                <Share2 className="h-4 w-4 mr-2" />
+                Share
+              </Button>
+            </div>
           </div>
         </header>
 
