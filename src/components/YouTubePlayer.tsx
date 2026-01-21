@@ -269,7 +269,7 @@ export const YouTubePlayer = ({
 
   if (!videoId) {
     const renderVideoOnly = () => (
-      <div className="aspect-video bg-card/40 backdrop-blur-md flex items-center justify-center border border-border/50">
+      <div className="w-full h-full bg-card/40 backdrop-blur-md flex items-center justify-center border border-border/50">
         <div className="text-center text-muted-foreground">
           <Play className="h-16 w-16 mx-auto mb-4 opacity-50" />
           <p className="text-lg">No video playing</p>
@@ -287,12 +287,12 @@ export const YouTubePlayer = ({
       className={`${
         isFullscreen
           ? 'fullscreen-video flex flex-col'
-          : 'aspect-video'
+          : 'w-full h-full'
       } bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden relative`}
     >
       {/* Video area */}
-      <div className="relative flex-1 min-h-0">
-        <div id="youtube-player" className="w-full h-full" />
+      <div className="relative flex-1 min-h-0 w-full h-full">
+        <div id="youtube-player" className="w-full h-full absolute inset-0" />
 
         {/* Overlays to reduce the visible YouTube chrome (no pointer events) */}
         <div className="absolute top-0 left-0 right-0 h-14 bg-gradient-to-b from-background/90 via-background/40 to-transparent pointer-events-none z-10" />
