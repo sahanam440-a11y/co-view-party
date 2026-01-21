@@ -171,22 +171,26 @@ const Room = () => {
       </header>
 
       {/* Desktop Layout - YouTube Style (min-width: 1024px) */}
-      <div className="relative z-10 flex-1 hidden lg:flex container mx-auto px-4 py-4 gap-6 min-h-0">
+      <div className="relative z-10 flex-1 hidden lg:flex container mx-auto px-4 py-4 gap-6 min-h-0 overflow-hidden">
         {/* Left Side: Video + Controls + Playlist */}
-        <div className="flex-1 flex flex-col gap-3 min-w-0 min-h-0">
-          {/* Video Player Container - fills available space respecting aspect ratio */}
-          <div className="shrink-0">
-            <div className="aspect-video w-full">
-              {playerAPI.renderVideoOnly()}
+        <div className="flex-1 flex flex-col gap-3 min-w-0 min-h-0 overflow-hidden">
+          {/* Video + controls: video grows, controls stay below */}
+          <div className="flex-1 min-h-0 flex flex-col">
+            <div className="flex-1 min-h-0 flex items-center">
+              {/* Keep 16:9 and make it fit available height */}
+              <div className="aspect-video w-full max-h-full">
+                {playerAPI.renderVideoOnly()}
+              </div>
             </div>
+
             {/* Video Controls - directly below video */}
-            <div className="mt-2">
+            <div className="mt-2 shrink-0">
               {playerAPI.renderControls()}
             </div>
           </div>
-          
-          {/* Playlist - scrollable, takes remaining space */}
-          <div className="flex-1 min-h-0 overflow-hidden">
+
+          {/* Playlist: always visible (4-5 rows) + internal scroll for long lists */}
+          <div className="shrink-0 h-[clamp(260px,32vh,380px)] min-h-0 overflow-hidden">
             <Playlist
               items={playlist}
               currentVideoUrl={room?.current_video_url || null}
@@ -199,7 +203,7 @@ const Room = () => {
         </div>
 
         {/* Right Sidebar: Participants, Games & Chat - fixed width */}
-        <div className="w-80 xl:w-96 flex flex-col gap-3 shrink-0 min-h-0">
+        <div className="w-80 xl:w-96 flex flex-col gap-3 shrink-0 min-h-0 overflow-hidden">
           {/* Participants - compact */}
           <div className="shrink-0">
             <ParticipantsList
@@ -222,7 +226,7 @@ const Room = () => {
           )}
 
           {/* Chat - takes remaining space */}
-          <div className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-hidden">
             <ChatPanel
               messages={messages}
               onSendMessage={sendMessage}
