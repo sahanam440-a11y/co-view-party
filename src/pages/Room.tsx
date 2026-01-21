@@ -131,7 +131,9 @@ const Room = () => {
   }
 
   return (
-    <div className="h-screen relative flex flex-col overflow-hidden">
+    // NOTE: Use a fixed, viewport-sized shell so global #root padding/max-width
+    // can't clip the desktop split panes.
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
       {/* Lightweight Room Background - optimized for video playback */}
       <RoomBackground />
       
@@ -169,9 +171,9 @@ const Room = () => {
       </header>
 
       {/* Desktop Layout - YouTube Style (min-width: 1024px) */}
-      <div className="relative z-10 flex-1 hidden lg:flex container mx-auto px-4 py-4 gap-6 overflow-hidden">
+      <div className="relative z-10 flex-1 hidden lg:flex container mx-auto px-4 py-4 gap-6 overflow-hidden min-h-0">
         {/* Left Side: Video + Controls + Playlist */}
-        <div className="flex-1 flex flex-col gap-4 min-w-0 overflow-hidden">
+        <div className="flex-1 flex flex-col gap-4 min-w-0 overflow-hidden min-h-0">
           {/* Video Player - constrained height */}
           <div className="shrink-0 max-h-[50vh]">
             {playerAPI.renderVideoOnly()}
@@ -196,7 +198,7 @@ const Room = () => {
         </div>
 
         {/* Right Sidebar: Participants, Games & Chat - fixed width */}
-        <div className="w-80 xl:w-96 flex flex-col gap-4 shrink-0 overflow-hidden">
+        <div className="w-80 xl:w-96 flex flex-col gap-4 shrink-0 overflow-hidden min-h-0">
           {/* Participants - compact */}
           <div className="shrink-0">
             <ParticipantsList
@@ -219,7 +221,7 @@ const Room = () => {
           )}
 
           {/* Chat - takes remaining space */}
-          <div className="flex-1 min-h-48 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-hidden">
             <ChatPanel
               messages={messages}
               onSendMessage={sendMessage}
