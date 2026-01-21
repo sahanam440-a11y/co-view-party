@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Send, Smile } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Database } from '@/integrations/supabase/types';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
@@ -48,7 +47,8 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
         <h3 className="font-semibold">Chat</h3>
       </div>
 
-      <ScrollArea className="flex-1 p-3" ref={scrollRef}>
+      {/* WhatsApp-style: message list scrolls independently, input stays pinned */}
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto p-3">
         <div className="space-y-3">
           {messages.map((msg) => (
             <div
@@ -89,7 +89,7 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
             </div>
           ))}
         </div>
-      </ScrollArea>
+      </div>
 
       {/* Reaction picker */}
       {showReactions && (

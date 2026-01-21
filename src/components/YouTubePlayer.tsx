@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize, RotateCcw } from 'lucide-react';
+import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 
@@ -282,70 +282,53 @@ export const YouTubePlayer = ({
   }
 
   const renderVideoOnly = () => (
-    <div 
-      ref={containerRef} 
-      className={`aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden relative ${isFullscreen ? 'fullscreen-video' : ''}`}
+    <div
+      ref={containerRef}
+      className={`${
+        isFullscreen
+          ? 'fullscreen-video flex flex-col'
+          : 'aspect-video'
+      } bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden relative`}
     >
-      <div id="youtube-player" className="w-full h-full" />
-      {/* Overlay to hide YouTube top bar (title, share, watch later, 3-dots) */}
-      <div className="absolute top-0 left-0 right-0 h-14 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none z-10" />
-      {/* Overlay to hide YouTube bottom controls */}
-      <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none z-10" />
-      
-      {/* Fullscreen play/pause tap area */}
+      {/* Video area */}
+      <div className="relative flex-1 min-h-0">
+        <div id="youtube-player" className="w-full h-full" />
+
+        {/* Overlays to reduce the visible YouTube chrome (no pointer events) */}
+        <div className="absolute top-0 left-0 right-0 h-14 bg-gradient-to-b from-background/90 via-background/40 to-transparent pointer-events-none z-10" />
+        <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-background/90 via-background/40 to-transparent pointer-events-none z-10" />
+      </div>
+
+      {/* Fullscreen controls (NOT on top of video; placed below) */}
       {isFullscreen && (
-        <div 
-          className="absolute inset-0 z-20 flex items-center justify-center cursor-pointer"
-          onClick={handlePlayPause}
-        >
-          <div className="opacity-0 hover:opacity-100 transition-opacity bg-black/30 rounded-full p-4">
-            {playbackState === 'playing' ? (
-              <Pause className="h-16 w-16 text-white" />
-            ) : (
-              <Play className="h-16 w-16 text-white" />
-            )}
+        <div className="shrink-0 border-t border-border/50 bg-background/80 backdrop-blur-md p-3">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={handlePlayPause} className="h-10 w-10">
+              {playbackState === 'playing' ? (
+                <Pause className="h-5 w-5" />
+              ) : (
+                <Play className="h-5 w-5" />
+              )}
+            </Button>
+
+            <div className="flex-1 min-w-0">
+              <Slider
+                value={[currentTime]}
+                max={duration || 100}
+                step={1}
+                onValueChange={handleSeek}
+                className="cursor-pointer"
+              />
+            </div>
+
+            <span className="text-sm text-muted-foreground min-w-[90px] text-center">
+              {formatTime(currentTime)} / {formatTime(duration)}
+            </span>
+
+            <Button variant="ghost" size="icon" onClick={handleFullscreen} className="h-10 w-10">
+              <Minimize className="h-5 w-5" />
+            </Button>
           </div>
-        </div>
-      )}
-      
-      {/* Fullscreen controls overlay */}
-      {isFullscreen && (
-        <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center gap-4 bg-black/50 rounded-lg p-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handlePlayPause}
-            className="h-10 w-10 text-white hover:bg-white/20"
-          >
-            {playbackState === 'playing' ? (
-              <Pause className="h-6 w-6" />
-            ) : (
-              <Play className="h-6 w-6" />
-            )}
-          </Button>
-          
-          <div className="flex-1">
-            <Slider
-              value={[currentTime]}
-              max={duration || 100}
-              step={1}
-              onValueChange={handleSeek}
-              className="cursor-pointer"
-            />
-          </div>
-          
-          <span className="text-white text-sm min-w-[80px] text-center">
-            {formatTime(currentTime)} / {formatTime(duration)}
-          </span>
-          
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleFullscreen}
-            className="h-10 w-10 text-white hover:bg-white/20"
-          >
-            <Minimize className="h-6 w-6" />
-          </Button>
         </div>
       )}
     </div>
@@ -408,8 +391,14 @@ export const YouTubePlayer = ({
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <Button variant="ghost" size="icon" onClick={handleFullscreen} className="h-9 w-9" title="Fullscreen (rotates to landscape on mobile)">
-            <Maximize className="h-5 w-5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleFullscreen}
+            className="h-9 w-9"
+            title="Fullscreen"
+          >
+            {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
           </Button>
         </div>
       </div>
