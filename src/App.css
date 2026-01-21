@@ -40,3 +40,28 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Fullscreen video styles */
+.fullscreen-video {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+  background: black !important;
+  aspect-ratio: unset !important;
+}
+
+.fullscreen-video #youtube-player {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Hide fullscreen gradient overlays when not in fullscreen to prevent interaction issues */
+:fullscreen .fullscreen-video > div:first-of-type,
+:fullscreen .fullscreen-video > div:nth-of-type(2) {
+  display: block;
+}
