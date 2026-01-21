@@ -18,6 +18,10 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
+      // Prevent service worker caching from interfering with the live preview/dev server.
+      devOptions: {
+        enabled: false,
+      },
       includeAssets: ["butterfly-favicon.svg", "favicon.ico"],
       manifest: {
         name: "Manyu's play - Watch Together",
@@ -49,6 +53,9 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}"],
         runtimeCaching: [
           {
