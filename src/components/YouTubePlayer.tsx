@@ -250,10 +250,8 @@ export const YouTubePlayer = ({
   }
 
   const renderVideoOnly = () => (
-    <div ref={containerRef} className="aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden relative">
+    <div ref={containerRef} className="aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
       <div id="youtube-player" className="w-full h-full" />
-      {/* Hide YouTube logo overlay */}
-      <div className="absolute bottom-0 right-0 w-36 h-10 bg-black/90 pointer-events-none z-10" />
     </div>
   );
 
