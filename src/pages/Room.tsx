@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
@@ -11,6 +11,7 @@ import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 import { GamePanel } from '@/components/games/GamePanel';
+import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -197,15 +198,23 @@ const Room = () => {
 
         {/* Right Sidebar: Games, Participants & Chat */}
         <div className="w-full lg:w-80 flex flex-col gap-4 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
-          {/* Games Panel */}
+          {/* Games Panel - Show Love Games for lovebirds rooms */}
           {room && (
-            <GamePanel
-              roomId={room.id}
-              sessionId={sessionId}
-              userName={userName}
-              userColor={userColor}
-              participantCount={participants.length}
-            />
+            room.room_type === 'lovebirds' ? (
+              <LoveGamesPanel
+                roomId={room.id}
+                sessionId={sessionId}
+                userName={userName}
+              />
+            ) : (
+              <GamePanel
+                roomId={room.id}
+                sessionId={sessionId}
+                userName={userName}
+                userColor={userColor}
+                participantCount={participants.length}
+              />
+            )
           )}
 
           {/* Participants */}
