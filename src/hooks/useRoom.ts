@@ -93,6 +93,19 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .maybeSingle();
 
     if (!existing) {
+      // Check participant limit for lovebirds rooms
+      if (room.max_participants) {
+        const { count } = await supabase
+          .from('room_participants')
+          .select('*', { count: 'exact', head: true })
+          .eq('room_id', room.id);
+
+        if (count && count >= room.max_participants) {
+          setError('This room is full');
+          return;
+        }
+      }
+
       await supabase.from('room_participants').insert({
         room_id: room.id,
         user_name: userName,
@@ -101,7 +114,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         is_host: room.host_id === sessionId,
       });
     }
-  }, [room?.id, sessionId, userName, userColor, room?.host_id]);
+  }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants]);
 
   // Update playback state - allow all participants to control
   const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {

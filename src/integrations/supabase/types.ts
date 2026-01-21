@@ -266,9 +266,11 @@ export type Database = {
           host_id: string
           id: string
           last_sync_at: string
+          max_participants: number | null
           name: string
           playback_position: number
           playback_state: string
+          room_type: string
         }
         Insert: {
           code: string
@@ -278,9 +280,11 @@ export type Database = {
           host_id: string
           id?: string
           last_sync_at?: string
+          max_participants?: number | null
           name: string
           playback_position?: number
           playback_state?: string
+          room_type?: string
         }
         Update: {
           code?: string
@@ -290,9 +294,11 @@ export type Database = {
           host_id?: string
           id?: string
           last_sync_at?: string
+          max_participants?: number | null
           name?: string
           playback_position?: number
           playback_state?: string
+          room_type?: string
         }
         Relationships: []
       }
