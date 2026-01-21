@@ -253,7 +253,7 @@ export const YouTubePlayer = ({
     <div ref={containerRef} className="aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden relative">
       <div id="youtube-player" className="w-full h-full" />
       {/* Hide YouTube logo overlay */}
-      <div className="absolute bottom-0 right-0 w-40 h-12 bg-transparent pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-36 h-10 bg-black/90 pointer-events-none z-10" />
     </div>
   );
 
