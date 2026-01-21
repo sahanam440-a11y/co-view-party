@@ -162,9 +162,9 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
             
             <Tabs defaultValue="search" className="flex-1 flex flex-col min-h-0">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="search">
+              <TabsTrigger value="search">
                   <Search className="h-4 w-4 mr-2" />
-                  Search YouTube
+                  Search Videos
                 </TabsTrigger>
                 <TabsTrigger value="url">
                   <ExternalLink className="h-4 w-4 mr-2" />
@@ -196,10 +196,10 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                 )}
 
                 <ScrollArea className="flex-1 min-h-0">
-                  {searchResults.length === 0 && !isSearching && !searchError && (
+                {searchResults.length === 0 && !isSearching && !searchError && (
                     <div className="text-center py-12 text-muted-foreground">
                       <Search className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                      <p>Search YouTube for videos to add</p>
+                      <p>Search for videos to add</p>
                     </div>
                   )}
 
