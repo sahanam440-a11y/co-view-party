@@ -11,6 +11,7 @@ import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 import { GamePanel } from '@/components/games/GamePanel';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { toast } from 'sonner';
@@ -170,70 +171,79 @@ const Room = () => {
         </div>
       </header>
 
-      {/* Desktop Layout - YouTube Style (min-width: 1024px) */}
-      <div className="relative z-10 flex-1 hidden lg:flex container mx-auto px-4 py-4 gap-6 min-h-0 overflow-hidden">
-        {/* Left Side: Video + Controls + Playlist */}
-        <div className="flex-1 flex flex-col gap-3 min-w-0 min-h-0 overflow-hidden">
-          {/* Video + controls: video grows, controls stay below */}
-          <div className="flex-1 min-h-0 flex flex-col">
-            <div className="flex-1 min-h-0 flex items-center">
-              {/* Keep 16:9 and make it fit available height */}
-              <div className="aspect-video w-full max-h-full">
-                {playerAPI.renderVideoOnly()}
+      {/* Desktop Layout - YouTube Style with Resizable Panels (min-width: 1024px) */}
+      <div className="relative z-10 flex-1 hidden lg:block px-4 py-4 min-h-0 overflow-hidden">
+        <ResizablePanelGroup direction="horizontal" className="h-full">
+          {/* Left Side: Video + Controls + Playlist */}
+          <ResizablePanel defaultSize={70} minSize={50} maxSize={80}>
+            <div className="h-full flex flex-col gap-3 min-w-0 min-h-0 overflow-hidden pr-3">
+              {/* Video + controls: video grows, controls stay below */}
+              <div className="flex-1 min-h-0 flex flex-col">
+                <div className="flex-1 min-h-0 flex items-center">
+                  {/* Keep 16:9 and make it fit available height */}
+                  <div className="aspect-video w-full max-h-full">
+                    {playerAPI.renderVideoOnly()}
+                  </div>
+                </div>
+
+                {/* Video Controls - directly below video */}
+                <div className="mt-2 shrink-0">
+                  {playerAPI.renderControls()}
+                </div>
+              </div>
+
+              {/* Playlist: always visible (4-5 rows) + internal scroll for long lists */}
+              <div className="shrink-0 h-[clamp(260px,32vh,380px)] min-h-0 overflow-hidden">
+                <Playlist
+                  items={playlist}
+                  currentVideoUrl={room?.current_video_url || null}
+                  isHost={isHost}
+                  onAdd={addToPlaylist}
+                  onRemove={removeFromPlaylist}
+                  onPlay={handlePlayVideo}
+                />
               </div>
             </div>
+          </ResizablePanel>
 
-            {/* Video Controls - directly below video */}
-            <div className="mt-2 shrink-0">
-              {playerAPI.renderControls()}
+          {/* Draggable Resizer Handle */}
+          <ResizableHandle withHandle className="mx-1" />
+
+          {/* Right Sidebar: Participants, Games & Chat */}
+          <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
+            <div className="h-full flex flex-col gap-3 shrink-0 min-h-0 overflow-hidden pl-3">
+              {/* Participants - compact */}
+              <div className="shrink-0">
+                <ParticipantsList
+                  participants={participants}
+                  currentSessionId={sessionId}
+                />
+              </div>
+              
+              {/* Games Panel */}
+              {room && (
+                <div className="shrink-0">
+                  <GamePanel
+                    roomId={room.id}
+                    sessionId={sessionId}
+                    userName={userName}
+                    userColor={userColor}
+                    participantCount={participants.length}
+                  />
+                </div>
+              )}
+
+              {/* Chat - takes remaining space */}
+              <div className="flex-1 min-h-0 overflow-hidden">
+                <ChatPanel
+                  messages={messages}
+                  onSendMessage={sendMessage}
+                  userName={userName}
+                />
+              </div>
             </div>
-          </div>
-
-          {/* Playlist: always visible (4-5 rows) + internal scroll for long lists */}
-          <div className="shrink-0 h-[clamp(260px,32vh,380px)] min-h-0 overflow-hidden">
-            <Playlist
-              items={playlist}
-              currentVideoUrl={room?.current_video_url || null}
-              isHost={isHost}
-              onAdd={addToPlaylist}
-              onRemove={removeFromPlaylist}
-              onPlay={handlePlayVideo}
-            />
-          </div>
-        </div>
-
-        {/* Right Sidebar: Participants, Games & Chat - fixed width */}
-        <div className="w-80 xl:w-96 flex flex-col gap-3 shrink-0 min-h-0 overflow-hidden">
-          {/* Participants - compact */}
-          <div className="shrink-0">
-            <ParticipantsList
-              participants={participants}
-              currentSessionId={sessionId}
-            />
-          </div>
-          
-          {/* Games Panel */}
-          {room && (
-            <div className="shrink-0">
-              <GamePanel
-                roomId={room.id}
-                sessionId={sessionId}
-                userName={userName}
-                userColor={userColor}
-                participantCount={participants.length}
-              />
-            </div>
-          )}
-
-          {/* Chat - takes remaining space */}
-          <div className="flex-1 min-h-0 overflow-hidden">
-            <ChatPanel
-              messages={messages}
-              onSendMessage={sendMessage}
-              userName={userName}
-            />
-          </div>
-        </div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
 
       {/* Mobile Layout (below 1024px) */}
