@@ -176,15 +176,16 @@ const Room = () => {
         </div>
       </div>
 
-      {/* Scrollable Controls - below sticky section */}
-      <div className="relative z-10 container mx-auto px-4 pb-2">
-        {playerAPI.renderControls()}
-      </div>
-
-      {/* Scrollable Content Below Video */}
-      <main className="relative z-10 flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-x-hidden">
-        {/* Left: Playlist on larger screens */}
-        <div className="hidden lg:flex flex-1 flex-col gap-4 min-w-0 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
+      {/* Desktop Layout - YouTube Style */}
+      <main className="relative z-10 flex-1 hidden lg:flex container mx-auto px-4 py-4 gap-4 overflow-hidden">
+        {/* Left Side: Video Controls + Playlist */}
+        <div className="flex-1 flex flex-col gap-4 min-w-0 max-h-[calc(100vh-300px)] overflow-y-auto">
+          {/* Video Controls - below sticky video */}
+          <div className="shrink-0">
+            {playerAPI.renderControls()}
+          </div>
+          
+          {/* Playlist */}
           <Playlist
             items={playlist}
             currentVideoUrl={room?.current_video_url || null}
@@ -195,8 +196,14 @@ const Room = () => {
           />
         </div>
 
-        {/* Right Sidebar: Games, Participants & Chat */}
-        <div className="w-full lg:w-80 flex flex-col gap-4 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
+        {/* Right Sidebar: Games & Chat Tabs */}
+        <div className="w-96 flex flex-col gap-4 max-h-[calc(100vh-300px)]">
+          {/* Participants - compact */}
+          <ParticipantsList
+            participants={participants}
+            currentSessionId={sessionId}
+          />
+          
           {/* Games Panel */}
           {room && (
             <GamePanel
@@ -208,14 +215,8 @@ const Room = () => {
             />
           )}
 
-          {/* Participants */}
-          <ParticipantsList
-            participants={participants}
-            currentSessionId={sessionId}
-          />
-
-          {/* Chat */}
-          <div className="min-h-64">
+          {/* Chat - takes remaining space */}
+          <div className="flex-1 min-h-64 overflow-hidden">
             <ChatPanel
               messages={messages}
               onSendMessage={sendMessage}
@@ -223,18 +224,48 @@ const Room = () => {
             />
           </div>
         </div>
+      </main>
 
-        {/* Playlist - visible on mobile */}
-        <div className="lg:hidden">
-          <Playlist
-            items={playlist}
-            currentVideoUrl={room?.current_video_url || null}
-            isHost={isHost}
-            onAdd={addToPlaylist}
-            onRemove={removeFromPlaylist}
-            onPlay={handlePlayVideo}
+      {/* Mobile Layout */}
+      <main className="relative z-10 flex-1 lg:hidden container mx-auto px-4 py-4 flex flex-col gap-4 overflow-x-hidden">
+        {/* Video Controls */}
+        {playerAPI.renderControls()}
+        
+        {/* Games Panel */}
+        {room && (
+          <GamePanel
+            roomId={room.id}
+            sessionId={sessionId}
+            userName={userName}
+            userColor={userColor}
+            participantCount={participants.length}
+          />
+        )}
+
+        {/* Participants */}
+        <ParticipantsList
+          participants={participants}
+          currentSessionId={sessionId}
+        />
+
+        {/* Chat */}
+        <div className="min-h-64">
+          <ChatPanel
+            messages={messages}
+            onSendMessage={sendMessage}
+            userName={userName}
           />
         </div>
+
+        {/* Playlist */}
+        <Playlist
+          items={playlist}
+          currentVideoUrl={room?.current_video_url || null}
+          isHost={isHost}
+          onAdd={addToPlaylist}
+          onRemove={removeFromPlaylist}
+          onPlay={handlePlayVideo}
+        />
       </main>
     </div>
   );
