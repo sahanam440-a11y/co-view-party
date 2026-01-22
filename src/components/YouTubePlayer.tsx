@@ -96,20 +96,9 @@ export const YouTubePlayer = ({
   const lastSyncRef = useRef<number>(0);
   const isSeekingRef = useRef(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
-  const [userGestureUnlocked, setUserGestureUnlocked] = useState(false);
   const [playerErrorCode, setPlayerErrorCode] = useState<number | null>(null);
 
   const videoId = videoUrl ? extractVideoId(videoUrl) : null;
-
-  // Detect mobile / touch devices (used for autoplay/user-gesture restrictions)
-  useEffect(() => {
-    try {
-      setIsCoarsePointer(window.matchMedia('(pointer: coarse)').matches);
-    } catch {
-      setIsCoarsePointer(false);
-    }
-  }, []);
 
   // Load YouTube API
   useEffect(() => {
@@ -132,8 +121,6 @@ export const YouTubePlayer = ({
   useEffect(() => {
     if (!videoId) return;
 
-    // New video -> require user gesture again on mobile devices
-    setUserGestureUnlocked(false);
     setPlayerErrorCode(null);
 
     const initPlayer = () => {
@@ -205,14 +192,12 @@ export const YouTubePlayer = ({
 
     const player = playerRef.current;
 
-    // Mobile/fw: don't attempt programmatic play until the user taps once.
     if (playbackState === 'playing') {
-      if (isCoarsePointer && !userGestureUnlocked) return;
       player.playVideo();
     } else {
       player.pauseVideo();
     }
-  }, [playbackState, isReady, isCoarsePointer, userGestureUnlocked]);
+  }, [playbackState, isReady]);
 
   // Update current time periodically
   useEffect(() => {
@@ -230,9 +215,6 @@ export const YouTubePlayer = ({
 
   const handlePlayPause = useCallback(() => {
     if (!playerRef.current) return;
-
-    // Counts as a user gesture on mobile; unlock future programmatic play.
-    setUserGestureUnlocked(true);
     
     const player = playerRef.current;
     const state = player.getPlayerState();
@@ -243,12 +225,6 @@ export const YouTubePlayer = ({
       player.playVideo();
     }
   }, []);
-
-  const handleUnlockAndPlay = useCallback(() => {
-    setUserGestureUnlocked(true);
-    if (!playerRef.current || !isReady) return;
-    playerRef.current.playVideo();
-  }, [isReady]);
 
   const handleSeek = useCallback((values: number[]) => {
     if (!playerRef.current) return;
@@ -332,7 +308,7 @@ export const YouTubePlayer = ({
 
   if (!videoId) {
     const renderVideoOnly = () => (
-      <div className="aspect-video bg-card/40 backdrop-blur-md flex items-center justify-center border border-border/50">
+      <div className="aspect-video bg-card/40 flex items-center justify-center border border-border/50">
         <div className="text-center text-muted-foreground">
           <Play className="h-16 w-16 mx-auto mb-4 opacity-50" />
           <p className="text-lg">No video playing</p>
@@ -347,22 +323,13 @@ export const YouTubePlayer = ({
   const renderVideoOnly = () => (
     <div 
       ref={containerRef} 
-      className={`aspect-video bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden relative ${isFullscreen ? 'fullscreen-video' : ''}`}
+      className={`aspect-video bg-card/40 border border-border/50 overflow-hidden relative ${isFullscreen ? 'fullscreen-video' : ''}`}
     >
       <div id="yt-player" className="w-full h-full" />
 
-      {/* Mobile: if room is already playing, user must tap once to allow playback */}
-      {isCoarsePointer && !userGestureUnlocked && playbackState === 'playing' && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/20 backdrop-blur-sm">
-          <Button onClick={handleUnlockAndPlay}>
-            Tap to start video
-          </Button>
-        </div>
-      )}
-
       {/* Show a simple error hint if YouTube rejects playback */}
       {playerErrorCode && (
-        <div className="absolute bottom-2 left-2 right-2 z-20 text-xs bg-card/70 backdrop-blur-md border border-border/50 px-3 py-2">
+        <div className="absolute bottom-2 left-2 right-2 z-20 text-xs bg-card/70 border border-border/50 px-3 py-2">
           Playback error (code {playerErrorCode}). This often means the video can’t be embedded (101/150) or the link/video ID is invalid (2).
         </div>
       )}
@@ -501,7 +468,7 @@ export const YouTubePlayer = ({
   );
 
   const renderControls = () => (
-    <div className="bg-card/40 backdrop-blur-md border border-border/50 p-3">
+    <div className="bg-card/40 border border-border/50 p-3">
       {/* Progress bar */}
       <div className="mb-3">
         <Slider

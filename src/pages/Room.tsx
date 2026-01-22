@@ -254,7 +254,7 @@ const Room = () => {
         {/* Mobile: Stacked layout with sticky video */}
         <div className="lg:hidden flex flex-col gap-4">
           {/* Sticky Video Player */}
-          <div className="sticky top-[60px] z-20 bg-background/95 backdrop-blur-sm pb-2">
+          <div className="sticky top-[60px] z-20 bg-background/95 pb-2">
             {playerAPI.renderVideoOnly()}
             <div className="mt-2">
               {playerAPI.renderControls()}
