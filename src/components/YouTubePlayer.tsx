@@ -99,13 +99,15 @@ export const YouTubePlayer = ({
       playerRef.current = new window.YT.Player('youtube-player', {
         videoId,
         playerVars: {
-          autoplay: 1,
-          playsinline: 1,
+          autoplay: 0, // Disable autoplay - mobile browsers block it
+          playsinline: 1, // Required for iOS inline playback
           controls: 0,
           disablekb: 1,
           modestbranding: 1,
           rel: 0,
           fs: 0,
+          enablejsapi: 1, // Ensure JS API is enabled
+          origin: window.location.origin, // Required for some mobile browsers
         },
         events: {
           onReady: () => {
@@ -113,6 +115,10 @@ export const YouTubePlayer = ({
             if (playerRef.current) {
               setDuration(playerRef.current.getDuration());
               playerRef.current.setVolume(volume);
+              // Try to play if state is playing (user already clicked play)
+              if (playbackState === 'playing') {
+                playerRef.current.playVideo();
+              }
             }
           },
           onStateChange: (event: { data: number }) => {
