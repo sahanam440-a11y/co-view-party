@@ -53,6 +53,7 @@
   z-index: 9999 !important;
   background: black !important;
   aspect-ratio: unset !important;
+  border: none !important;
 }
 
 .fullscreen-video #youtube-player {
@@ -60,10 +61,15 @@
   height: 100% !important;
 }
 
-/* Hide fullscreen gradient overlays when not in fullscreen to prevent interaction issues */
-:fullscreen .fullscreen-video > div:first-of-type,
-:fullscreen .fullscreen-video > div:nth-of-type(2) {
-  display: block;
+/* Ensure fullscreen controls are interactive */
+.fullscreen-video button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+.fullscreen-video [role="slider"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
 }
 
 /* Romantic Ambiance Animations */
