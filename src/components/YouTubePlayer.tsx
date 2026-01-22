@@ -323,24 +323,15 @@ export const YouTubePlayer = ({
   const renderVideoOnly = () => (
     <div 
       ref={containerRef} 
-      className={`aspect-video bg-card/40 border border-border/50 overflow-hidden relative ${isFullscreen ? 'fullscreen-video' : ''}`}
+      className={`aspect-video bg-card/40 border border-border/50 relative transform-gpu ${isFullscreen ? 'fullscreen-video' : ''}`}
     >
-      <div id="yt-player" className="w-full h-full" />
+      <div id="yt-player" className="absolute inset-0" />
 
       {/* Show a simple error hint if YouTube rejects playback */}
       {playerErrorCode && (
         <div className="absolute bottom-2 left-2 right-2 z-20 text-xs bg-card/70 border border-border/50 px-3 py-2">
           Playback error (code {playerErrorCode}). This often means the video can’t be embedded (101/150) or the link/video ID is invalid (2).
         </div>
-      )}
-      
-      {/* Overlay to hide YouTube top bar - hidden in fullscreen */}
-      {!isFullscreen && (
-        <div className="absolute top-0 left-0 right-0 h-14 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none z-10" />
-      )}
-      {/* Overlay to hide YouTube bottom controls - hidden in fullscreen */}
-      {!isFullscreen && (
-        <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none z-10" />
       )}
       
       {/* Fullscreen overlay and controls */}

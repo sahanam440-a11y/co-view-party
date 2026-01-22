@@ -134,6 +134,10 @@ const Room = () => {
   }
 
   const isLovebirdsRoom = room?.room_type === 'lovebirds';
+  const isIOS =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   return (
     <div className="min-h-screen relative flex flex-col">
@@ -254,7 +258,7 @@ const Room = () => {
         {/* Mobile: Stacked layout with sticky video */}
         <div className="lg:hidden flex flex-col gap-4">
           {/* Sticky Video Player */}
-          <div className="sticky top-[60px] z-20 bg-background/95 pb-2">
+          <div className={`${isIOS ? 'relative' : 'sticky top-[60px]'} z-20 bg-background/95 pb-2`}>
             {playerAPI.renderVideoOnly()}
             <div className="mt-2">
               {playerAPI.renderControls()}
