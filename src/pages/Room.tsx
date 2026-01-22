@@ -15,6 +15,7 @@ import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -24,6 +25,7 @@ const Room = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const { sessionId, userName, userColor } = useSession();
+  const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
 
@@ -192,34 +194,18 @@ const Room = () => {
 
       {/* Main Content - YouTube-style layout on desktop */}
       <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
-        {/* Desktop: Side-by-side layout */}
-        <div className="hidden lg:flex gap-6 h-[calc(100vh-80px)]">
-          {/* Left Column: Video + Playlist */}
-          <div className="flex-1 flex flex-col gap-4 min-w-0">
-            {/* Video Player */}
-            <div className="flex-shrink-0">
+        {isMobile ? (
+          /* Mobile: Stacked layout with sticky video */
+          <div className="flex flex-col gap-4">
+            {/* Sticky Video Player */}
+            <div className={`${isIOS ? 'relative' : 'sticky top-[60px]'} z-20 bg-background/95 pb-2`}>
               {playerAPI.renderVideoOnly()}
               <div className="mt-2">
                 {playerAPI.renderControls()}
               </div>
             </div>
-            
-            {/* Playlist - shows at least 3 rows */}
-            <div className="flex-1 min-h-[200px] overflow-y-auto">
-              <Playlist
-                items={playlist}
-                currentVideoUrl={room?.current_video_url || null}
-                isHost={isHost}
-                onAdd={addToPlaylist}
-                onRemove={removeFromPlaylist}
-                onPlay={handlePlayVideo}
-              />
-            </div>
-          </div>
 
-          {/* Right Sidebar: Games, Participants & Chat */}
-          <div className="w-96 flex flex-col gap-4 overflow-y-auto">
-            {/* Games Panel - Show Love Games for lovebirds rooms */}
+            {/* Games Panel */}
             {room && (
               room.room_type === 'lovebirds' ? (
                 <LoveGamesPanel
@@ -239,76 +225,73 @@ const Room = () => {
             )}
 
             {/* Participants */}
-            <ParticipantsList
-              participants={participants}
-              currentSessionId={sessionId}
+            <ParticipantsList participants={participants} currentSessionId={sessionId} />
+
+            {/* Playlist */}
+            <Playlist
+              items={playlist}
+              currentVideoUrl={room?.current_video_url || null}
+              isHost={isHost}
+              onAdd={addToPlaylist}
+              onRemove={removeFromPlaylist}
+              onPlay={handlePlayVideo}
             />
 
             {/* Chat */}
-            <div className="flex-1 min-h-64">
-              <ChatPanel
-                messages={messages}
-                onSendMessage={sendMessage}
-                userName={userName}
-              />
+            <div className="min-h-64">
+              <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
             </div>
           </div>
-        </div>
+        ) : (
+          /* Desktop: Side-by-side layout */
+          <div className="flex gap-6 h-[calc(100vh-80px)]">
+            {/* Left Column: Video + Playlist */}
+            <div className="flex-1 flex flex-col gap-4 min-w-0">
+              {/* Video Player */}
+              <div className="flex-shrink-0">
+                {playerAPI.renderVideoOnly()}
+                <div className="mt-2">{playerAPI.renderControls()}</div>
+              </div>
 
-        {/* Mobile: Stacked layout with sticky video */}
-        <div className="lg:hidden flex flex-col gap-4">
-          {/* Sticky Video Player */}
-          <div className={`${isIOS ? 'relative' : 'sticky top-[60px]'} z-20 bg-background/95 pb-2`}>
-            {playerAPI.renderVideoOnly()}
-            <div className="mt-2">
-              {playerAPI.renderControls()}
+              {/* Playlist - shows at least 3 rows */}
+              <div className="flex-1 min-h-[200px] overflow-y-auto">
+                <Playlist
+                  items={playlist}
+                  currentVideoUrl={room?.current_video_url || null}
+                  isHost={isHost}
+                  onAdd={addToPlaylist}
+                  onRemove={removeFromPlaylist}
+                  onPlay={handlePlayVideo}
+                />
+              </div>
+            </div>
+
+            {/* Right Sidebar: Games, Participants & Chat */}
+            <div className="w-96 flex flex-col gap-4 overflow-y-auto">
+              {/* Games Panel - Show Love Games for lovebirds rooms */}
+              {room &&
+                (room.room_type === 'lovebirds' ? (
+                  <LoveGamesPanel roomId={room.id} sessionId={sessionId} userName={userName} />
+                ) : (
+                  <GamePanel
+                    roomId={room.id}
+                    sessionId={sessionId}
+                    userName={userName}
+                    userColor={userColor}
+                    participantCount={participants.length}
+                  />
+                ))}
+
+              {/* Participants */}
+              <ParticipantsList participants={participants} currentSessionId={sessionId} />
+
+              {/* Chat */}
+              <div className="flex-1 min-h-64">
+                <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
+              </div>
             </div>
           </div>
-
-          {/* Games Panel */}
-          {room && (
-            room.room_type === 'lovebirds' ? (
-              <LoveGamesPanel
-                roomId={room.id}
-                sessionId={sessionId}
-                userName={userName}
-              />
-            ) : (
-              <GamePanel
-                roomId={room.id}
-                sessionId={sessionId}
-                userName={userName}
-                userColor={userColor}
-                participantCount={participants.length}
-              />
-            )
-          )}
-
-          {/* Participants */}
-          <ParticipantsList
-            participants={participants}
-            currentSessionId={sessionId}
-          />
-
-          {/* Playlist */}
-          <Playlist
-            items={playlist}
-            currentVideoUrl={room?.current_video_url || null}
-            isHost={isHost}
-            onAdd={addToPlaylist}
-            onRemove={removeFromPlaylist}
-            onPlay={handlePlayVideo}
-          />
-
-          {/* Chat */}
-          <div className="min-h-64">
-            <ChatPanel
-              messages={messages}
-              onSendMessage={sendMessage}
-              userName={userName}
-            />
-          </div>
-        </div>
+        )}
       </main>
     </div>
   );
