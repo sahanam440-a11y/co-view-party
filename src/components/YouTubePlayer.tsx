@@ -42,17 +42,39 @@ interface YTPlayer {
   destroy: () => void;
 }
 
-const extractVideoId = (url: string): string | null => {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
-    /^([a-zA-Z0-9_-]{11})$/,
-  ];
-  
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
+const extractVideoId = (input: string): string | null => {
+  const trimmed = input.trim();
+
+  // Raw video id
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+
+  try {
+    const url = new URL(trimmed);
+
+    // Standard watch URLs (including music.youtube.com)
+    const v = url.searchParams.get('v');
+    if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+
+    // youtu.be/<id>
+    if (url.hostname.includes('youtu.be')) {
+      const id = url.pathname.split('/').filter(Boolean)[0];
+      if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+    }
+
+    // /embed/<id>, /shorts/<id>, /live/<id>
+    const parts = url.pathname.split('/').filter(Boolean);
+    const markerIndex = parts.findIndex((p) => p === 'embed' || p === 'shorts' || p === 'live');
+    if (markerIndex !== -1) {
+      const id = parts[markerIndex + 1];
+      if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+    }
+  } catch {
+    // Not a URL; fall through
   }
-  return null;
+
+  // Fallback regex (covers some edge share formats)
+  const match = trimmed.match(/(?:watch\?v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+  return match?.[1] ?? null;
 };
 
 export const YouTubePlayer = ({
@@ -79,12 +101,19 @@ export const YouTubePlayer = ({
 
   // Load YouTube API
   useEffect(() => {
-    if (window.YT) return;
+    // Some browsers/extensions define `window.YT` before the API is actually ready.
+    // Only skip loading when the Player constructor exists.
+    if (window.YT?.Player) return;
+
+    const existing = document.querySelector(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+    if (existing) return;
 
     const tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';
-    const firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+    tag.async = true;
+    document.head.appendChild(tag);
   }, []);
 
   // Initialize player
