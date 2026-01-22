@@ -166,3 +166,8 @@
 .animate-float-slow {
   animation: float-slow ease-in-out infinite;
 }
+
+/* Hide YouTube branding/watermarks */
+[id*="youtube"] {
+  display: none !important;
+}
