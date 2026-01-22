@@ -148,74 +148,120 @@ const Room = () => {
         <RoomMountains />
       </div>
       
-      {/* Fixed Header + Video Section */}
-      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm">
-        {/* Header */}
-        <header className="relative">
-          <div className="container mx-auto px-4 py-2 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <div className="animate-butterfly-float">
-                <ButterflyLogo size="sm" />
+      {/* Header - Fixed at top */}
+      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border/30">
+        <div className="container mx-auto px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div className="animate-butterfly-float">
+              <ButterflyLogo size="sm" />
+            </div>
+            <div>
+              <h1 className="font-semibold text-sm">{room?.name || 'Room'}</h1>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>Code: {code}</span>
+                <button onClick={handleCopyCode} className="hover:text-foreground transition-colors">
+                  {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                </button>
               </div>
-              <div>
-                <h1 className="font-semibold text-sm">{room?.name || 'Room'}</h1>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>Code: {code}</span>
-                  <button onClick={handleCopyCode} className="hover:text-foreground transition-colors">
-                    {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  </button>
-                </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            {/* Romantic Ambiance Toggle for Lovebirds rooms */}
+            {isLovebirdsRoom && (
+              <RomanticAmbianceToggle 
+                theme={ambianceTheme} 
+                onThemeChange={setAmbianceTheme} 
+              />
+            )}
+            
+            <Button variant="outline" size="sm" onClick={handleShare}>
+              <Share2 className="h-4 w-4 mr-2" />
+              Share
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content - YouTube-style layout on desktop */}
+      <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
+        {/* Desktop: Side-by-side layout */}
+        <div className="hidden lg:flex gap-6 h-[calc(100vh-80px)]">
+          {/* Left Column: Video + Playlist */}
+          <div className="flex-1 flex flex-col gap-4 min-w-0">
+            {/* Video Player */}
+            <div className="flex-shrink-0">
+              {playerAPI.renderVideoOnly()}
+              <div className="mt-2">
+                {playerAPI.renderControls()}
               </div>
             </div>
             
-            <div className="flex items-center gap-2">
-              {/* Romantic Ambiance Toggle for Lovebirds rooms */}
-              {isLovebirdsRoom && (
-                <RomanticAmbianceToggle 
-                  theme={ambianceTheme} 
-                  onThemeChange={setAmbianceTheme} 
-                />
-              )}
-              
-              <Button variant="outline" size="sm" onClick={handleShare}>
-                <Share2 className="h-4 w-4 mr-2" />
-                Share
-              </Button>
+            {/* Playlist - shows at least 3 rows */}
+            <div className="flex-1 min-h-[200px] overflow-y-auto">
+              <Playlist
+                items={playlist}
+                currentVideoUrl={room?.current_video_url || null}
+                isHost={isHost}
+                onAdd={addToPlaylist}
+                onRemove={removeFromPlaylist}
+                onPlay={handlePlayVideo}
+              />
             </div>
           </div>
-        </header>
 
-        {/* Sticky Video Player - only video, no controls */}
-        <div className="container mx-auto px-4 pb-2">
-          {playerAPI.renderVideoOnly()}
+          {/* Right Sidebar: Games, Participants & Chat */}
+          <div className="w-96 flex flex-col gap-4 overflow-y-auto">
+            {/* Games Panel - Show Love Games for lovebirds rooms */}
+            {room && (
+              room.room_type === 'lovebirds' ? (
+                <LoveGamesPanel
+                  roomId={room.id}
+                  sessionId={sessionId}
+                  userName={userName}
+                />
+              ) : (
+                <GamePanel
+                  roomId={room.id}
+                  sessionId={sessionId}
+                  userName={userName}
+                  userColor={userColor}
+                  participantCount={participants.length}
+                />
+              )
+            )}
+
+            {/* Participants */}
+            <ParticipantsList
+              participants={participants}
+              currentSessionId={sessionId}
+            />
+
+            {/* Chat */}
+            <div className="flex-1 min-h-64">
+              <ChatPanel
+                messages={messages}
+                onSendMessage={sendMessage}
+                userName={userName}
+              />
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Scrollable Controls - below sticky section */}
-      <div className="relative z-10 container mx-auto px-4 pb-2">
-        {playerAPI.renderControls()}
-      </div>
+        {/* Mobile: Stacked layout with sticky video */}
+        <div className="lg:hidden flex flex-col gap-4">
+          {/* Sticky Video Player */}
+          <div className="sticky top-[60px] z-20 bg-background/95 backdrop-blur-sm pb-2">
+            {playerAPI.renderVideoOnly()}
+            <div className="mt-2">
+              {playerAPI.renderControls()}
+            </div>
+          </div>
 
-      {/* Scrollable Content Below Video */}
-      <main className="relative z-10 flex-1 container mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4 overflow-x-hidden">
-        {/* Left: Playlist on larger screens */}
-        <div className="hidden lg:flex flex-1 flex-col gap-4 min-w-0 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
-          <Playlist
-            items={playlist}
-            currentVideoUrl={room?.current_video_url || null}
-            isHost={isHost}
-            onAdd={addToPlaylist}
-            onRemove={removeFromPlaylist}
-            onPlay={handlePlayVideo}
-          />
-        </div>
-
-        {/* Right Sidebar: Games, Participants & Chat */}
-        <div className="w-full lg:w-80 flex flex-col gap-4 lg:max-h-[calc(100vh-350px)] lg:overflow-y-auto">
-          {/* Games Panel - Show Love Games for lovebirds rooms */}
+          {/* Games Panel */}
           {room && (
             room.room_type === 'lovebirds' ? (
               <LoveGamesPanel
@@ -240,18 +286,7 @@ const Room = () => {
             currentSessionId={sessionId}
           />
 
-          {/* Chat */}
-          <div className="min-h-64">
-            <ChatPanel
-              messages={messages}
-              onSendMessage={sendMessage}
-              userName={userName}
-            />
-          </div>
-        </div>
-
-        {/* Playlist - visible on mobile */}
-        <div className="lg:hidden">
+          {/* Playlist */}
           <Playlist
             items={playlist}
             currentVideoUrl={room?.current_video_url || null}
@@ -260,6 +295,15 @@ const Room = () => {
             onRemove={removeFromPlaylist}
             onPlay={handlePlayVideo}
           />
+
+          {/* Chat */}
+          <div className="min-h-64">
+            <ChatPanel
+              messages={messages}
+              onSendMessage={sendMessage}
+              userName={userName}
+            />
+          </div>
         </div>
       </main>
     </div>
