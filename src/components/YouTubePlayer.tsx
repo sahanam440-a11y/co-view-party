@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface YouTubePlayerProps {
   videoUrl: string | null;
@@ -39,6 +40,7 @@ interface YTPlayer {
   isMuted: () => boolean;
   setVolume: (volume: number) => void;
   getVolume: () => number;
+  setSize?: (width: number, height: number) => void;
   destroy: () => void;
 }
 
@@ -88,6 +90,12 @@ export const YouTubePlayer = ({
 }: YouTubePlayerProps) => {
   const playerRef = useRef<YTPlayer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
+  const isIOS =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      ((navigator as any).platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1));
+
   const [isReady, setIsReady] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(80);
@@ -97,8 +105,24 @@ export const YouTubePlayer = ({
   const isSeekingRef = useRef(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [playerErrorCode, setPlayerErrorCode] = useState<number | null>(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const videoId = videoUrl ? extractVideoId(videoUrl) : null;
+
+  const syncPlayerSize = useCallback(() => {
+    const container = containerRef.current;
+    const player = playerRef.current;
+    if (!container || !player?.setSize) return;
+
+    const rect = container.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    try {
+      player.setSize(w, h);
+    } catch {
+      // Ignore sizing errors
+    }
+  }, []);
 
   // Load YouTube API
   useEffect(() => {
@@ -121,6 +145,8 @@ export const YouTubePlayer = ({
   useEffect(() => {
     if (!videoId) return;
 
+    setIsReady(false);
+    setHasInteracted(false);
     setPlayerErrorCode(null);
 
     const initPlayer = () => {
@@ -129,15 +155,19 @@ export const YouTubePlayer = ({
       }
 
       playerRef.current = new window.YT.Player('yt-player', {
+        host: 'https://www.youtube-nocookie.com',
+        width: '100%',
+        height: '100%',
         videoId,
         playerVars: {
           autoplay: 0, // Disable autoplay - mobile browsers block it
           playsinline: 1, // Required for iOS inline playback
-          controls: 0,
-          disablekb: 1,
+          // Mobile reliability: allow native YouTube UI as a fallback for play gesture.
+          controls: isMobile ? 1 : 0,
+          disablekb: isMobile ? 0 : 1,
           modestbranding: 1,
           rel: 0,
-          fs: 0,
+          fs: isMobile ? 1 : 0,
           enablejsapi: 1, // Ensure JS API is enabled
           origin: window.location.origin, // Required for some mobile browsers
         },
@@ -148,6 +178,8 @@ export const YouTubePlayer = ({
               setDuration(playerRef.current.getDuration());
               playerRef.current.setVolume(volume);
             }
+            // Ensure iframe matches container size (important on some Android/Safari builds).
+            syncPlayerSize();
           },
           onStateChange: (event: { data: number }) => {
             const player = playerRef.current;
@@ -156,6 +188,7 @@ export const YouTubePlayer = ({
             const currentTime = player.getCurrentTime();
             
             if (event.data === window.YT.PlayerState.PLAYING) {
+              setHasInteracted(true);
               onPlaybackChange('playing', currentTime);
             } else if (event.data === window.YT.PlayerState.PAUSED) {
               onPlaybackChange('paused', currentTime);
@@ -184,7 +217,7 @@ export const YouTubePlayer = ({
         playerRef.current = null;
       }
     };
-  }, [videoId]);
+  }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
   // Sync playback state from server for all users
   useEffect(() => {
@@ -193,11 +226,34 @@ export const YouTubePlayer = ({
     const player = playerRef.current;
 
     if (playbackState === 'playing') {
+      // Mobile browsers may block autoplay with sound; try starting muted until the user interacts.
+      if (isMobile && !hasInteracted) {
+        try {
+          player.mute();
+          setIsMuted(true);
+        } catch {
+          // ignore
+        }
+      }
       player.playVideo();
     } else {
       player.pauseVideo();
     }
-  }, [playbackState, isReady]);
+  }, [playbackState, isReady, isMobile, hasInteracted]);
+
+  // Keep iframe sized correctly on resize/orientation changes
+  useEffect(() => {
+    if (!isReady) return;
+    const onResize = () => syncPlayerSize();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    // Initial
+    syncPlayerSize();
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, [isReady, syncPlayerSize]);
 
   // Update current time periodically
   useEffect(() => {
@@ -215,7 +271,8 @@ export const YouTubePlayer = ({
 
   const handlePlayPause = useCallback(() => {
     if (!playerRef.current) return;
-    
+    setHasInteracted(true);
+
     const player = playerRef.current;
     const state = player.getPlayerState();
     
@@ -323,14 +380,21 @@ export const YouTubePlayer = ({
   const renderVideoOnly = () => (
     <div 
       ref={containerRef} 
-      className={`aspect-video bg-card/40 border border-border/50 relative transform-gpu ${isFullscreen ? 'fullscreen-video' : ''}`}
+      className={`aspect-video bg-card/40 border border-border/50 relative ${isIOS ? 'transform-gpu' : ''} ${isFullscreen ? 'fullscreen-video' : ''}`}
     >
-      <div id="yt-player" className="absolute inset-0" />
+      <div id="yt-player" className="absolute inset-0 [&_iframe]:w-full [&_iframe]:h-full" />
 
       {/* Show a simple error hint if YouTube rejects playback */}
       {playerErrorCode && (
         <div className="absolute bottom-2 left-2 right-2 z-20 text-xs bg-card/70 border border-border/50 px-3 py-2">
           Playback error (code {playerErrorCode}). This often means the video can’t be embedded (101/150) or the link/video ID is invalid (2).
+        </div>
+      )}
+
+      {/* Mobile hint for browser gesture restrictions */}
+      {isMobile && playbackState === 'playing' && !hasInteracted && (
+        <div className="absolute top-2 left-2 right-2 z-20 text-xs bg-card/70 border border-border/50 px-3 py-2">
+          If it doesn’t start on mobile, tap Play once (mobile browsers block auto-play with sound).
         </div>
       )}
       
