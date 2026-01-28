@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2, Heart } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
@@ -13,6 +13,8 @@ import { RoomMountains } from '@/components/RoomMountains';
 import { GamePanel } from '@/components/games/GamePanel';
 import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
+import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -28,6 +30,7 @@ const Room = () => {
   const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
+  const [safeMode, setSafeMode] = useState(false);
 
   const {
     room,
@@ -143,27 +146,35 @@ const Room = () => {
 
   return (
     <div className="min-h-screen relative flex flex-col">
-      {/* Lightweight Room Background - optimized for video playback */}
-      <RoomBackground />
+      {/* Lightweight Room Background - hidden in safe mode */}
+      {!safeMode && <RoomBackground />}
       
-      {/* Romantic Ambiance Effects for Lovebirds rooms */}
-      {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
+      {/* Romantic Ambiance Effects for Lovebirds rooms - hidden in safe mode */}
+      {!safeMode && isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
-      {/* Simplified mountain silhouette */}
-      <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
-        <RoomMountains />
-      </div>
+      {/* Simplified mountain silhouette - hidden in safe mode */}
+      {!safeMode && (
+        <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
+          <RoomMountains />
+        </div>
+      )}
+      
+      {/* Simple solid background when safe mode is enabled */}
+      {safeMode && <div className="fixed inset-0 bg-background -z-10" />}
       
       {/* Header - Fixed at top */}
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-border/30">
+      <header className={`sticky top-0 z-30 border-b border-border/30 ${safeMode ? 'bg-background' : 'bg-background/95 backdrop-blur-sm'}`}>
         <div className="container mx-auto px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <div className="animate-butterfly-float">
-              <ButterflyLogo size="sm" />
-            </div>
+            {!safeMode && (
+              <div className="animate-butterfly-float">
+                <ButterflyLogo size="sm" />
+              </div>
+            )}
+            {safeMode && <ButterflyLogo size="sm" />}
             <div>
               <h1 className="font-semibold text-sm">{room?.name || 'Room'}</h1>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -176,8 +187,32 @@ const Room = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            {/* Romantic Ambiance Toggle for Lovebirds rooms */}
-            {isLovebirdsRoom && (
+            {/* Mobile Safe Mode Toggle */}
+            {isMobile && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-1.5">
+                      <Zap className={`h-4 w-4 ${safeMode ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <Switch
+                        checked={safeMode}
+                        onCheckedChange={(checked) => {
+                          setSafeMode(checked);
+                          toast.success(checked ? 'Safe Mode enabled - effects disabled' : 'Safe Mode disabled');
+                        }}
+                        className="data-[state=checked]:bg-primary"
+                      />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    <p className="text-xs">Safe Mode: Disable visual effects for better playback</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            
+            {/* Romantic Ambiance Toggle for Lovebirds rooms - hidden in safe mode */}
+            {!safeMode && isLovebirdsRoom && (
               <RomanticAmbianceToggle 
                 theme={ambianceTheme} 
                 onThemeChange={setAmbianceTheme} 
