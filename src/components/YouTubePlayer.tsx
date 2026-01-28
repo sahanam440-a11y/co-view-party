@@ -175,18 +175,20 @@ export const YouTubePlayer = ({
         },
         events: {
           onReady: () => {
-            setIsReady(true);
-            if (playerRef.current) {
-              setDuration(playerRef.current.getDuration());
-              playerRef.current.setVolume(volume);
+            const p = playerRef.current;
+            if (p) {
               try {
-                setIsMuted(playerRef.current.isMuted());
+                if (typeof p.getDuration === 'function') setDuration(p.getDuration());
+                if (typeof p.setVolume === 'function') p.setVolume(volume);
+                if (typeof p.isMuted === 'function') setIsMuted(p.isMuted());
               } catch {
                 // ignore
               }
             }
             // Ensure iframe matches container size (important on some Android/Safari builds).
             syncPlayerSize();
+            // Mark ready AFTER we've set up the player
+            setIsReady(true);
           },
           onStateChange: (event: { data: number }) => {
             const player = playerRef.current;
@@ -231,14 +233,19 @@ export const YouTubePlayer = ({
     if (!playerRef.current || !isReady) return;
 
     const player = playerRef.current;
+    
+    // Guard: ensure player methods are available (YouTube API quirk)
+    if (typeof player.playVideo !== 'function') return;
 
     if (playbackState === 'playing') {
       // Mobile browsers may block autoplay with sound; try starting muted until the user interacts.
       if (isMobile && !hasInteracted) {
         autoMutedRef.current = true;
         try {
-          player.mute();
-          setIsMuted(true);
+          if (typeof player.mute === 'function') {
+            player.mute();
+            setIsMuted(true);
+          }
         } catch {
           // ignore
         }
@@ -250,7 +257,9 @@ export const YouTubePlayer = ({
       }
     } else {
       try {
-        player.pauseVideo();
+        if (typeof player.pauseVideo === 'function') {
+          player.pauseVideo();
+        }
       } catch {
         // ignore
       }
@@ -313,29 +322,37 @@ export const YouTubePlayer = ({
   }, [isReady]);
 
   const handlePlayPause = useCallback(() => {
-    if (!playerRef.current) return;
+    const player = playerRef.current;
+    if (!player || typeof player.getPlayerState !== 'function') return;
     setHasInteracted(true);
 
     // If we previously muted to satisfy autoplay restrictions, unmute on the first real user gesture
     // so the user doesn't get stuck with silent playback.
     unlockSoundIfAutoMuted();
 
-    const player = playerRef.current;
-    const state = player.getPlayerState();
-    
-    if (state === window.YT.PlayerState.PLAYING) {
-      player.pauseVideo();
-    } else {
-      player.playVideo();
+    try {
+      const state = player.getPlayerState();
+      if (state === window.YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    } catch {
+      // ignore
     }
   }, [unlockSoundIfAutoMuted]);
 
   const handleSeek = useCallback((values: number[]) => {
-    if (!playerRef.current) return;
+    const player = playerRef.current;
+    if (!player || typeof player.seekTo !== 'function') return;
     
     isSeekingRef.current = true;
-    playerRef.current.seekTo(values[0], true);
-    onPlaybackChange(playbackState, values[0]);
+    try {
+      player.seekTo(values[0], true);
+      onPlaybackChange(playbackState, values[0]);
+    } catch {
+      // ignore
+    }
     
     setTimeout(() => {
       isSeekingRef.current = false;
@@ -343,28 +360,38 @@ export const YouTubePlayer = ({
   }, [onPlaybackChange, playbackState]);
 
   const handleVolumeChange = useCallback((values: number[]) => {
-    if (!playerRef.current) return;
+    const player = playerRef.current;
+    if (!player || typeof player.setVolume !== 'function') return;
     setHasInteracted(true);
     autoMutedRef.current = false;
     const vol = values[0];
-    playerRef.current.setVolume(vol);
-    setVolume(vol);
-    if (vol > 0 && isMuted) {
-      playerRef.current.unMute();
-      setIsMuted(false);
+    try {
+      player.setVolume(vol);
+      setVolume(vol);
+      if (vol > 0 && isMuted && typeof player.unMute === 'function') {
+        player.unMute();
+        setIsMuted(false);
+      }
+    } catch {
+      // ignore
     }
   }, [isMuted]);
 
   const toggleMute = useCallback(() => {
-    if (!playerRef.current) return;
+    const player = playerRef.current;
+    if (!player) return;
     setHasInteracted(true);
     autoMutedRef.current = false;
-    if (isMuted) {
-      playerRef.current.unMute();
-    } else {
-      playerRef.current.mute();
+    try {
+      if (isMuted && typeof player.unMute === 'function') {
+        player.unMute();
+      } else if (typeof player.mute === 'function') {
+        player.mute();
+      }
+      setIsMuted(!isMuted);
+    } catch {
+      // ignore
     }
-    setIsMuted(!isMuted);
   }, [isMuted]);
 
   const handleFullscreen = useCallback(async () => {
