@@ -91,6 +91,7 @@ export const YouTubePlayer = ({
   const playerRef = useRef<YTPlayer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+  const autoMutedRef = useRef(false);
   const isIOS =
     typeof navigator !== 'undefined' &&
     (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -148,6 +149,7 @@ export const YouTubePlayer = ({
     setIsReady(false);
     setHasInteracted(false);
     setPlayerErrorCode(null);
+    autoMutedRef.current = false;
 
     const initPlayer = () => {
       if (playerRef.current) {
@@ -177,6 +179,11 @@ export const YouTubePlayer = ({
             if (playerRef.current) {
               setDuration(playerRef.current.getDuration());
               playerRef.current.setVolume(volume);
+              try {
+                setIsMuted(playerRef.current.isMuted());
+              } catch {
+                // ignore
+              }
             }
             // Ensure iframe matches container size (important on some Android/Safari builds).
             syncPlayerSize();
@@ -228,6 +235,7 @@ export const YouTubePlayer = ({
     if (playbackState === 'playing') {
       // Mobile browsers may block autoplay with sound; try starting muted until the user interacts.
       if (isMobile && !hasInteracted) {
+        autoMutedRef.current = true;
         try {
           player.mute();
           setIsMuted(true);
@@ -235,11 +243,46 @@ export const YouTubePlayer = ({
           // ignore
         }
       }
-      player.playVideo();
+      try {
+        player.playVideo();
+      } catch {
+        // ignore
+      }
     } else {
-      player.pauseVideo();
+      try {
+        player.pauseVideo();
+      } catch {
+        // ignore
+      }
     }
   }, [playbackState, isReady, isMobile, hasInteracted]);
+
+  const unlockSoundIfAutoMuted = useCallback(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    if (!autoMutedRef.current) return;
+
+    // Only unmute as part of a user gesture (this function is called from click handlers).
+    try {
+      player.unMute();
+      setIsMuted(false);
+    } catch {
+      // ignore
+    } finally {
+      autoMutedRef.current = false;
+    }
+  }, []);
+
+  const handleMobileUnlockAndPlay = useCallback(() => {
+    if (!playerRef.current) return;
+    setHasInteracted(true);
+    unlockSoundIfAutoMuted();
+    try {
+      playerRef.current.playVideo();
+    } catch {
+      // ignore
+    }
+  }, [unlockSoundIfAutoMuted]);
 
   // Keep iframe sized correctly on resize/orientation changes
   useEffect(() => {
@@ -273,6 +316,10 @@ export const YouTubePlayer = ({
     if (!playerRef.current) return;
     setHasInteracted(true);
 
+    // If we previously muted to satisfy autoplay restrictions, unmute on the first real user gesture
+    // so the user doesn't get stuck with silent playback.
+    unlockSoundIfAutoMuted();
+
     const player = playerRef.current;
     const state = player.getPlayerState();
     
@@ -281,7 +328,7 @@ export const YouTubePlayer = ({
     } else {
       player.playVideo();
     }
-  }, []);
+  }, [unlockSoundIfAutoMuted]);
 
   const handleSeek = useCallback((values: number[]) => {
     if (!playerRef.current) return;
@@ -297,6 +344,8 @@ export const YouTubePlayer = ({
 
   const handleVolumeChange = useCallback((values: number[]) => {
     if (!playerRef.current) return;
+    setHasInteracted(true);
+    autoMutedRef.current = false;
     const vol = values[0];
     playerRef.current.setVolume(vol);
     setVolume(vol);
@@ -308,6 +357,8 @@ export const YouTubePlayer = ({
 
   const toggleMute = useCallback(() => {
     if (!playerRef.current) return;
+    setHasInteracted(true);
+    autoMutedRef.current = false;
     if (isMuted) {
       playerRef.current.unMute();
     } else {
@@ -391,10 +442,21 @@ export const YouTubePlayer = ({
         </div>
       )}
 
-      {/* Mobile hint for browser gesture restrictions */}
+      {/* Mobile unlock overlay for browser gesture restrictions */}
       {isMobile && playbackState === 'playing' && !hasInteracted && (
-        <div className="absolute top-2 left-2 right-2 z-20 text-xs bg-card/70 border border-border/50 px-3 py-2">
-          If it doesn’t start on mobile, tap Play once (mobile browsers block auto-play with sound).
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 p-4">
+          <div className="w-full max-w-sm bg-card/80 border border-border/50 p-4 text-center">
+            <p className="text-sm font-medium">Tap to start video</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Mobile browsers require a tap to start playback with sound.
+            </p>
+            <div className="mt-3 flex justify-center">
+              <Button onClick={handleMobileUnlockAndPlay}>
+                <Play className="h-4 w-4" />
+                Play
+              </Button>
+            </div>
+          </div>
         </div>
       )}
       
