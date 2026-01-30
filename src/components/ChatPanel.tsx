@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Send, Smile } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Database } from '@/integrations/supabase/types';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
@@ -18,11 +17,13 @@ const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '�
 export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages]);
 
@@ -43,12 +44,16 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
   };
 
   return (
-    <div className="flex flex-col h-full bg-card/40 backdrop-blur-md border border-border/50">
-      <div className="p-3 border-b border-border/50">
+    <div className="flex flex-col h-full bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
+      <div className="p-3 border-b border-border/50 flex-shrink-0">
         <h3 className="font-semibold">Chat</h3>
       </div>
 
-      <ScrollArea className="flex-1 p-3" ref={scrollRef}>
+      {/* Scrollable messages container */}
+      <div 
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden p-3 min-h-0"
+      >
         <div className="space-y-3">
           {messages.map((msg) => (
             <div
@@ -76,7 +81,7 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
                     </span>
                   </div>
                   <div
-                    className={`p-2 ${
+                    className={`p-2 rounded-lg ${
                       msg.user_name === userName
                         ? 'bg-primary text-primary-foreground ml-auto'
                         : 'bg-muted'
@@ -88,12 +93,14 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
               )}
             </div>
           ))}
+          {/* Invisible element to scroll to */}
+          <div ref={messagesEndRef} />
         </div>
-      </ScrollArea>
+      </div>
 
-      {/* Reaction picker */}
+      {/* Reaction picker - fixed at bottom */}
       {showReactions && (
-        <div className="p-2 border-t border-border/50 flex gap-1 flex-wrap justify-center bg-muted/30 backdrop-blur-sm">
+        <div className="p-2 border-t border-border/50 flex gap-1 flex-wrap justify-center bg-muted/30 backdrop-blur-sm flex-shrink-0">
           {REACTIONS.map((emoji) => (
             <button
               key={emoji}
@@ -106,7 +113,8 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
         </div>
       )}
 
-      <form onSubmit={handleSend} className="p-3 border-t border-border/50 flex gap-2">
+      {/* Input form - always visible at bottom */}
+      <form onSubmit={handleSend} className="p-3 border-t border-border/50 flex gap-2 flex-shrink-0">
         <Button
           type="button"
           variant="ghost"
