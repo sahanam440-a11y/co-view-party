@@ -91,7 +91,6 @@ export const YouTubePlayer = ({
   const playerRef = useRef<YTPlayer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const autoMutedRef = useRef(false);
   const isIOS =
     typeof navigator !== 'undefined' &&
     (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -106,7 +105,8 @@ export const YouTubePlayer = ({
   const isSeekingRef = useRef(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [playerErrorCode, setPlayerErrorCode] = useState<number | null>(null);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  // Track if we're currently syncing from server to avoid feedback loops
+  const isSyncingRef = useRef(false);
 
   const videoId = videoUrl ? extractVideoId(videoUrl) : null;
 
@@ -147,9 +147,7 @@ export const YouTubePlayer = ({
     if (!videoId) return;
 
     setIsReady(false);
-    setHasInteracted(false);
     setPlayerErrorCode(null);
-    autoMutedRef.current = false;
 
     const initPlayer = () => {
       if (playerRef.current) {
@@ -162,16 +160,15 @@ export const YouTubePlayer = ({
         height: '100%',
         videoId,
         playerVars: {
-          autoplay: 0, // Disable autoplay - mobile browsers block it
+          autoplay: 1, // Enable autoplay - let browser handle restrictions naturally
           playsinline: 1, // Required for iOS inline playback
-          // Mobile reliability: allow native YouTube UI as a fallback for play gesture.
           controls: isMobile ? 1 : 0,
           disablekb: isMobile ? 0 : 1,
           modestbranding: 1,
           rel: 0,
           fs: isMobile ? 1 : 0,
-          enablejsapi: 1, // Ensure JS API is enabled
-          origin: window.location.origin, // Required for some mobile browsers
+          enablejsapi: 1,
+          origin: window.location.origin,
         },
         events: {
           onReady: () => {
@@ -185,19 +182,17 @@ export const YouTubePlayer = ({
                 // ignore
               }
             }
-            // Ensure iframe matches container size (important on some Android/Safari builds).
             syncPlayerSize();
-            // Mark ready AFTER we've set up the player
             setIsReady(true);
           },
           onStateChange: (event: { data: number }) => {
             const player = playerRef.current;
-            if (!player || isSeekingRef.current) return;
+            if (!player || isSeekingRef.current || isSyncingRef.current) return;
 
             const currentTime = player.getCurrentTime();
             
+            // Broadcast state changes to all participants
             if (event.data === window.YT.PlayerState.PLAYING) {
-              setHasInteracted(true);
               onPlaybackChange('playing', currentTime);
             } else if (event.data === window.YT.PlayerState.PAUSED) {
               onPlaybackChange('paused', currentTime);
@@ -207,7 +202,6 @@ export const YouTubePlayer = ({
           },
           onError: (event: { data: number }) => {
             setPlayerErrorCode(event.data);
-            // Useful for device-specific debugging; will appear in console logs snapshot.
             console.warn('[YouTubePlayer] onError', { code: event.data, videoId });
           },
         },
@@ -228,70 +222,47 @@ export const YouTubePlayer = ({
     };
   }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
-  // Sync playback state from server for all users
+  // Sync playback state from server for all users - REAL-TIME SYNC
   useEffect(() => {
     if (!playerRef.current || !isReady) return;
 
     const player = playerRef.current;
     
-    // Guard: ensure player methods are available (YouTube API quirk)
+    // Guard: ensure player methods are available
     if (typeof player.playVideo !== 'function') return;
+    if (typeof player.getPlayerState !== 'function') return;
 
-    if (playbackState === 'playing') {
-      // Mobile browsers may block autoplay with sound; try starting muted until the user interacts.
-      if (isMobile && !hasInteracted) {
-        autoMutedRef.current = true;
-        try {
-          if (typeof player.mute === 'function') {
-            player.mute();
-            setIsMuted(true);
-          }
-        } catch {
-          // ignore
+    isSyncingRef.current = true;
+
+    try {
+      const currentPlayerState = player.getPlayerState();
+      const playerTime = player.getCurrentTime();
+      
+      // Sync position if difference > 2 seconds (tight sync for everyone)
+      const timeDiff = Math.abs(playerTime - playbackPosition);
+      if (timeDiff > 2 && typeof player.seekTo === 'function') {
+        player.seekTo(playbackPosition, true);
+      }
+
+      // Sync play/pause state
+      if (playbackState === 'playing') {
+        if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
+          player.playVideo();
         }
-      }
-      try {
-        player.playVideo();
-      } catch {
-        // ignore
-      }
-    } else {
-      try {
-        if (typeof player.pauseVideo === 'function') {
+      } else {
+        if (currentPlayerState === window.YT.PlayerState.PLAYING) {
           player.pauseVideo();
         }
-      } catch {
-        // ignore
       }
-    }
-  }, [playbackState, isReady, isMobile, hasInteracted]);
-
-  const unlockSoundIfAutoMuted = useCallback(() => {
-    const player = playerRef.current;
-    if (!player) return;
-    if (!autoMutedRef.current) return;
-
-    // Only unmute as part of a user gesture (this function is called from click handlers).
-    try {
-      player.unMute();
-      setIsMuted(false);
-    } catch {
-      // ignore
-    } finally {
-      autoMutedRef.current = false;
-    }
-  }, []);
-
-  const handleMobileUnlockAndPlay = useCallback(() => {
-    if (!playerRef.current) return;
-    setHasInteracted(true);
-    unlockSoundIfAutoMuted();
-    try {
-      playerRef.current.playVideo();
     } catch {
       // ignore
     }
-  }, [unlockSoundIfAutoMuted]);
+
+    // Release sync lock after a short delay
+    setTimeout(() => {
+      isSyncingRef.current = false;
+    }, 200);
+  }, [playbackState, playbackPosition, isReady]);
 
   // Keep iframe sized correctly on resize/orientation changes
   useEffect(() => {
@@ -324,11 +295,6 @@ export const YouTubePlayer = ({
   const handlePlayPause = useCallback(() => {
     const player = playerRef.current;
     if (!player || typeof player.getPlayerState !== 'function') return;
-    setHasInteracted(true);
-
-    // If we previously muted to satisfy autoplay restrictions, unmute on the first real user gesture
-    // so the user doesn't get stuck with silent playback.
-    unlockSoundIfAutoMuted();
 
     try {
       const state = player.getPlayerState();
@@ -340,7 +306,7 @@ export const YouTubePlayer = ({
     } catch {
       // ignore
     }
-  }, [unlockSoundIfAutoMuted]);
+  }, []);
 
   const handleSeek = useCallback((values: number[]) => {
     const player = playerRef.current;
@@ -362,8 +328,6 @@ export const YouTubePlayer = ({
   const handleVolumeChange = useCallback((values: number[]) => {
     const player = playerRef.current;
     if (!player || typeof player.setVolume !== 'function') return;
-    setHasInteracted(true);
-    autoMutedRef.current = false;
     const vol = values[0];
     try {
       player.setVolume(vol);
@@ -380,8 +344,6 @@ export const YouTubePlayer = ({
   const toggleMute = useCallback(() => {
     const player = playerRef.current;
     if (!player) return;
-    setHasInteracted(true);
-    autoMutedRef.current = false;
     try {
       if (isMuted && typeof player.unMute === 'function') {
         player.unMute();
@@ -469,23 +431,6 @@ export const YouTubePlayer = ({
         </div>
       )}
 
-      {/* Mobile unlock overlay for browser gesture restrictions */}
-      {isMobile && playbackState === 'playing' && !hasInteracted && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 p-4">
-          <div className="w-full max-w-sm bg-card/80 border border-border/50 p-4 text-center">
-            <p className="text-sm font-medium">Tap to start video</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Mobile browsers require a tap to start playback with sound.
-            </p>
-            <div className="mt-3 flex justify-center">
-              <Button onClick={handleMobileUnlockAndPlay}>
-                <Play className="h-4 w-4" />
-                Play
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
       
       {/* Fullscreen overlay and controls */}
       {isFullscreen && (
