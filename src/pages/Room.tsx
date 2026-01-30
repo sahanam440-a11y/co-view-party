@@ -232,12 +232,14 @@ const Room = () => {
         {isMobile ? (
           /* Mobile: Stacked layout with sticky video */
           <div className="flex flex-col gap-4">
-            {/* Sticky Video Player */}
-            <div className={`${isIOS ? 'relative' : 'sticky top-[60px]'} z-20 bg-background/95 pb-2`}>
+            {/* Sticky Video Player - only video, not controls */}
+            <div className={`${isIOS ? 'relative' : 'sticky top-[60px]'} z-20 bg-background`}>
               {playerAPI.renderVideoOnly()}
-              <div className="mt-2">
-                {playerAPI.renderControls()}
-              </div>
+            </div>
+
+            {/* Controls - scrolls with content */}
+            <div className="-mt-2">
+              {playerAPI.renderControls()}
             </div>
 
             {/* Games Panel */}
