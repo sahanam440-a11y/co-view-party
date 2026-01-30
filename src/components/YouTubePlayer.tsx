@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Maximize, Minimize, RotateCcw, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -330,6 +330,28 @@ export const YouTubePlayer = ({
     }, 300);
   }, [onPlaybackChange, playbackState]);
 
+  const handleSkip = useCallback((seconds: number) => {
+    const player = playerRef.current;
+    if (!player || typeof player.seekTo !== 'function' || typeof player.getCurrentTime !== 'function') return;
+    
+    isSeekingRef.current = true;
+    isSyncingRef.current = true;
+    
+    try {
+      const current = player.getCurrentTime();
+      const newTime = Math.max(0, Math.min(current + seconds, duration));
+      player.seekTo(newTime, true);
+      onPlaybackChange(playbackState, newTime);
+    } catch {
+      // ignore
+    }
+    
+    setTimeout(() => {
+      isSeekingRef.current = false;
+      isSyncingRef.current = false;
+    }, 300);
+  }, [onPlaybackChange, playbackState, duration]);
+
   const handleVolumeChange = useCallback((values: number[]) => {
     const player = playerRef.current;
     if (!player || typeof player.setVolume !== 'function') return;
@@ -500,7 +522,17 @@ export const YouTubePlayer = ({
             
             {/* Control buttons row */}
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleSkip(-10)}
+                  className="h-10 w-10 text-white hover:bg-white/20"
+                  title="Back 10s"
+                >
+                  <RotateCcw className="h-5 w-5" />
+                </Button>
+                
                 <Button
                   variant="ghost"
                   size="icon"
@@ -517,8 +549,19 @@ export const YouTubePlayer = ({
                 <Button
                   variant="ghost"
                   size="icon"
+                  onClick={() => handleSkip(10)}
+                  className="h-10 w-10 text-white hover:bg-white/20"
+                  title="Forward 10s"
+                >
+                  <RotateCw className="h-5 w-5" />
+                </Button>
+                
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={onNextVideo}
                   className="h-10 w-10 text-white hover:bg-white/20"
+                  title="Next video"
                 >
                   <SkipForward className="h-6 w-6" />
                 </Button>
@@ -584,6 +627,16 @@ export const YouTubePlayer = ({
           <Button
             variant="ghost"
             size="icon"
+            onClick={() => handleSkip(-10)}
+            className="h-9 w-9"
+            title="Back 10s"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handlePlayPause}
             className="h-9 w-9"
           >
@@ -597,8 +650,19 @@ export const YouTubePlayer = ({
           <Button
             variant="ghost"
             size="icon"
+            onClick={() => handleSkip(10)}
+            className="h-9 w-9"
+            title="Forward 10s"
+          >
+            <RotateCw className="h-4 w-4" />
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onNextVideo}
             className="h-9 w-9"
+            title="Next video"
           >
             <SkipForward className="h-5 w-5" />
           </Button>
