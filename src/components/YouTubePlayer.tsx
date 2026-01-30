@@ -426,18 +426,19 @@ export const YouTubePlayer = ({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
-  // Auto-hide fullscreen controls after 3 seconds
+  // Auto-hide fullscreen controls after 1 second on mobile, 3 seconds on desktop
   const resetHideControlsTimer = useCallback(() => {
     if (hideControlsTimeoutRef.current) {
       clearTimeout(hideControlsTimeoutRef.current);
     }
     setShowFullscreenControls(true);
+    const hideDelay = isMobile ? 1000 : 3000;
     hideControlsTimeoutRef.current = setTimeout(() => {
       if (playbackState === 'playing') {
         setShowFullscreenControls(false);
       }
-    }, 3000);
-  }, [playbackState]);
+    }, hideDelay);
+  }, [playbackState, isMobile]);
 
   // Handle tap on fullscreen overlay
   const handleFullscreenTap = useCallback(() => {
@@ -483,9 +484,10 @@ export const YouTubePlayer = ({
   const renderVideoOnly = () => (
     <div 
       ref={containerRef} 
-      className={`aspect-video bg-card/40 border border-border/50 relative ${isIOS ? 'transform-gpu' : ''} ${isFullscreen ? 'fullscreen-video' : ''}`}
+      className={`bg-card/40 border border-border/50 relative ${isIOS ? 'transform-gpu' : ''} ${isFullscreen ? 'fixed inset-0 z-50 w-screen h-screen' : 'aspect-video'}`}
+      style={isFullscreen ? { width: '100vw', height: '100vh' } : undefined}
     >
-      <div id="yt-player" className="absolute inset-0 [&_iframe]:w-full [&_iframe]:h-full" />
+      <div id="yt-player" className={`absolute inset-0 [&_iframe]:w-full [&_iframe]:h-full ${isFullscreen ? 'w-full h-full' : ''}`} />
 
       {/* Show a simple error hint if YouTube rejects playback */}
       {playerErrorCode && (
@@ -502,9 +504,10 @@ export const YouTubePlayer = ({
           <div 
             className="absolute inset-0 z-20 cursor-pointer"
             onClick={handleFullscreenTap}
+            onTouchStart={() => resetHideControlsTimer()}
           >
             {/* Center play/pause indicator - shows briefly on tap */}
-            <div className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${showFullscreenControls ? 'opacity-100' : 'opacity-0'}`}>
+            <div className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 pointer-events-none ${showFullscreenControls ? 'opacity-100' : 'opacity-0'}`}>
               <div className="bg-black/50 rounded-full p-4 sm:p-6">
                 {playbackState === 'playing' ? (
                   <Pause className="h-10 w-10 sm:h-16 sm:w-16 text-white" />
@@ -517,13 +520,14 @@ export const YouTubePlayer = ({
           
           {/* Top bar - title and exit button */}
           <div 
-            className={`absolute top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/80 to-transparent transition-opacity duration-300 ${showFullscreenControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`absolute top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/80 to-transparent transition-opacity duration-200 ${showFullscreenControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-3 sm:p-4">
+            <div className="flex items-center justify-between p-2 sm:p-4 safe-area-inset-top">
               {/* Video title */}
               {videoTitle && (
-                <p className="text-white text-sm sm:text-lg font-medium truncate flex-1 mr-4 drop-shadow-lg">
+                <p className="text-white text-xs sm:text-lg font-medium truncate flex-1 mr-2 sm:mr-4 drop-shadow-lg">
                   {videoTitle}
                 </p>
               )}
@@ -536,24 +540,25 @@ export const YouTubePlayer = ({
                   e.stopPropagation();
                   handleFullscreen();
                 }}
-                className="h-9 w-9 sm:h-10 sm:w-10 text-white hover:bg-white/20 bg-black/30 flex-shrink-0"
+                className="h-8 w-8 sm:h-10 sm:w-10 text-white hover:bg-white/20 bg-black/30 flex-shrink-0"
               >
-                <Minimize className="h-5 w-5 sm:h-6 sm:w-6" />
+                <Minimize className="h-4 w-4 sm:h-6 sm:w-6" />
               </Button>
             </div>
           </div>
           
           {/* Bottom controls bar */}
           <div 
-            className={`absolute bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-300 ${showFullscreenControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`absolute bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-200 ${showFullscreenControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             onClick={(e) => {
               e.stopPropagation();
               resetHideControlsTimer();
             }}
+            onTouchStart={(e) => e.stopPropagation()}
           >
-            <div className="p-3 sm:p-4 pt-8 sm:pt-12">
+            <div className="p-2 sm:p-4 pt-6 sm:pt-12 safe-area-inset-bottom">
               {/* Progress bar */}
-              <div className="mb-2 sm:mb-3">
+              <div className="mb-1 sm:mb-3">
                 <Slider
                   value={[currentTime]}
                   max={duration || 100}
@@ -562,98 +567,95 @@ export const YouTubePlayer = ({
                     handleSeek(v);
                     resetHideControlsTimer();
                   }}
-                  className="cursor-pointer [&_[role=slider]]:h-5 [&_[role=slider]]:w-5 [&_[role=slider]]:bg-white"
+                  className="cursor-pointer [&_[role=slider]]:h-4 [&_[role=slider]]:w-4 sm:[&_[role=slider]]:h-5 sm:[&_[role=slider]]:w-5 [&_[role=slider]]:bg-white"
                 />
                 {/* Time display for mobile - below slider */}
-                <div className="flex justify-between text-white text-xs sm:hidden mt-1">
+                <div className="flex justify-between text-white text-[10px] sm:hidden mt-0.5">
                   <span>{formatTime(currentTime)}</span>
                   <span>{formatTime(duration)}</span>
                 </div>
               </div>
               
               {/* Control buttons row */}
-              <div className="flex items-center justify-between">
-                {/* Left controls - playback */}
-                <div className="flex items-center gap-1 sm:gap-2">
+              <div className="flex items-center justify-center sm:justify-between">
+                {/* Center controls on mobile, left on desktop */}
+                <div className="flex items-center gap-3 sm:gap-2">
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => { handleSkip(-10); resetHideControlsTimer(); }}
-                    className="h-9 w-9 sm:h-10 sm:w-10 text-white hover:bg-white/20"
+                    onClick={(e) => { e.stopPropagation(); handleSkip(-10); resetHideControlsTimer(); }}
+                    className="h-11 w-11 sm:h-10 sm:w-10 text-white hover:bg-white/20 active:bg-white/30"
                     title="Back 10s"
                   >
-                    <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <RotateCcw className="h-5 w-5 sm:h-5 sm:w-5" />
                   </Button>
                   
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => { handlePlayPause(); resetHideControlsTimer(); }}
-                    className="h-10 w-10 sm:h-12 sm:w-12 text-white hover:bg-white/20"
+                    onClick={(e) => { e.stopPropagation(); handlePlayPause(); resetHideControlsTimer(); }}
+                    className="h-12 w-12 sm:h-12 sm:w-12 text-white hover:bg-white/20 active:bg-white/30"
                   >
                     {playbackState === 'playing' ? (
-                      <Pause className="h-5 w-5 sm:h-6 sm:w-6" />
+                      <Pause className="h-6 w-6 sm:h-6 sm:w-6" />
                     ) : (
-                      <Play className="h-5 w-5 sm:h-6 sm:w-6" />
+                      <Play className="h-6 w-6 sm:h-6 sm:w-6" />
                     )}
                   </Button>
                   
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => { handleSkip(10); resetHideControlsTimer(); }}
-                    className="h-9 w-9 sm:h-10 sm:w-10 text-white hover:bg-white/20"
+                    onClick={(e) => { e.stopPropagation(); handleSkip(10); resetHideControlsTimer(); }}
+                    className="h-11 w-11 sm:h-10 sm:w-10 text-white hover:bg-white/20 active:bg-white/30"
                     title="Forward 10s"
                   >
-                    <RotateCw className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <RotateCw className="h-5 w-5 sm:h-5 sm:w-5" />
                   </Button>
                   
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => { onNextVideo(); resetHideControlsTimer(); }}
-                    className="h-9 w-9 sm:h-10 sm:w-10 text-white hover:bg-white/20"
+                    onClick={(e) => { e.stopPropagation(); onNextVideo(); resetHideControlsTimer(); }}
+                    className="h-10 w-10 sm:h-10 sm:w-10 text-white hover:bg-white/20 active:bg-white/30"
                     title="Next video"
                   >
                     <SkipForward className="h-4 w-4 sm:h-5 sm:w-5" />
                   </Button>
+                  
+                  {/* Mute toggle for mobile - inline with controls */}
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={(e) => { e.stopPropagation(); toggleMute(); resetHideControlsTimer(); }}
+                    className="sm:hidden h-10 w-10 text-white hover:bg-white/20 active:bg-white/30"
+                  >
+                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </Button>
                 </div>
                 
-                {/* Right controls - volume (hidden on mobile) and time */}
-                <div className="flex items-center gap-1 sm:gap-2">
-                  {/* Volume controls - desktop only */}
-                  <div className="hidden sm:flex items-center gap-2">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => { toggleMute(); resetHideControlsTimer(); }}
-                      className="h-10 w-10 text-white hover:bg-white/20"
-                    >
-                      {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-                    </Button>
-                    <Slider
-                      value={[isMuted ? 0 : volume]}
-                      max={100}
-                      step={1}
-                      onValueChange={(v) => { handleVolumeChange(v); resetHideControlsTimer(); }}
-                      className="w-20 cursor-pointer [&_[role=slider]]:bg-white"
-                    />
-                  </div>
-                  
-                  {/* Time display - desktop */}
-                  <span className="hidden sm:inline text-white text-sm ml-2">
-                    {formatTime(currentTime)} / {formatTime(duration)}
-                  </span>
-                  
-                  {/* Mute toggle for mobile */}
+                {/* Right controls - volume (desktop only) and time */}
+                <div className="hidden sm:flex items-center gap-2">
                   <Button 
                     variant="ghost" 
                     size="icon" 
                     onClick={() => { toggleMute(); resetHideControlsTimer(); }}
-                    className="sm:hidden h-9 w-9 text-white hover:bg-white/20"
+                    className="h-10 w-10 text-white hover:bg-white/20"
                   >
-                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                    {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                   </Button>
+                  <Slider
+                    value={[isMuted ? 0 : volume]}
+                    max={100}
+                    step={1}
+                    onValueChange={(v) => { handleVolumeChange(v); resetHideControlsTimer(); }}
+                    className="w-20 cursor-pointer [&_[role=slider]]:bg-white"
+                  />
+                  
+                  {/* Time display - desktop */}
+                  <span className="text-white text-sm ml-2">
+                    {formatTime(currentTime)} / {formatTime(duration)}
+                  </span>
                 </div>
               </div>
             </div>
