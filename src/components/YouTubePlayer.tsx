@@ -4,6 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
 
+// Helper to extract thumbnail URL from video ID
+const getVideoThumbnail = (videoId: string | null) => {
+  if (!videoId) return undefined;
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+};
+
 interface YouTubePlayerProps {
   videoUrl: string | null;
   videoTitle: string | null;
@@ -286,13 +292,29 @@ export const YouTubePlayer = ({
 
     const interval = setInterval(() => {
       if (playerRef.current) {
-        setCurrentTime(playerRef.current.getCurrentTime());
-        setDuration(playerRef.current.getDuration());
+        const time = playerRef.current.getCurrentTime();
+        const dur = playerRef.current.getDuration();
+        setCurrentTime(time);
+        setDuration(dur);
+        
+        // Update Media Session position state for lock screen controls
+        if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && dur > 0) {
+          try {
+            navigator.mediaSession.setPositionState({
+              duration: dur,
+              playbackRate: 1,
+              position: Math.min(time, dur),
+            });
+          } catch {
+            // Ignore position state errors
+          }
+        }
       }
     }, 1000);
 
     return () => clearInterval(interval);
   }, [isReady]);
+
 
   const handlePlayPause = useCallback(() => {
     const player = playerRef.current;
@@ -353,6 +375,79 @@ export const YouTubePlayer = ({
       isSyncingRef.current = false;
     }, 300);
   }, [onPlaybackChange, playbackState, duration]);
+
+  // Setup Media Session API for background playback and lock screen controls
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+
+    // Set metadata for lock screen / notification controls
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: videoTitle || 'Playing Video',
+      artist: "Manyu's Play",
+      album: 'Video Playlist',
+      artwork: videoId ? [
+        { src: getVideoThumbnail(videoId)!, sizes: '480x360', type: 'image/jpeg' },
+      ] : [],
+    });
+
+    // Update playback state
+    navigator.mediaSession.playbackState = playbackState === 'playing' ? 'playing' : 'paused';
+
+    // Set action handlers for lock screen / notification controls
+    const actionHandlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
+      ['play', () => {
+        const player = playerRef.current;
+        if (player && typeof player.playVideo === 'function') {
+          player.playVideo();
+        }
+      }],
+      ['pause', () => {
+        const player = playerRef.current;
+        if (player && typeof player.pauseVideo === 'function') {
+          player.pauseVideo();
+        }
+      }],
+      ['seekbackward', (details) => {
+        const skipTime = details?.seekOffset || 10;
+        handleSkip(-skipTime);
+      }],
+      ['seekforward', (details) => {
+        const skipTime = details?.seekOffset || 10;
+        handleSkip(skipTime);
+      }],
+      ['nexttrack', () => {
+        onNextVideo();
+      }],
+      ['seekto', (details) => {
+        if (details?.seekTime !== undefined) {
+          const player = playerRef.current;
+          if (player && typeof player.seekTo === 'function') {
+            player.seekTo(details.seekTime, true);
+            onPlaybackChange(playbackState, details.seekTime);
+          }
+        }
+      }],
+    ];
+
+    for (const [action, handler] of actionHandlers) {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler);
+      } catch {
+        // Action not supported
+      }
+    }
+
+    return () => {
+      // Clear action handlers on cleanup
+      for (const [action] of actionHandlers) {
+        try {
+          navigator.mediaSession.setActionHandler(action, null);
+        } catch {
+          // Ignore
+        }
+      }
+    };
+  }, [videoId, videoTitle, playbackState, handleSkip, onNextVideo, onPlaybackChange]);
 
   const handleVolumeChange = useCallback((values: number[]) => {
     const player = playerRef.current;
