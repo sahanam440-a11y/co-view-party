@@ -313,16 +313,21 @@ export const YouTubePlayer = ({
     if (!player || typeof player.seekTo !== 'function') return;
     
     isSeekingRef.current = true;
+    isSyncingRef.current = true;
+    
     try {
-      player.seekTo(values[0], true);
-      onPlaybackChange(playbackState, values[0]);
+      const seekTime = values[0];
+      player.seekTo(seekTime, true);
+      // Broadcast seek position to all users with current playback state
+      onPlaybackChange(playbackState, seekTime);
     } catch {
       // ignore
     }
     
     setTimeout(() => {
       isSeekingRef.current = false;
-    }, 100);
+      isSyncingRef.current = false;
+    }, 300);
   }, [onPlaybackChange, playbackState]);
 
   const handleVolumeChange = useCallback((values: number[]) => {
