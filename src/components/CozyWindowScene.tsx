@@ -1,29 +1,43 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { useAmbientSound } from '@/hooks/useAmbientSound';
+import { Volume2, VolumeX } from 'lucide-react';
 
 /**
  * A decorative cozy window scene card showing a silhouette of a girl
  * drinking coffee by candlelight with a moonlit view outside.
+ * Click to toggle relaxing ambient sounds!
  */
 export const CozyWindowScene = () => {
+  const { isPlaying, toggleAmbient } = useAmbientSound();
+
   return (
-    <Card className="bg-card/40 backdrop-blur-md border-border/50 overflow-hidden">
+    <Card 
+      className={`bg-card/40 backdrop-blur-md border-border/50 overflow-hidden cursor-pointer transition-all duration-500 hover:scale-[1.02] ${
+        isPlaying ? 'ring-2 ring-primary/40 shadow-lg shadow-primary/20' : ''
+      }`}
+      onClick={toggleAmbient}
+    >
       <CardContent className="p-0">
-        <div className="relative w-full h-48 md:h-56 lg:h-64 bg-gradient-to-b from-[hsl(230,40%,10%)] to-[hsl(240,30%,15%)]">
+        <div className={`relative w-full h-48 md:h-56 lg:h-64 bg-gradient-to-b from-[hsl(230,40%,10%)] to-[hsl(240,30%,15%)] transition-all duration-500 ${
+          isPlaying ? 'brightness-110' : ''
+        }`}>
           
           {/* Night sky background */}
           <div className="absolute inset-0">
-            {/* Stars */}
-            <div className="absolute w-1 h-1 bg-foreground/60 rounded-full top-4 left-[10%]" />
-            <div className="absolute w-1.5 h-1.5 bg-foreground/50 rounded-full top-6 left-[25%]" />
-            <div className="absolute w-1 h-1 bg-foreground/40 rounded-full top-8 left-[45%]" />
-            <div className="absolute w-0.5 h-0.5 bg-foreground/50 rounded-full top-3 left-[60%]" />
-            <div className="absolute w-1 h-1 bg-foreground/45 rounded-full top-10 left-[75%]" />
-            <div className="absolute w-1.5 h-1.5 bg-foreground/35 rounded-full top-5 left-[85%]" />
+            {/* Stars - more visible when playing */}
+            <div className={`absolute w-1 h-1 bg-foreground rounded-full top-4 left-[10%] transition-opacity duration-500 ${isPlaying ? 'opacity-80 animate-twinkle' : 'opacity-60'}`} />
+            <div className={`absolute w-1.5 h-1.5 bg-foreground rounded-full top-6 left-[25%] transition-opacity duration-500 ${isPlaying ? 'opacity-70 animate-twinkle' : 'opacity-50'}`} style={{ animationDelay: '0.5s' }} />
+            <div className={`absolute w-1 h-1 bg-foreground rounded-full top-8 left-[45%] transition-opacity duration-500 ${isPlaying ? 'opacity-60 animate-twinkle' : 'opacity-40'}`} style={{ animationDelay: '1s' }} />
+            <div className={`absolute w-0.5 h-0.5 bg-foreground rounded-full top-3 left-[60%] transition-opacity duration-500 ${isPlaying ? 'opacity-70 animate-twinkle' : 'opacity-50'}`} style={{ animationDelay: '1.5s' }} />
+            <div className={`absolute w-1 h-1 bg-foreground rounded-full top-10 left-[75%] transition-opacity duration-500 ${isPlaying ? 'opacity-65 animate-twinkle' : 'opacity-45'}`} style={{ animationDelay: '2s' }} />
+            <div className={`absolute w-1.5 h-1.5 bg-foreground rounded-full top-5 left-[85%] transition-opacity duration-500 ${isPlaying ? 'opacity-55 animate-twinkle' : 'opacity-35'}`} style={{ animationDelay: '2.5s' }} />
             
-            {/* Moon */}
+            {/* Moon - glows more when playing */}
             <div className="absolute top-4 right-8 md:right-12">
-              <div className="relative w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-[hsl(45,30%,95%)] to-[hsl(45,25%,80%)] shadow-lg">
-                <div className="absolute inset-0 rounded-full bg-[hsl(45,80%,90%)] blur-md opacity-40" />
+              <div className={`relative w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-[hsl(45,30%,95%)] to-[hsl(45,25%,80%)] shadow-lg transition-all duration-500 ${
+                isPlaying ? 'shadow-[0_0_30px_rgba(255,240,200,0.5)]' : ''
+              }`}>
+                <div className={`absolute inset-0 rounded-full bg-[hsl(45,80%,90%)] blur-md transition-opacity duration-500 ${isPlaying ? 'opacity-60' : 'opacity-40'}`} />
                 {/* Moon craters */}
                 <div className="absolute top-1 left-1.5 w-1.5 h-1.5 rounded-full bg-[hsl(45,15%,82%)] opacity-50" />
                 <div className="absolute top-3 right-1 w-1 h-1 rounded-full bg-[hsl(45,15%,80%)] opacity-40" />
@@ -61,25 +75,25 @@ export const CozyWindowScene = () => {
                 {/* Table inside */}
                 <ellipse cx="90" cy="175" rx="35" ry="8" fill="hsl(25, 30%, 22%)" />
                 
-                {/* Candle on table */}
+                {/* Candle on table - enhanced glow when playing */}
                 <rect x="65" y="155" width="6" height="18" rx="1" fill="hsl(45, 60%, 85%)" />
                 <ellipse cx="68" cy="155" rx="4" ry="2" fill="hsl(35, 100%, 55%)">
                   <animate attributeName="ry" values="2;2.5;2" dur="0.5s" repeatCount="indefinite" />
                 </ellipse>
-                {/* Candle glow */}
-                <circle cx="68" cy="152" r="12" fill="url(#candleGlow)" opacity="0.6">
-                  <animate attributeName="opacity" values="0.5;0.7;0.5" dur="1s" repeatCount="indefinite" />
+                {/* Candle glow - bigger when playing */}
+                <circle cx="68" cy="152" r={isPlaying ? "16" : "12"} fill="url(#candleGlow)" opacity={isPlaying ? "0.8" : "0.6"}>
+                  <animate attributeName="opacity" values={isPlaying ? "0.7;0.9;0.7" : "0.5;0.7;0.5"} dur="1s" repeatCount="indefinite" />
                 </circle>
                 
                 {/* Coffee cup on table */}
                 <path d="M100,165 L104,175 L96,175 Z" fill="hsl(0, 0%, 80%)" />
                 <ellipse cx="100" cy="165" rx="5" ry="2" fill="hsl(0, 0%, 85%)" />
-                {/* Steam */}
-                <path d="M98,160 Q96,155 98,150" stroke="hsl(0,0%,70%)" strokeWidth="1" fill="none" opacity="0.4">
-                  <animate attributeName="d" values="M98,160 Q96,155 98,150;M98,160 Q100,155 98,150;M98,160 Q96,155 98,150" dur="2s" repeatCount="indefinite" />
+                {/* Steam - more active when playing */}
+                <path d="M98,160 Q96,155 98,150" stroke="hsl(0,0%,70%)" strokeWidth="1" fill="none" opacity={isPlaying ? "0.6" : "0.4"}>
+                  <animate attributeName="d" values="M98,160 Q96,155 98,150;M98,160 Q100,155 98,150;M98,160 Q96,155 98,150" dur={isPlaying ? "1.5s" : "2s"} repeatCount="indefinite" />
                 </path>
-                <path d="M102,160 Q104,154 102,148" stroke="hsl(0,0%,70%)" strokeWidth="1" fill="none" opacity="0.3">
-                  <animate attributeName="d" values="M102,160 Q104,154 102,148;M102,160 Q100,154 102,148;M102,160 Q104,154 102,148" dur="2.5s" repeatCount="indefinite" />
+                <path d="M102,160 Q104,154 102,148" stroke="hsl(0,0%,70%)" strokeWidth="1" fill="none" opacity={isPlaying ? "0.5" : "0.3"}>
+                  <animate attributeName="d" values="M102,160 Q104,154 102,148;M102,160 Q100,154 102,148;M102,160 Q104,154 102,148" dur={isPlaying ? "2s" : "2.5s"} repeatCount="indefinite" />
                 </path>
                 
                 {/* Girl silhouette sitting by window */}
@@ -119,12 +133,34 @@ export const CozyWindowScene = () => {
               </svg>
             </div>
             
-            {/* Ambient warm glow from window */}
-            <div className="absolute bottom-0 left-[5%] w-[35%] h-[60%] bg-gradient-to-t from-[hsl(35,60%,40%,0.15)] via-[hsl(35,50%,35%,0.08)] to-transparent rounded-t-full" />
+            {/* Ambient warm glow from window - enhanced when playing */}
+            <div className={`absolute bottom-0 left-[5%] w-[35%] h-[60%] bg-gradient-to-t from-[hsl(35,60%,40%,0.15)] via-[hsl(35,50%,35%,0.08)] to-transparent rounded-t-full transition-opacity duration-500 ${
+              isPlaying ? 'opacity-100' : 'opacity-70'
+            }`} />
+            
+            {/* Extra glow effect when playing */}
+            {isPlaying && (
+              <div className="absolute inset-0 bg-gradient-radial from-[hsl(35,60%,50%,0.05)] to-transparent animate-pulse" />
+            )}
+          </div>
+          
+          {/* Interactive hint & status */}
+          <div className="absolute bottom-2 right-3 flex items-center gap-2 text-xs text-muted-foreground/70">
+            {isPlaying ? (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-primary animate-pulse" />
+                <span className="italic text-primary/80">Playing ambient...</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-3.5 h-3.5" />
+                <span className="italic">Tap for ambiance</span>
+              </>
+            )}
           </div>
           
           {/* Cozy label */}
-          <div className="absolute bottom-2 right-3 flex items-center gap-1.5 text-xs text-muted-foreground/70">
+          <div className="absolute bottom-2 left-3 flex items-center gap-1.5 text-xs text-muted-foreground/70">
             <span>☕</span>
             <span className="italic">Cozy vibes</span>
           </div>
