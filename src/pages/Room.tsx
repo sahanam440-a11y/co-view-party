@@ -150,9 +150,6 @@ const Room = () => {
       {/* Lightweight Room Background - hidden in safe mode */}
       {!safeMode && <RoomBackground />}
       
-      {/* Cozy Window Scene - decorative element */}
-      {!safeMode && <CozyWindowScene />}
-      
       {/* Romantic Ambiance Effects for Lovebirds rooms - hidden in safe mode */}
       {!safeMode && isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
@@ -278,6 +275,9 @@ const Room = () => {
               onPlay={handlePlayVideo}
             />
 
+            {/* Cozy Window Scene */}
+            <CozyWindowScene />
+
             {/* Chat */}
             <div className="min-h-64">
               <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
@@ -325,6 +325,9 @@ const Room = () => {
 
               {/* Participants */}
               <ParticipantsList participants={participants} currentSessionId={sessionId} />
+
+              {/* Cozy Window Scene */}
+              <CozyWindowScene />
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
