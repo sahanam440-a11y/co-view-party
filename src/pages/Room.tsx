@@ -10,6 +10,7 @@ import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
+import { CozyWindowScene } from '@/components/CozyWindowScene';
 import { GamePanel } from '@/components/games/GamePanel';
 import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
@@ -148,6 +149,9 @@ const Room = () => {
     <div className="min-h-screen relative flex flex-col">
       {/* Lightweight Room Background - hidden in safe mode */}
       {!safeMode && <RoomBackground />}
+      
+      {/* Cozy Window Scene - decorative element */}
+      {!safeMode && <CozyWindowScene />}
       
       {/* Romantic Ambiance Effects for Lovebirds rooms - hidden in safe mode */}
       {!safeMode && isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
