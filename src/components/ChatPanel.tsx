@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect } from 'react';
-import { Send, Smile } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Send, Smile, X, Reply } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SwipeableMessage } from './SwipeableMessage';
 import type { Database } from '@/integrations/supabase/types';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
@@ -14,11 +15,27 @@ interface ChatPanelProps {
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
 
+// Reply format: [REPLY:message_id] actual message
+const REPLY_PREFIX_REGEX = /^\[REPLY:([^\]]+)\]\s*/;
+
+const parseReplyFromMessage = (message: string): { replyToId: string | null; cleanMessage: string } => {
+  const match = message.match(REPLY_PREFIX_REGEX);
+  if (match) {
+    return {
+      replyToId: match[1],
+      cleanMessage: message.replace(REPLY_PREFIX_REGEX, ''),
+    };
+  }
+  return { replyToId: null, cleanMessage: message };
+};
+
 export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -27,11 +44,26 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
     }
   }, [messages]);
 
+  // Focus input when replying
+  useEffect(() => {
+    if (replyingTo && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [replyingTo]);
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMessage.trim()) return;
-    onSendMessage(newMessage.trim());
+    
+    // If replying, prefix the message with reply metadata
+    let messageToSend = newMessage.trim();
+    if (replyingTo) {
+      messageToSend = `[REPLY:${replyingTo.id}] ${messageToSend}`;
+    }
+    
+    onSendMessage(messageToSend);
     setNewMessage('');
+    setReplyingTo(null);
   };
 
   const handleReaction = (emoji: string) => {
@@ -39,8 +71,35 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
     setShowReactions(false);
   };
 
+  const handleReply = useCallback((message: ChatMessage) => {
+    setReplyingTo(message);
+    setShowReactions(false);
+  }, []);
+
+  const cancelReply = useCallback(() => {
+    setReplyingTo(null);
+  }, []);
+
   const formatTime = (date: string) => {
     return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  // Create a map of message IDs to messages for quick lookup
+  const messageMap = new Map(messages.map(m => [m.id, m]));
+
+  // Get the reply-to message for a given message
+  const getReplyTo = (message: ChatMessage): ChatMessage | null => {
+    const { replyToId } = parseReplyFromMessage(message.message);
+    if (replyToId) {
+      return messageMap.get(replyToId) || null;
+    }
+    return null;
+  };
+
+  // Get clean message text (without reply prefix)
+  const getCleanMessage = (message: ChatMessage): string => {
+    const { cleanMessage } = parseReplyFromMessage(message.message);
+    return cleanMessage;
   };
 
   return (
@@ -55,48 +114,66 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
         className="flex-1 overflow-y-auto overflow-x-hidden p-3 min-h-0"
       >
         <div className="space-y-3">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`${msg.is_reaction ? 'text-center' : ''}`}
-            >
-              {msg.is_reaction ? (
-                <div className="inline-block">
-                  <span className="text-2xl">{msg.message}</span>
-                  <span className="text-xs text-muted-foreground ml-1" style={{ color: msg.user_color }}>
-                    {msg.user_name}
-                  </span>
-                </div>
-              ) : (
-                <div className={msg.user_name === userName ? 'ml-auto max-w-[80%]' : 'max-w-[80%]'}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span
-                      className="text-sm font-medium"
-                      style={{ color: msg.user_color }}
-                    >
+          {messages.map((msg) => {
+            const isOwnMessage = msg.user_name === userName;
+            const replyTo = getReplyTo(msg);
+            const cleanMessage = getCleanMessage(msg);
+            
+            // Create a modified message object with clean text for display
+            const displayMsg = { ...msg, message: cleanMessage };
+            
+            return (
+              <div
+                key={msg.id}
+                className={`${msg.is_reaction ? 'text-center' : ''}`}
+              >
+                {msg.is_reaction ? (
+                  <div className="inline-block">
+                    <span className="text-2xl">{msg.message}</span>
+                    <span className="text-xs text-muted-foreground ml-1" style={{ color: msg.user_color }}>
                       {msg.user_name}
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatTime(msg.created_at)}
-                    </span>
                   </div>
-                  <div
-                    className={`p-2 rounded-lg ${
-                      msg.user_name === userName
-                        ? 'bg-primary text-primary-foreground ml-auto'
-                        : 'bg-muted'
-                    }`}
-                  >
-                    {msg.message}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+                ) : (
+                  <SwipeableMessage
+                    message={displayMsg}
+                    isOwnMessage={isOwnMessage}
+                    onReply={handleReply}
+                    replyTo={replyTo}
+                    formatTime={formatTime}
+                  />
+                )}
+              </div>
+            );
+          })}
           {/* Invisible element to scroll to */}
           <div ref={messagesEndRef} />
         </div>
       </div>
+
+      {/* Reply preview bar */}
+      {replyingTo && (
+        <div className="px-3 py-2 border-t border-border/50 bg-muted/50 flex items-center gap-2 flex-shrink-0">
+          <Reply className="h-4 w-4 text-primary flex-shrink-0" />
+          <div className="flex-1 min-w-0">
+            <span className="text-xs font-medium" style={{ color: replyingTo.user_color }}>
+              {replyingTo.user_name}
+            </span>
+            <p className="text-xs text-muted-foreground truncate">
+              {getCleanMessage(replyingTo)}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 flex-shrink-0"
+            onClick={cancelReply}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
 
       {/* Reaction picker - fixed at bottom */}
       {showReactions && (
@@ -124,9 +201,10 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
           <Smile className="h-5 w-5" />
         </Button>
         <Input
+          ref={inputRef}
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
-          placeholder="Type a message..."
+          placeholder={replyingTo ? `Reply to ${replyingTo.user_name}...` : "Type a message..."}
           className="flex-1"
         />
         <Button type="submit" size="icon">
