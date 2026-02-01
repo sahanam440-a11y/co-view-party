@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Play, Pause, RotateCcw, Coffee, Brain, Settings2 } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Play, Pause, RotateCcw, Coffee, Brain, Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
+import { usePomodoroSounds } from '@/hooks/usePomodoroSounds';
 
 export type PomodoroMode = 'idle' | 'focus' | 'break';
 
@@ -36,6 +37,10 @@ export const PomodoroTimer = ({
   const [timeRemaining, setTimeRemaining] = useState(focusDuration * 60);
   const [localFocus, setLocalFocus] = useState(focusDuration);
   const [localBreak, setLocalBreak] = useState(breakDuration);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const hasPlayedWarning = useRef(false);
+  
+  const { playFocusComplete, playBreakComplete, playTimerStart, playWarningBeep } = usePomodoroSounds();
 
   const totalSeconds = (mode === 'break' ? breakDuration : focusDuration) * 60;
   const progress = ((totalSeconds - timeRemaining) / totalSeconds) * 100;
@@ -44,6 +49,7 @@ export const PomodoroTimer = ({
   useEffect(() => {
     if (mode === 'idle') {
       setTimeRemaining(focusDuration * 60);
+      hasPlayedWarning.current = false;
       return;
     }
 
@@ -56,23 +62,32 @@ export const PomodoroTimer = ({
       const remaining = Math.max(0, duration - elapsed);
       setTimeRemaining(remaining);
 
+      // Play warning beep at 1 minute remaining (only once)
+      if (soundEnabled && remaining === 60 && !hasPlayedWarning.current) {
+        playWarningBeep();
+        hasPlayedWarning.current = true;
+      }
+
       if (remaining === 0) {
-        // Timer completed
+        // Timer completed - play appropriate sound
         if (mode === 'focus') {
+          if (soundEnabled) playFocusComplete();
           onCycleComplete();
           // Auto-switch to break
           onModeChange('break', new Date());
         } else if (mode === 'break') {
-          // Break complete, go back to idle or auto-start focus
+          if (soundEnabled) playBreakComplete();
+          // Break complete, go back to idle
           onModeChange('idle', null);
         }
+        hasPlayedWarning.current = false;
       }
     };
 
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
-  }, [mode, startedAt, focusDuration, breakDuration, onModeChange, onCycleComplete]);
+  }, [mode, startedAt, focusDuration, breakDuration, onModeChange, onCycleComplete, soundEnabled, playFocusComplete, playBreakComplete, playWarningBeep]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -81,12 +96,14 @@ export const PomodoroTimer = ({
   };
 
   const handleStartFocus = useCallback(() => {
+    if (soundEnabled) playTimerStart();
     onModeChange('focus', new Date());
-  }, [onModeChange]);
+  }, [onModeChange, soundEnabled, playTimerStart]);
 
   const handleStartBreak = useCallback(() => {
+    if (soundEnabled) playTimerStart();
     onModeChange('break', new Date());
-  }, [onModeChange]);
+  }, [onModeChange, soundEnabled, playTimerStart]);
 
   const handlePause = useCallback(() => {
     onModeChange('idle', null);
@@ -139,6 +156,21 @@ export const PomodoroTimer = ({
         </div>
         
         <div className="flex items-center gap-2">
+          {/* Sound Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            title={soundEnabled ? 'Mute sounds' : 'Enable sounds'}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4 text-primary" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-muted-foreground" />
+            )}
+          </Button>
+          
           {/* Cycles Badge */}
           <div className="flex items-center gap-1 bg-primary/20 text-primary px-2 py-0.5 rounded-full text-xs font-medium">
             🔥 {cyclesCompleted}
