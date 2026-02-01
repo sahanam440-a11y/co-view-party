@@ -16,8 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
-import { detectVideoPlatform } from '@/components/VideoPlayer';
-import { extractVimeoId } from '@/components/VimeoPlayer';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
@@ -28,7 +26,6 @@ interface VideoSearchResult {
   thumbnail: string;
   channelTitle: string;
   publishedAt: string;
-  platform: 'youtube' | 'vimeo';
 }
 
 interface PlaylistProps {
@@ -54,18 +51,9 @@ const extractYouTubeId = (url: string): string | null => {
   return null;
 };
 
-// Get thumbnail for any video URL
-const getPlaylistThumbnail = (url: string, savedThumbnail?: string | null): string | null => {
-  if (savedThumbnail) return savedThumbnail;
-  
-  const platform = detectVideoPlatform(url);
-  
-  if (platform === 'youtube') {
-    const videoId = extractYouTubeId(url);
-    return videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : null;
-  }
-  
-  return null;
+// Get thumbnail for YouTube videos
+const getYouTubeThumbnail = (videoId: string | null): string | null => {
+  return videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : null;
 };
 
 export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
@@ -102,10 +90,9 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   const handleAddManual = async () => {
     if (!url.trim()) return;
 
-    const platform = detectVideoPlatform(url);
-    const videoId = platform === 'youtube' ? extractYouTubeId(url) : extractVimeoId(url);
+    const videoId = extractYouTubeId(url);
     const videoTitle = title.trim() || `Video ${items.length + 1}`;
-    const thumbnail = platform === 'youtube' && videoId 
+    const thumbnail = videoId 
       ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` 
       : undefined;
 
@@ -151,9 +138,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   };
 
   const handleAddFromSearch = (result: VideoSearchResult) => {
-    const videoUrl = result.platform === 'youtube' 
-      ? `https://www.youtube.com/watch?v=${result.id}`
-      : `https://vimeo.com/${result.id}`;
+    const videoUrl = `https://www.youtube.com/watch?v=${result.id}`;
     onAdd(videoUrl, result.title, result.thumbnail);
   };
 
@@ -241,7 +226,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-4">
                     {searchResults.map((result) => (
                       <div
-                        key={`${result.platform}-${result.id}`}
+                        key={result.id}
                         className="flex gap-3 p-2 border border-border hover:bg-muted/50 transition-colors group cursor-pointer"
                         onClick={() => handleAddFromSearch(result)}
                       >
@@ -253,14 +238,6 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                           />
                           <div className="absolute inset-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                             <Plus className="h-6 w-6" />
-                          </div>
-                          {/* Platform badge */}
-                          <div className={`absolute bottom-1 right-1 px-1.5 py-0.5 text-[10px] font-medium rounded ${
-                            result.platform === 'youtube' 
-                              ? 'bg-red-600 text-white' 
-                              : 'bg-blue-500 text-white'
-                          }`}>
-                            {result.platform === 'youtube' ? 'YT' : 'Vimeo'}
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -280,7 +257,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
               <TabsContent value="url" className="mt-4">
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Video URL (YouTube or Vimeo)</label>
+                    <label className="text-sm font-medium mb-2 block">Video URL (YouTube)</label>
                     <Input
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
@@ -338,15 +315,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
           ) : (
             <div className="space-y-1">
               {filteredItems.map((item) => {
-                const platform = detectVideoPlatform(item.video_url);
-                const videoId = platform === 'youtube' 
-                  ? extractYouTubeId(item.video_url) 
-                  : extractVimeoId(item.video_url);
+                const videoId = extractYouTubeId(item.video_url);
                 const isPlaying = currentVideoUrl === item.video_url;
                 const thumbnailUrl = item.video_thumbnail || (
-                  platform === 'youtube' && videoId 
-                    ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
-                    : null
+                  videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : null
                 );
 
                 return (
@@ -370,14 +342,6 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                           <Music className="h-5 w-5 text-muted-foreground" />
                         </div>
                       )}
-                      {/* Platform badge */}
-                      <div className={`absolute bottom-0.5 right-0.5 px-1 py-0.5 text-[8px] font-medium rounded ${
-                        platform === 'youtube' 
-                          ? 'bg-red-600 text-white' 
-                          : 'bg-blue-500 text-white'
-                      }`}>
-                        {platform === 'youtube' ? 'YT' : 'V'}
-                      </div>
                     </div>
 
                     {/* Title & Info */}
