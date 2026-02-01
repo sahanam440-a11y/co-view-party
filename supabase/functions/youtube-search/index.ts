@@ -1,27 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-// Allowed origins for CORS - restrict to known domains
-const ALLOWED_ORIGINS = [
-  'https://co-view-party.lovable.app',
-  'https://id-preview--5543c195-2c45-4fb2-aaf3-7eecf952d3e9.lovable.app',
-  'http://localhost:5173',
-  'http://localhost:8080',
-];
-
-const getCorsHeaders = (origin: string | null) => {
-  // Check if the origin is in our allowed list or is a Lovable domain
-  const isAllowedOrigin = origin && (
-    ALLOWED_ORIGINS.includes(origin) || 
-    origin.endsWith('.lovable.app') ||
-    origin.endsWith('.lovableproject.com')
-  );
-  const allowedOrigin = isAllowedOrigin ? origin : ALLOWED_ORIGINS[0];
-  
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  };
+// CORS headers - allow all origins for mobile compatibility
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 // Simple in-memory rate limiting (resets on function cold start)
@@ -55,9 +38,6 @@ interface YouTubeSearchResult {
 }
 
 serve(async (req) => {
-  const origin = req.headers.get('origin');
-  const corsHeaders = getCorsHeaders(origin);
-  
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -75,7 +55,7 @@ serve(async (req) => {
     // Rate limiting by IP or origin
     const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
                      req.headers.get('cf-connecting-ip') || 
-                     origin || 
+                     req.headers.get('origin') || 
                      'unknown';
     
     if (!checkRateLimit(clientIP)) {
