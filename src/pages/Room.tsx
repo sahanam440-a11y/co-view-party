@@ -279,8 +279,8 @@ const Room = () => {
             {/* Cozy Window Scene */}
             <CozyWindowScene />
 
-            {/* Chat */}
-            <div className="min-h-64">
+            {/* Chat - Fixed height container for WhatsApp-like scrolling */}
+            <div className="h-80 flex-shrink-0">
               <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
             </div>
           </div>
