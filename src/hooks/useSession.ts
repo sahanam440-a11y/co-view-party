@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 
-const generateSessionId = () => {
-  return (
-    'session_' +
-    Math.random().toString(36).substring(2, 15) +
-    Math.random().toString(36).substring(2, 15)
-  );
+// Cryptographically secure session ID generation using Web Crypto API
+const generateSessionId = (): string => {
+  const array = new Uint8Array(16);
+  crypto.getRandomValues(array);
+  const hex = Array.from(array, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `session_${hex}`;
 };
 
-const generateColor = () => {
+// Use crypto for color selection as well
+const generateColor = (): string => {
   const colors = [
     '#ef4444',
     '#f97316',
@@ -23,7 +24,9 @@ const generateColor = () => {
     '#ec4899',
     '#f43f5e',
   ];
-  return colors[Math.floor(Math.random() * colors.length)];
+  const array = new Uint8Array(1);
+  crypto.getRandomValues(array);
+  return colors[array[0] % colors.length];
 };
 
 const safeStorage = {
@@ -70,8 +73,10 @@ export const useSession = () => {
   }, []);
 
   const updateUserName = (name: string) => {
-    safeStorage.set('user_name', name);
-    setUserName(name);
+    // Sanitize and limit username length
+    const sanitized = name.trim().slice(0, 50);
+    safeStorage.set('user_name', sanitized);
+    setUserName(sanitized);
   };
 
   return { sessionId, userName, userColor, updateUserName };
