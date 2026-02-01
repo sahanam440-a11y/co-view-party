@@ -122,37 +122,19 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
     setSearchError(null);
 
     try {
-      // Search both YouTube and Vimeo in parallel
-      const [ytResult, vimeoResult] = await Promise.allSettled([
-        supabase.functions.invoke('youtube-search', {
-          body: { query: searchQuery, maxResults: 6 },
-        }),
-        supabase.functions.invoke('vimeo-search', {
-          body: { query: searchQuery, maxResults: 6 },
-        }),
-      ]);
+      // Search YouTube only (Vimeo API is region-blocked)
+      const { data, error } = await supabase.functions.invoke('youtube-search', {
+        body: { query: searchQuery, maxResults: 10 },
+      });
 
-      const results: VideoSearchResult[] = [];
-
-      // Process YouTube results
-      if (ytResult.status === 'fulfilled' && ytResult.value.data?.results) {
-        results.push(
-          ...ytResult.value.data.results.map((r: any) => ({
-            ...r,
-            platform: 'youtube' as const,
-          }))
-        );
+      if (error) {
+        throw new Error(error.message || 'Search failed');
       }
 
-      // Process Vimeo results
-      if (vimeoResult.status === 'fulfilled' && vimeoResult.value.data?.results) {
-        results.push(
-          ...vimeoResult.value.data.results.map((r: any) => ({
-            ...r,
-            platform: 'vimeo' as const,
-          }))
-        );
-      }
+      const results: VideoSearchResult[] = (data?.results || []).map((r: any) => ({
+        ...r,
+        platform: 'youtube' as const,
+      }));
 
       if (results.length === 0) {
         setSearchError('No videos found');
@@ -226,7 +208,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      placeholder="Search YouTube & Vimeo..."
+                      placeholder="Search YouTube..."
                       className="pl-9"
                     />
                   </div>
