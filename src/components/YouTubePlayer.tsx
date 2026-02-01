@@ -592,132 +592,77 @@ export const YouTubePlayer = ({
       )}
 
       
-      {/* Fullscreen overlay and controls */}
+      {/* Fullscreen overlay - minimal controls only */}
       {isFullscreen && (
         <>
-          {/* Click/tap area to toggle controls */}
+          {/* Tap area to toggle controls visibility */}
           <div 
             className="absolute inset-0 z-20 cursor-pointer"
             onClick={handleFullscreenTap}
             onTouchStart={() => resetHideControlsTimer()}
           />
           
-          {/* Minimal bottom controls bar - YouTube style */}
+          {/* Centered minimal controls - play/pause and skip only */}
           <div 
-            className={`absolute bottom-0 left-0 right-0 z-40 transition-all duration-300 ${showFullscreenControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-full pointer-events-none'}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              resetHideControlsTimer();
-            }}
-            onTouchStart={(e) => e.stopPropagation()}
+            className={`absolute inset-0 z-30 flex items-center justify-center pointer-events-none transition-opacity duration-300 ${showFullscreenControls ? 'opacity-100' : 'opacity-0'}`}
           >
-            {/* Gradient backdrop */}
-            <div className="bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-16 sm:pt-20">
-              <div className="px-3 sm:px-6 pb-4 sm:pb-6 safe-area-inset-bottom">
-                {/* Progress bar */}
-                <div className="mb-2 sm:mb-3">
-                  <Slider
-                    value={[currentTime]}
-                    max={duration || 100}
-                    step={1}
-                    onValueChange={(v) => {
-                      handleSeek(v);
-                      resetHideControlsTimer();
-                    }}
-                    className="cursor-pointer [&_[role=slider]]:h-3 [&_[role=slider]]:w-3 sm:[&_[role=slider]]:h-4 sm:[&_[role=slider]]:w-4 [&_[role=slider]]:bg-primary [&_[role=slider]]:border-0"
-                  />
-                </div>
-                
-                {/* Control buttons row */}
-                <div className="flex items-center justify-between">
-                  {/* Left: Time display */}
-                  <div className="text-white/90 text-xs sm:text-sm font-medium min-w-[80px] sm:min-w-[100px]">
-                    {formatTime(currentTime)} / {formatTime(duration)}
-                  </div>
-                  
-                  {/* Center: Playback controls */}
-                  <div className="flex items-center gap-1 sm:gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => { e.stopPropagation(); handleSkip(-10); resetHideControlsTimer(); }}
-                      className="h-9 w-9 sm:h-10 sm:w-10 text-white/90 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-full"
-                      title="Back 10s"
-                    >
-                      <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => { e.stopPropagation(); handlePlayPause(); resetHideControlsTimer(); }}
-                      className="h-11 w-11 sm:h-12 sm:w-12 text-white hover:bg-white/10 active:bg-white/20 rounded-full"
-                    >
-                      {playbackState === 'playing' ? (
-                        <Pause className="h-6 w-6 sm:h-7 sm:w-7" />
-                      ) : (
-                        <Play className="h-6 w-6 sm:h-7 sm:w-7 ml-0.5" />
-                      )}
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => { e.stopPropagation(); handleSkip(10); resetHideControlsTimer(); }}
-                      className="h-9 w-9 sm:h-10 sm:w-10 text-white/90 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-full"
-                      title="Forward 10s"
-                    >
-                      <RotateCw className="h-4 w-4 sm:h-5 sm:w-5" />
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => { e.stopPropagation(); onNextVideo(); resetHideControlsTimer(); }}
-                      className="h-9 w-9 sm:h-10 sm:w-10 text-white/90 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-full"
-                      title="Next video"
-                    >
-                      <SkipForward className="h-4 w-4 sm:h-5 sm:w-5" />
-                    </Button>
-                  </div>
-                  
-                  {/* Right: Volume and exit */}
-                  <div className="flex items-center gap-1 min-w-[80px] sm:min-w-[100px] justify-end">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={(e) => { e.stopPropagation(); toggleMute(); resetHideControlsTimer(); }}
-                      className="h-9 w-9 text-white/90 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-full"
-                    >
-                      {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    </Button>
-                    
-                    {/* Volume slider - desktop only */}
-                    <div className="hidden sm:block">
-                      <Slider
-                        value={[isMuted ? 0 : volume]}
-                        max={100}
-                        step={1}
-                        onValueChange={(v) => { handleVolumeChange(v); resetHideControlsTimer(); }}
-                        className="w-16 cursor-pointer [&_[role=slider]]:bg-white [&_[role=slider]]:h-3 [&_[role=slider]]:w-3"
-                      />
-                    </div>
-                    
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleFullscreen();
-                      }}
-                      className="h-9 w-9 text-white/90 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-full"
-                    >
-                      <Minimize className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
+            <div 
+              className="flex items-center gap-6 sm:gap-10 pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+            >
+              {/* Skip back 10s */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => { e.stopPropagation(); handleSkip(-10); resetHideControlsTimer(); }}
+                className="h-14 w-14 sm:h-16 sm:w-16 text-white/90 hover:text-white bg-black/30 hover:bg-black/50 active:bg-black/60 rounded-full backdrop-blur-sm"
+              >
+                <RotateCcw className="h-6 w-6 sm:h-7 sm:w-7" />
+              </Button>
+              
+              {/* Play/Pause */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => { e.stopPropagation(); handlePlayPause(); resetHideControlsTimer(); }}
+                className="h-18 w-18 sm:h-20 sm:w-20 text-white bg-black/40 hover:bg-black/60 active:bg-black/70 rounded-full backdrop-blur-sm"
+                style={{ width: '4.5rem', height: '4.5rem' }}
+              >
+                {playbackState === 'playing' ? (
+                  <Pause className="h-8 w-8 sm:h-10 sm:w-10" />
+                ) : (
+                  <Play className="h-8 w-8 sm:h-10 sm:w-10 ml-1" />
+                )}
+              </Button>
+              
+              {/* Skip forward 10s */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => { e.stopPropagation(); handleSkip(10); resetHideControlsTimer(); }}
+                className="h-14 w-14 sm:h-16 sm:w-16 text-white/90 hover:text-white bg-black/30 hover:bg-black/50 active:bg-black/60 rounded-full backdrop-blur-sm"
+              >
+                <RotateCw className="h-6 w-6 sm:h-7 sm:w-7" />
+              </Button>
             </div>
+          </div>
+
+          {/* Exit fullscreen button - bottom right corner */}
+          <div 
+            className={`absolute bottom-4 right-4 z-40 transition-opacity duration-300 ${showFullscreenControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleFullscreen();
+              }}
+              className="h-10 w-10 text-white/80 hover:text-white bg-black/30 hover:bg-black/50 rounded-full backdrop-blur-sm"
+            >
+              <Minimize className="h-5 w-5" />
+            </Button>
           </div>
         </>
       )}
