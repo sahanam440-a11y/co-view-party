@@ -41,7 +41,10 @@ serve(async (req) => {
     const searchParams = new URLSearchParams({
       query: query,
       per_page: String(Math.min(maxResults, 25)),
-      filter: 'playable',
+      sort: 'relevant',
+      direction: 'desc',
+      filter: 'content_rating',
+      filter_content_rating: 'safe,unrated',
       fields: 'uri,name,description,duration,pictures,user,created_time',
     });
 
@@ -51,6 +54,7 @@ serve(async (req) => {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
           'Accept': 'application/vnd.vimeo.*+json;version=3.4',
+          'Content-Type': 'application/json',
         },
       }
     );
