@@ -11,8 +11,6 @@ import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 
-import { GamePanel } from '@/components/games/GamePanel';
-import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -244,24 +242,6 @@ const Room = () => {
               {playerAPI.renderControls()}
             </div>
 
-            {/* Games Panel */}
-            {room && (
-              room.room_type === 'lovebirds' ? (
-                <LoveGamesPanel
-                  roomId={room.id}
-                  sessionId={sessionId}
-                  userName={userName}
-                />
-              ) : (
-                <GamePanel
-                  roomId={room.id}
-                  sessionId={sessionId}
-                  userName={userName}
-                  userColor={userColor}
-                  participantCount={participants.length}
-                />
-              )
-            )}
 
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} />
@@ -308,19 +288,6 @@ const Room = () => {
 
             {/* Right Sidebar: Games, Participants & Chat */}
             <div className="w-96 flex flex-col gap-4 overflow-y-auto">
-              {/* Games Panel - Show Love Games for lovebirds rooms */}
-              {room &&
-                (room.room_type === 'lovebirds' ? (
-                  <LoveGamesPanel roomId={room.id} sessionId={sessionId} userName={userName} />
-                ) : (
-                  <GamePanel
-                    roomId={room.id}
-                    sessionId={sessionId}
-                    userName={userName}
-                    userColor={userColor}
-                    participantCount={participants.length}
-                  />
-                ))}
 
               {/* Participants */}
               <ParticipantsList participants={participants} currentSessionId={sessionId} />
