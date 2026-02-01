@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Copy, Check, Share2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ButterflyLogo } from '@/components/ButterflyLogo';
-import { VideoPlayer } from '@/components/VideoPlayer';
+import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
 import { ParticipantsList } from '@/components/ParticipantsList';
@@ -98,7 +98,8 @@ const Room = () => {
   }, [room?.current_video_url, playlist, handlePlayVideo]);
 
   // Get player API for rendering video and controls separately
-  const playerAPI = VideoPlayer({
+  // Use the hook version to maintain consistent hook order
+  const playerAPI = useVideoPlayer({
     videoUrl: room?.current_video_url || null,
     videoTitle: room?.current_video_title || null,
     playbackState: room?.playback_state || 'paused',

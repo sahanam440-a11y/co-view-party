@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, ReactNode } from 'react';
 import { YouTubePlayer } from './YouTubePlayer';
 import { VimeoPlayer, extractVimeoId } from './VimeoPlayer';
 
@@ -10,6 +10,11 @@ interface VideoPlayerProps {
   isHost: boolean;
   onPlaybackChange: (state: string, position: number) => void;
   onNextVideo: () => void;
+}
+
+export interface VideoPlayerAPI {
+  renderVideoOnly: () => ReactNode;
+  renderControls: () => ReactNode;
 }
 
 // Detect video platform from URL
@@ -61,21 +66,41 @@ export const getVideoThumbnail = (url: string, platform: 'youtube' | 'vimeo'): s
   return null;
 };
 
-export const VideoPlayer = (props: VideoPlayerProps) => {
+// Hook to get video player API - call this ONCE at component top level
+// This avoids hook order changes by always calling the same hook
+export const useVideoPlayer = (props: VideoPlayerProps): VideoPlayerAPI => {
   const platform = useMemo(() => detectVideoPlatform(props.videoUrl), [props.videoUrl]);
   
-  // Use the appropriate player based on detected platform
+  // Always call both hooks to maintain consistent hook order
+  // This is the key fix - we call hooks unconditionally
+  const youtubeAPI = YouTubePlayer({
+    videoUrl: platform === 'youtube' ? props.videoUrl : null,
+    videoTitle: platform === 'youtube' ? props.videoTitle : null,
+    playbackState: props.playbackState,
+    playbackPosition: props.playbackPosition,
+    isHost: props.isHost,
+    onPlaybackChange: props.onPlaybackChange,
+    onNextVideo: props.onNextVideo,
+  });
+  
+  const vimeoAPI = VimeoPlayer({
+    videoUrl: platform === 'vimeo' ? props.videoUrl : null,
+    videoTitle: platform === 'vimeo' ? props.videoTitle : null,
+    playbackState: props.playbackState,
+    playbackPosition: props.playbackPosition,
+    onPlaybackChange: props.onPlaybackChange,
+    onNextVideo: props.onNextVideo,
+  });
+  
+  // Return the appropriate API based on platform
   if (platform === 'vimeo') {
-    return VimeoPlayer({
-      videoUrl: props.videoUrl,
-      videoTitle: props.videoTitle,
-      playbackState: props.playbackState,
-      playbackPosition: props.playbackPosition,
-      onPlaybackChange: props.onPlaybackChange,
-      onNextVideo: props.onNextVideo,
-    });
+    return vimeoAPI;
   }
   
-  // Default to YouTube player
-  return YouTubePlayer(props);
+  return youtubeAPI;
+};
+
+// Legacy function for backwards compatibility - will be deprecated
+export const VideoPlayer = (props: VideoPlayerProps): VideoPlayerAPI => {
+  return useVideoPlayer(props);
 };
