@@ -231,6 +231,10 @@ export const YouTubePlayer = ({
   }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
   // Sync playback state from server for all users - REAL-TIME SYNC
+  // Use refs to track last synced values and avoid unnecessary re-syncs
+  const lastSyncedStateRef = useRef<string>('');
+  const lastSyncedPositionRef = useRef<number>(0);
+  
   useEffect(() => {
     if (!playerRef.current || !isReady) return;
 
@@ -240,36 +244,47 @@ export const YouTubePlayer = ({
     if (typeof player.playVideo !== 'function') return;
     if (typeof player.getPlayerState !== 'function') return;
 
-    isSyncingRef.current = true;
+    // Avoid syncing if we're in the middle of a user-initiated action
+    if (isSeekingRef.current || isSyncingRef.current) return;
 
     try {
       const currentPlayerState = player.getPlayerState();
       const playerTime = player.getCurrentTime();
       
-      // Sync position if difference > 2 seconds (tight sync for everyone)
+      // Only sync position if:
+      // 1. The difference is > 3 seconds (loose tolerance to avoid stuttering)
+      // 2. AND the server position has actually changed significantly from last sync
       const timeDiff = Math.abs(playerTime - playbackPosition);
-      if (timeDiff > 2 && typeof player.seekTo === 'function') {
+      const serverPositionChanged = Math.abs(playbackPosition - lastSyncedPositionRef.current) > 3;
+      
+      if (timeDiff > 3 && serverPositionChanged && typeof player.seekTo === 'function') {
+        isSyncingRef.current = true;
         player.seekTo(playbackPosition, true);
+        lastSyncedPositionRef.current = playbackPosition;
+        
+        // Release sync lock after seek completes
+        setTimeout(() => {
+          isSyncingRef.current = false;
+        }, 500);
       }
 
-      // Sync play/pause state
-      if (playbackState === 'playing') {
-        if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
-          player.playVideo();
-        }
-      } else {
-        if (currentPlayerState === window.YT.PlayerState.PLAYING) {
-          player.pauseVideo();
+      // Sync play/pause state only if it actually changed
+      if (playbackState !== lastSyncedStateRef.current) {
+        lastSyncedStateRef.current = playbackState;
+        
+        if (playbackState === 'playing') {
+          if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
+            player.playVideo();
+          }
+        } else {
+          if (currentPlayerState === window.YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+          }
         }
       }
     } catch {
       // ignore
     }
-
-    // Release sync lock after a short delay
-    setTimeout(() => {
-      isSyncingRef.current = false;
-    }, 200);
   }, [playbackState, playbackPosition, isReady]);
 
   // Keep iframe sized correctly on resize/orientation changes
