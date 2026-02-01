@@ -278,7 +278,7 @@ const Room = () => {
 
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
-            <div className="h-[420px] flex-shrink-0">
+            <div className="h-[480px] flex-shrink-0">
               <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
             </div>
           </div>
