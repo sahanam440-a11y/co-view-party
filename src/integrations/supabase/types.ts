@@ -219,6 +219,56 @@ export type Database = {
           },
         ]
       }
+      pomodoro_sessions: {
+        Row: {
+          break_duration: number
+          created_at: string
+          cycles_completed: number
+          focus_duration: number
+          id: string
+          mode: string
+          room_id: string
+          session_id: string
+          started_at: string | null
+          updated_at: string
+          user_name: string
+        }
+        Insert: {
+          break_duration?: number
+          created_at?: string
+          cycles_completed?: number
+          focus_duration?: number
+          id?: string
+          mode?: string
+          room_id: string
+          session_id: string
+          started_at?: string | null
+          updated_at?: string
+          user_name: string
+        }
+        Update: {
+          break_duration?: number
+          created_at?: string
+          cycles_completed?: number
+          focus_duration?: number
+          id?: string
+          mode?: string
+          room_id?: string
+          session_id?: string
+          started_at?: string | null
+          updated_at?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pomodoro_sessions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_participants: {
         Row: {
           id: string
