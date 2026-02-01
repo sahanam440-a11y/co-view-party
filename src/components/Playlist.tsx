@@ -115,7 +115,14 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
       });
 
       if (error) {
-        throw new Error(error.message || 'Search failed');
+        console.error('Supabase function error:', error);
+        // Handle FunctionsHttpError, FunctionsRelayError, FunctionsFetchError
+        const errorMessage = error.message || 'Search failed';
+        throw new Error(errorMessage);
+      }
+
+      if (!data) {
+        throw new Error('No response from search');
       }
 
       const results: VideoSearchResult[] = (data?.results || []).map((r: any) => ({
@@ -130,7 +137,8 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
       setSearchResults(results);
     } catch (err) {
       console.error('Search error:', err);
-      setSearchError(err instanceof Error ? err.message : 'Failed to search');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to search';
+      setSearchError(errorMessage);
       setSearchResults([]);
     } finally {
       setIsSearching(false);
