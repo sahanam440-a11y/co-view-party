@@ -10,6 +10,7 @@ import { MountainSilhouette } from '@/components/MountainSilhouette';
 import { FeatureCard } from '@/components/FeatureCard';
 import { ActionCard } from '@/components/ActionCard';
 import { LoveBirdsCard } from '@/components/LoveBirdsCard';
+import { FocusRoomCard } from '@/components/FocusRoomCard';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { supabase } from '@/integrations/supabase/client';
@@ -213,6 +214,14 @@ const Index = () => {
 
           {/* Love Birds Library */}
           <LoveBirdsCard 
+            sessionId={sessionId}
+            userName={name}
+            onNameChange={setName}
+            updateUserName={updateUserName}
+          />
+
+          {/* Focus Mode Room (Pomodoro) */}
+          <FocusRoomCard
             sessionId={sessionId}
             userName={name}
             onNameChange={setName}

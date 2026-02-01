@@ -12,10 +12,14 @@ import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
+import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
+import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
+import { CycleCompletionToast } from '@/components/pomodoro/CycleCompletionToast';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
+import { usePomodoro } from '@/hooks/usePomodoro';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
@@ -45,12 +49,19 @@ const Room = () => {
     removeFromPlaylist,
   } = useRoom(code || '', sessionId, userName, userColor);
 
+  // Pomodoro state
+  const {
+    pomodoroSession,
+    showCelebration,
+    updateMode,
+    completeCycle,
+    updateSettings,
+    closeCelebration,
+  } = usePomodoro(room?.id, sessionId, userName);
   const handleCopyCode = async () => {
     if (!code) return;
     await navigator.clipboard.writeText(code);
     setCopied(true);
-    toast.success('Room code copied!');
-    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleShare = async () => {
@@ -139,6 +150,8 @@ const Room = () => {
   }
 
   const isLovebirdsRoom = room?.room_type === 'lovebirds';
+  const isPomodoroRoom = room?.room_type === 'pomodoro';
+  const pomodoroMode = pomodoroSession?.mode || 'idle';
   const isIOS =
     typeof navigator !== 'undefined' &&
     (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -146,14 +159,18 @@ const Room = () => {
 
   return (
     <div className="min-h-screen relative flex flex-col">
-      {/* Lightweight Room Background - hidden in safe mode */}
-      {!safeMode && <RoomBackground />}
+      {/* Lightweight Room Background - hidden in safe mode or during pomodoro focus/break */}
+      {!safeMode && !isPomodoroRoom && <RoomBackground />}
+      {!safeMode && isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
+      
+      {/* Focus Mode Background for Pomodoro rooms */}
+      {!safeMode && isPomodoroRoom && <FocusModeBackground mode={pomodoroMode} />}
       
       {/* Romantic Ambiance Effects for Lovebirds rooms - hidden in safe mode */}
       {!safeMode && isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
-      {/* Simplified mountain silhouette - hidden in safe mode */}
-      {!safeMode && (
+      {/* Simplified mountain silhouette - hidden in safe mode and during focus mode */}
+      {!safeMode && pomodoroMode !== 'focus' && (
         <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
           <RoomMountains />
         </div>
@@ -227,11 +244,34 @@ const Room = () => {
         </div>
       </header>
 
+      {/* Cycle Completion Toast for Pomodoro */}
+      {isPomodoroRoom && (
+        <CycleCompletionToast
+          cyclesCompleted={pomodoroSession?.cycles_completed || 0}
+          show={showCelebration}
+          onClose={closeCelebration}
+        />
+      )}
+
       {/* Main Content - YouTube-style layout on desktop */}
       <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
         {isMobile ? (
           /* Mobile: Stacked layout with sticky video */
           <div className="flex flex-col gap-4">
+            {/* Pomodoro Timer for Focus rooms */}
+            {isPomodoroRoom && pomodoroSession && (
+              <PomodoroTimer
+                focusDuration={pomodoroSession.focus_duration}
+                breakDuration={pomodoroSession.break_duration}
+                mode={pomodoroMode}
+                startedAt={pomodoroSession.started_at ? new Date(pomodoroSession.started_at) : null}
+                cyclesCompleted={pomodoroSession.cycles_completed}
+                onModeChange={updateMode}
+                onCycleComplete={completeCycle}
+                onSettingsChange={updateSettings}
+              />
+            )}
+
             {/* Sticky Video Player - only video, not controls */}
             <div className={`${isIOS ? 'relative' : 'sticky top-[60px]'} z-20 bg-background`}>
               {playerAPI.renderVideoOnly()}
@@ -241,7 +281,6 @@ const Room = () => {
             <div className="-mt-2">
               {playerAPI.renderControls()}
             </div>
-
 
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} />
@@ -255,7 +294,6 @@ const Room = () => {
               onRemove={removeFromPlaylist}
               onPlay={handlePlayVideo}
             />
-
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
             <div className="h-[480px] flex-shrink-0">
@@ -286,12 +324,24 @@ const Room = () => {
               </div>
             </div>
 
-            {/* Right Sidebar: Games, Participants & Chat */}
+            {/* Right Sidebar: Pomodoro, Participants & Chat */}
             <div className="w-96 flex flex-col gap-4 overflow-y-auto">
+              {/* Pomodoro Timer for Focus rooms */}
+              {isPomodoroRoom && pomodoroSession && (
+                <PomodoroTimer
+                  focusDuration={pomodoroSession.focus_duration}
+                  breakDuration={pomodoroSession.break_duration}
+                  mode={pomodoroMode}
+                  startedAt={pomodoroSession.started_at ? new Date(pomodoroSession.started_at) : null}
+                  cyclesCompleted={pomodoroSession.cycles_completed}
+                  onModeChange={updateMode}
+                  onCycleComplete={completeCycle}
+                  onSettingsChange={updateSettings}
+                />
+              )}
 
               {/* Participants */}
               <ParticipantsList participants={participants} currentSessionId={sessionId} />
-
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
