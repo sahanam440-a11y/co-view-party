@@ -115,6 +115,9 @@ export const YouTubePlayer = ({
   // Track if we're currently syncing from server to avoid feedback loops
   const isSyncingRef = useRef(false);
   const hideControlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Track last synced values for real-time sync logic
+  const lastSyncedStateRef = useRef<string>(playbackState);
+  const lastServerPositionRef = useRef<number>(playbackPosition);
 
   const videoId = videoUrl ? extractVideoId(videoUrl) : null;
 
@@ -231,10 +234,6 @@ export const YouTubePlayer = ({
   }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
   // Sync playback state from server for all users - REAL-TIME SYNC
-  // Track last synced values to detect actual user-initiated changes
-  const lastSyncedStateRef = useRef<string>(playbackState);
-  const lastServerPositionRef = useRef<number>(playbackPosition);
-  
   useEffect(() => {
     if (!playerRef.current || !isReady) return;
 
