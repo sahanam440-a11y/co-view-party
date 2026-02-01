@@ -231,9 +231,9 @@ export const YouTubePlayer = ({
   }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
   // Sync playback state from server for all users - REAL-TIME SYNC
-  // Use refs to track last synced values and avoid unnecessary re-syncs
-  const lastSyncedStateRef = useRef<string>('');
-  const lastSyncedPositionRef = useRef<number>(0);
+  // Track last synced values to detect actual user-initiated changes
+  const lastSyncedStateRef = useRef<string>(playbackState);
+  const lastServerPositionRef = useRef<number>(playbackPosition);
   
   useEffect(() => {
     if (!playerRef.current || !isReady) return;
@@ -244,42 +244,45 @@ export const YouTubePlayer = ({
     if (typeof player.playVideo !== 'function') return;
     if (typeof player.getPlayerState !== 'function') return;
 
-    // Avoid syncing if we're in the middle of a user-initiated action
+    // Skip if we're in the middle of a local user action
     if (isSeekingRef.current || isSyncingRef.current) return;
 
     try {
       const currentPlayerState = player.getPlayerState();
       const playerTime = player.getCurrentTime();
       
-      // Only sync position if:
-      // 1. The difference is > 3 seconds (loose tolerance to avoid stuttering)
-      // 2. AND the server position has actually changed significantly from last sync
-      const timeDiff = Math.abs(playerTime - playbackPosition);
-      const serverPositionChanged = Math.abs(playbackPosition - lastSyncedPositionRef.current) > 3;
+      // Detect if this is a SEEK action (server position jumped significantly from last server position)
+      // This means another user seeked, so we should sync immediately
+      const serverPositionJumped = Math.abs(playbackPosition - lastServerPositionRef.current) > 2;
+      lastServerPositionRef.current = playbackPosition;
       
-      if (timeDiff > 3 && serverPositionChanged && typeof player.seekTo === 'function') {
+      // Only seek if:
+      // 1. Server position jumped (another user seeked) AND local player is out of sync
+      // 2. OR local player is way out of sync (>5 seconds - for new joiners)
+      const localDrift = Math.abs(playerTime - playbackPosition);
+      const needsSeek = (serverPositionJumped && localDrift > 1) || localDrift > 5;
+      
+      if (needsSeek && typeof player.seekTo === 'function') {
         isSyncingRef.current = true;
         player.seekTo(playbackPosition, true);
-        lastSyncedPositionRef.current = playbackPosition;
-        
-        // Release sync lock after seek completes
         setTimeout(() => {
           isSyncingRef.current = false;
-        }, 500);
+        }, 300);
       }
 
-      // Sync play/pause state only if it actually changed
-      if (playbackState !== lastSyncedStateRef.current) {
+      // ALWAYS sync play/pause state immediately (this is the real-time part)
+      const stateChanged = playbackState !== lastSyncedStateRef.current;
+      if (stateChanged) {
         lastSyncedStateRef.current = playbackState;
-        
-        if (playbackState === 'playing') {
-          if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
-            player.playVideo();
-          }
-        } else {
-          if (currentPlayerState === window.YT.PlayerState.PLAYING) {
-            player.pauseVideo();
-          }
+      }
+      
+      if (playbackState === 'playing') {
+        if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
+          player.playVideo();
+        }
+      } else {
+        if (currentPlayerState === window.YT.PlayerState.PLAYING) {
+          player.pauseVideo();
         }
       }
     } catch {
