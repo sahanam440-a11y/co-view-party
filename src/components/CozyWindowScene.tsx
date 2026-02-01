@@ -1,11 +1,9 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { useAmbientSound } from '@/hooks/useAmbientSound';
-import { Volume2, VolumeX } from 'lucide-react';
-import cozyBeachImage from '@/assets/cozy-beach-coffee.jpg';
+import { Volume2, VolumeX, Moon, Stars } from 'lucide-react';
 
 /**
- * A decorative cozy beach scene card showing a silhouette
- * enjoying coffee at sunset by the ocean.
+ * A decorative cozy scene card with ambient gradient background.
  * Click to toggle relaxing ambient sounds!
  */
 export const CozyWindowScene = () => {
@@ -20,17 +18,21 @@ export const CozyWindowScene = () => {
     >
       <CardContent className="p-0">
         <div className="relative w-full h-48 md:h-56 lg:h-64 overflow-hidden">
-          {/* Beach sunset image */}
-          <img 
-            src={cozyBeachImage} 
-            alt="Cozy beach sunset with coffee" 
-            className={`w-full h-full object-cover transition-all duration-500 ${
-              isPlaying ? 'brightness-110 scale-105' : 'brightness-100 scale-100'
+          {/* Gradient background simulating a cozy night sky */}
+          <div 
+            className={`absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.3)] via-[hsl(var(--background))] to-[hsl(var(--muted))] transition-all duration-500 ${
+              isPlaying ? 'brightness-110' : 'brightness-100'
             }`}
           />
           
-          {/* Overlay for better text visibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
+          {/* Decorative elements */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className={`relative transition-transform duration-500 ${isPlaying ? 'scale-110' : 'scale-100'}`}>
+              <Moon className={`w-16 h-16 text-primary/60 ${isPlaying ? 'animate-pulse' : ''}`} />
+              <Stars className="absolute -top-4 -right-6 w-8 h-8 text-primary/40" />
+              <Stars className="absolute top-2 -left-8 w-6 h-6 text-primary/30" />
+            </div>
+          </div>
           
           {/* Subtle glow effect when playing */}
           {isPlaying && (
