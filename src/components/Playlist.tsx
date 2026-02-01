@@ -16,16 +16,19 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
+import { detectVideoPlatform } from '@/components/VideoPlayer';
+import { extractVimeoId } from '@/components/VimeoPlayer';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
-interface YouTubeSearchResult {
+interface VideoSearchResult {
   id: string;
   title: string;
   thumbnail: string;
   channelTitle: string;
   publishedAt: string;
+  platform: 'youtube' | 'vimeo';
 }
 
 interface PlaylistProps {
@@ -37,7 +40,8 @@ interface PlaylistProps {
   onPlay: (item: PlaylistItem) => void;
 }
 
-const extractVideoId = (url: string): string | null => {
+// Extract YouTube video ID
+const extractYouTubeId = (url: string): string | null => {
   const patterns = [
     /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
     /^([a-zA-Z0-9_-]{11})$/,
@@ -50,16 +54,29 @@ const extractVideoId = (url: string): string | null => {
   return null;
 };
 
-export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPlay }: PlaylistProps) => {
+// Get thumbnail for any video URL
+const getPlaylistThumbnail = (url: string, savedThumbnail?: string | null): string | null => {
+  if (savedThumbnail) return savedThumbnail;
+  
+  const platform = detectVideoPlatform(url);
+  
+  if (platform === 'youtube') {
+    const videoId = extractYouTubeId(url);
+    return videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : null;
+  }
+  
+  return null;
+};
+
+export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [playlistFilter, setPlaylistFilter] = useState('');
   
-  // YouTube search state
-  const [youtubeSearchQuery, setYoutubeSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<YouTubeSearchResult[]>([]);
+  // Search state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<VideoSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
@@ -85,9 +102,12 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
   const handleAddManual = async () => {
     if (!url.trim()) return;
 
-    const videoId = extractVideoId(url);
+    const platform = detectVideoPlatform(url);
+    const videoId = platform === 'youtube' ? extractYouTubeId(url) : extractVimeoId(url);
     const videoTitle = title.trim() || `Video ${items.length + 1}`;
-    const thumbnail = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : undefined;
+    const thumbnail = platform === 'youtube' && videoId 
+      ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` 
+      : undefined;
 
     onAdd(url, videoTitle, thumbnail);
     setUrl('');
@@ -96,36 +116,62 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
   };
 
   const handleSearch = async () => {
-    if (!youtubeSearchQuery.trim()) return;
+    if (!searchQuery.trim()) return;
 
     setIsSearching(true);
     setSearchError(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke('youtube-search', {
-        body: { query: youtubeSearchQuery, maxResults: 12 },
-      });
+      // Search both YouTube and Vimeo in parallel
+      const [ytResult, vimeoResult] = await Promise.allSettled([
+        supabase.functions.invoke('youtube-search', {
+          body: { query: searchQuery, maxResults: 6 },
+        }),
+        supabase.functions.invoke('vimeo-search', {
+          body: { query: searchQuery, maxResults: 6 },
+        }),
+      ]);
 
-      if (error) {
-        throw new Error(error.message || 'Search failed');
+      const results: VideoSearchResult[] = [];
+
+      // Process YouTube results
+      if (ytResult.status === 'fulfilled' && ytResult.value.data?.results) {
+        results.push(
+          ...ytResult.value.data.results.map((r: any) => ({
+            ...r,
+            platform: 'youtube' as const,
+          }))
+        );
       }
 
-      if (data.error) {
-        throw new Error(data.error);
+      // Process Vimeo results
+      if (vimeoResult.status === 'fulfilled' && vimeoResult.value.data?.results) {
+        results.push(
+          ...vimeoResult.value.data.results.map((r: any) => ({
+            ...r,
+            platform: 'vimeo' as const,
+          }))
+        );
       }
 
-      setSearchResults(data.results || []);
+      if (results.length === 0) {
+        setSearchError('No videos found');
+      }
+
+      setSearchResults(results);
     } catch (err) {
-      console.error('YouTube search error:', err);
-      setSearchError(err instanceof Error ? err.message : 'Failed to search YouTube');
+      console.error('Search error:', err);
+      setSearchError(err instanceof Error ? err.message : 'Failed to search');
       setSearchResults([]);
     } finally {
       setIsSearching(false);
     }
   };
 
-  const handleAddFromSearch = (result: YouTubeSearchResult) => {
-    const videoUrl = `https://www.youtube.com/watch?v=${result.id}`;
+  const handleAddFromSearch = (result: VideoSearchResult) => {
+    const videoUrl = result.platform === 'youtube' 
+      ? `https://www.youtube.com/watch?v=${result.id}`
+      : `https://vimeo.com/${result.id}`;
     onAdd(videoUrl, result.title, result.thumbnail);
   };
 
@@ -177,14 +223,14 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      value={youtubeSearchQuery}
-                      onChange={(e) => setYoutubeSearchQuery(e.target.value)}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      placeholder="Search for videos..."
+                      placeholder="Search YouTube & Vimeo..."
                       className="pl-9"
                     />
                   </div>
-                  <Button onClick={handleSearch} disabled={isSearching || !youtubeSearchQuery.trim()}>
+                  <Button onClick={handleSearch} disabled={isSearching || !searchQuery.trim()}>
                     {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Search'}
                   </Button>
                 </div>
@@ -213,7 +259,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-4">
                     {searchResults.map((result) => (
                       <div
-                        key={result.id}
+                        key={`${result.platform}-${result.id}`}
                         className="flex gap-3 p-2 border border-border hover:bg-muted/50 transition-colors group cursor-pointer"
                         onClick={() => handleAddFromSearch(result)}
                       >
@@ -225,6 +271,14 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                           />
                           <div className="absolute inset-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                             <Plus className="h-6 w-6" />
+                          </div>
+                          {/* Platform badge */}
+                          <div className={`absolute bottom-1 right-1 px-1.5 py-0.5 text-[10px] font-medium rounded ${
+                            result.platform === 'youtube' 
+                              ? 'bg-red-600 text-white' 
+                              : 'bg-blue-500 text-white'
+                          }`}>
+                            {result.platform === 'youtube' ? 'YT' : 'Vimeo'}
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -244,7 +298,7 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
               <TabsContent value="url" className="mt-4">
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium mb-2 block">YouTube URL</label>
+                    <label className="text-sm font-medium mb-2 block">Video URL (YouTube or Vimeo)</label>
                     <Input
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
@@ -302,8 +356,16 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
           ) : (
             <div className="space-y-1">
               {filteredItems.map((item) => {
-                const videoId = extractVideoId(item.video_url);
+                const platform = detectVideoPlatform(item.video_url);
+                const videoId = platform === 'youtube' 
+                  ? extractYouTubeId(item.video_url) 
+                  : extractVimeoId(item.video_url);
                 const isPlaying = currentVideoUrl === item.video_url;
+                const thumbnailUrl = item.video_thumbnail || (
+                  platform === 'youtube' && videoId 
+                    ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+                    : null
+                );
 
                 return (
                   <div
@@ -313,10 +375,10 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                     }`}
                   >
                     {/* Thumbnail */}
-                    <div className="w-16 h-10 md:w-20 md:h-12 bg-muted flex-shrink-0 overflow-hidden">
-                      {videoId ? (
+                    <div className="w-16 h-10 md:w-20 md:h-12 bg-muted flex-shrink-0 overflow-hidden relative">
+                      {thumbnailUrl ? (
                         <img
-                          src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
+                          src={thumbnailUrl}
                           alt={item.video_title}
                           className="w-full h-full object-cover"
                           loading="lazy"
@@ -326,6 +388,14 @@ export const Playlist = ({ items, currentVideoUrl, isHost, onAdd, onRemove, onPl
                           <Music className="h-5 w-5 text-muted-foreground" />
                         </div>
                       )}
+                      {/* Platform badge */}
+                      <div className={`absolute bottom-0.5 right-0.5 px-1 py-0.5 text-[8px] font-medium rounded ${
+                        platform === 'youtube' 
+                          ? 'bg-red-600 text-white' 
+                          : 'bg-blue-500 text-white'
+                      }`}>
+                        {platform === 'youtube' ? 'YT' : 'V'}
+                      </div>
                     </div>
 
                     {/* Title & Info */}
