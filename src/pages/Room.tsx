@@ -10,7 +10,7 @@ import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
-import { CozyWindowScene } from '@/components/CozyWindowScene';
+
 import { GamePanel } from '@/components/games/GamePanel';
 import { LoveGamesPanel } from '@/components/games/love/LoveGamesPanel';
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
@@ -276,8 +276,6 @@ const Room = () => {
               onPlay={handlePlayVideo}
             />
 
-            {/* Cozy Window Scene */}
-            <CozyWindowScene />
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
             <div className="h-80 flex-shrink-0">
@@ -327,8 +325,6 @@ const Room = () => {
               {/* Participants */}
               <ParticipantsList participants={participants} currentSessionId={sessionId} />
 
-              {/* Cozy Window Scene */}
-              <CozyWindowScene />
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
