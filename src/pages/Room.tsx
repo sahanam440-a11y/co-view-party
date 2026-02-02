@@ -6,6 +6,7 @@ import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
+import { ReelsWidget } from '@/components/ReelsWidget';
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
@@ -289,6 +290,9 @@ const Room = () => {
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} />
 
+            {/* Reels Widget */}
+            <ReelsWidget items={playlist} onPlayInMain={handlePlayVideo} />
+
             {/* Playlist */}
             <Playlist
               items={playlist}
@@ -326,6 +330,9 @@ const Room = () => {
                   onPlay={handlePlayVideo}
                 />
               </div>
+
+              {/* Reels Widget on desktop - below playlist */}
+              <ReelsWidget items={playlist} onPlayInMain={handlePlayVideo} />
             </div>
 
             {/* Right Sidebar: Pomodoro, Participants & Chat */}
