@@ -69,7 +69,7 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
 
   // Connect to voice chat
   const connect = useCallback(async () => {
-    if (!enabled || !roomCode || !userName || !sessionId) return;
+    if (!roomCode || !userName || !sessionId) return;
     if (roomRef.current?.state === ConnectionState.Connected) return;
 
     setIsConnecting(true);
@@ -164,7 +164,7 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
       setError(err instanceof Error ? err.message : 'Failed to connect to voice chat');
       setIsConnecting(false);
     }
-  }, [enabled, roomCode, userName, sessionId, updateParticipants]);
+  }, [roomCode, userName, sessionId, updateParticipants]);
 
   // Disconnect from voice chat
   const disconnect = useCallback(async () => {

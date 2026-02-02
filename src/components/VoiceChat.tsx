@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Mic, MicOff, Phone, PhoneOff, Volume2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -12,8 +11,6 @@ interface VoiceChatProps {
 }
 
 export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => {
-  const [enabled, setEnabled] = useState(false);
-  
   const {
     isConnected,
     isConnecting,
@@ -28,15 +25,13 @@ export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => 
     roomCode,
     userName,
     sessionId,
-    enabled,
+    enabled: true, // Always enabled, connection is managed by connect/disconnect
   });
 
   const handleToggleVoice = async () => {
     if (isConnected) {
       await disconnect();
-      setEnabled(false);
     } else {
-      setEnabled(true);
       await connect();
       // Start audio playback (required by browsers)
       await startAudio();
