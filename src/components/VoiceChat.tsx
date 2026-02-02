@@ -1,7 +1,7 @@
-import { Mic, MicOff, Phone, PhoneOff, Volume2, AlertCircle } from 'lucide-react';
+import { Mic, MicOff, Phone, PhoneOff, Volume2, AlertCircle, Wifi, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useVoiceChat, VoiceParticipant } from '@/hooks/useVoiceChat';
+import { useVoiceChat, VoiceParticipant, NetworkQuality } from '@/hooks/useVoiceChat';
 import { cn } from '@/lib/utils';
 
 interface VoiceChatProps {
@@ -10,6 +10,53 @@ interface VoiceChatProps {
   sessionId: string;
 }
 
+const NetworkQualityIndicator = ({ quality }: { quality: NetworkQuality }) => {
+  const getQualityColor = () => {
+    switch (quality) {
+      case 'excellent':
+        return 'text-green-500';
+      case 'good':
+        return 'text-yellow-500';
+      case 'poor':
+        return 'text-destructive';
+      default:
+        return 'text-muted-foreground';
+    }
+  };
+
+  const getQualityLabel = () => {
+    switch (quality) {
+      case 'excellent':
+        return 'Excellent connection';
+      case 'good':
+        return 'Good connection';
+      case 'poor':
+        return 'Poor connection - voice may be unclear';
+      default:
+        return 'Checking connection...';
+    }
+  };
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className={cn('flex items-center gap-1', getQualityColor())}>
+            {quality === 'poor' ? (
+              <WifiOff className="h-4 w-4" />
+            ) : (
+              <Wifi className="h-4 w-4" />
+            )}
+          </div>
+        </TooltipTrigger>
+        <TooltipContent>
+          {getQualityLabel()}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+};
+
 export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => {
   const {
     isConnected,
@@ -17,6 +64,7 @@ export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => 
     isMuted,
     error,
     participants,
+    networkQuality,
     connect,
     disconnect,
     toggleMute,
@@ -25,7 +73,7 @@ export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => 
     roomCode,
     userName,
     sessionId,
-    enabled: true, // Always enabled, connection is managed by connect/disconnect
+    enabled: true,
   });
 
   const handleToggleVoice = async () => {
@@ -48,9 +96,12 @@ export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => 
           <Volume2 className="h-5 w-5" />
           <h3 className="font-semibold">Voice Chat</h3>
           {isConnected && (
-            <span className="text-xs text-muted-foreground">
-              ({voiceParticipantsCount} active)
-            </span>
+            <>
+              <span className="text-xs text-muted-foreground">
+                ({voiceParticipantsCount} active)
+              </span>
+              <NetworkQualityIndicator quality={networkQuality} />
+            </>
           )}
         </div>
         

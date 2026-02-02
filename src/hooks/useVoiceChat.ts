@@ -5,8 +5,12 @@ import {
   Track,
   RemoteParticipant,
   ConnectionState,
+  ConnectionQuality,
+  AudioPresets,
 } from 'livekit-client';
 import { supabase } from '@/integrations/supabase/client';
+
+export type NetworkQuality = 'excellent' | 'good' | 'poor' | 'unknown';
 
 export interface VoiceParticipant {
   identity: string;
@@ -14,6 +18,7 @@ export interface VoiceParticipant {
   isSpeaking: boolean;
   isMuted: boolean;
   audioLevel: number;
+  connectionQuality: NetworkQuality;
 }
 
 interface UseVoiceChatOptions {
@@ -23,12 +28,27 @@ interface UseVoiceChatOptions {
   enabled: boolean;
 }
 
+const mapConnectionQuality = (quality: ConnectionQuality): NetworkQuality => {
+  switch (quality) {
+    case ConnectionQuality.Excellent:
+      return 'excellent';
+    case ConnectionQuality.Good:
+      return 'good';
+    case ConnectionQuality.Poor:
+    case ConnectionQuality.Lost:
+      return 'poor';
+    default:
+      return 'unknown';
+  }
+};
+
 export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoiceChatOptions) => {
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // Start muted by default
   const [error, setError] = useState<string | null>(null);
   const [participants, setParticipants] = useState<VoiceParticipant[]>([]);
+  const [networkQuality, setNetworkQuality] = useState<NetworkQuality>('unknown');
   
   const roomRef = useRef<Room | null>(null);
 
@@ -43,12 +63,16 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
     const localParticipant = room.localParticipant;
     if (localParticipant) {
       const audioTrack = localParticipant.getTrackPublication(Track.Source.Microphone);
+      const quality = mapConnectionQuality(localParticipant.connectionQuality);
+      setNetworkQuality(quality);
+      
       allParticipants.push({
         identity: localParticipant.identity,
         name: localParticipant.name || localParticipant.identity,
         isSpeaking: localParticipant.isSpeaking,
         isMuted: audioTrack?.isMuted ?? true,
         audioLevel: localParticipant.audioLevel,
+        connectionQuality: quality,
       });
     }
 
@@ -61,6 +85,7 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
         isSpeaking: participant.isSpeaking,
         isMuted: audioTrack?.isMuted ?? true,
         audioLevel: participant.audioLevel,
+        connectionQuality: mapConnectionQuality(participant.connectionQuality),
       });
     });
 
@@ -85,15 +110,21 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
         throw new Error(fnError?.message || 'Failed to get voice chat token');
       }
 
-      // Create and connect room
+      // Create room with optimized settings for poor network conditions
       const room = new Room({
         adaptiveStream: true,
         dynacast: true,
+        // Audio settings optimized for voice chat with network resilience
         audioCaptureDefaults: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
+          channelCount: 1, // Mono for voice chat (lower bandwidth)
+          sampleRate: 48000,
         },
+        // Reconnection settings for network issues
+        disconnectOnPageLeave: true,
+        stopLocalTrackOnUnpublish: true,
       });
 
       roomRef.current = room;
@@ -141,6 +172,22 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
       });
 
       room.on(RoomEvent.ActiveSpeakersChanged, () => {
+        updateParticipants();
+      });
+
+      // Monitor connection quality changes
+      room.on(RoomEvent.ConnectionQualityChanged, () => {
+        updateParticipants();
+      });
+
+      // Handle reconnection events
+      room.on(RoomEvent.Reconnecting, () => {
+        console.log('Voice chat reconnecting...');
+        setNetworkQuality('poor');
+      });
+
+      room.on(RoomEvent.Reconnected, () => {
+        console.log('Voice chat reconnected');
         updateParticipants();
       });
 
@@ -207,6 +254,7 @@ export const useVoiceChat = ({ roomCode, userName, sessionId, enabled }: UseVoic
     isMuted,
     error,
     participants,
+    networkQuality,
     connect,
     disconnect,
     toggleMute,
