@@ -10,6 +10,7 @@ import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
+import { VoiceChat } from '@/components/VoiceChat';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
@@ -282,6 +283,9 @@ const Room = () => {
               {playerAPI.renderControls()}
             </div>
 
+            {/* Voice Chat */}
+            <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} />
 
@@ -339,6 +343,9 @@ const Room = () => {
                   onSettingsChange={updateSettings}
                 />
               )}
+
+              {/* Voice Chat */}
+              <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
               {/* Participants */}
               <ParticipantsList participants={participants} currentSessionId={sessionId} />
