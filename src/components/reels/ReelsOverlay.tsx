@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { X, Play, Pause, Volume2, VolumeX, Heart, MessageCircle, Share2, PlayCircle } from 'lucide-react';
+import { X, Play, Pause, Volume2, VolumeX, Heart, MessageCircle, Share2, PlayCircle, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -35,6 +35,26 @@ const extractYouTubeId = (url: string): string | null => {
   return null;
 };
 
+const extractInstagramReelId = (url: string): string | null => {
+  const patterns = [
+    /instagram\.com\/reel\/([A-Za-z0-9_-]+)/,
+    /instagram\.com\/reels\/([A-Za-z0-9_-]+)/,
+    /instagram\.com\/p\/([A-Za-z0-9_-]+)/,
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  return null;
+};
+
+const detectPlatform = (url: string): 'youtube' | 'instagram' | 'unknown' => {
+  if (extractYouTubeId(url)) return 'youtube';
+  if (extractInstagramReelId(url)) return 'instagram';
+  return 'unknown';
+};
+
 export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: ReelsOverlayProps) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -50,7 +70,9 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
   const progressInterval = useRef<NodeJS.Timeout | null>(null);
 
   const currentItem = items[currentIndex];
+  const platform = currentItem ? detectPlatform(currentItem.video_url) : 'unknown';
   const videoId = currentItem ? extractYouTubeId(currentItem.video_url) : null;
+  const instagramId = currentItem ? extractInstagramReelId(currentItem.video_url) : null;
   const playerContainerId = 'reels-fullscreen-player';
 
   // Navigation
@@ -108,19 +130,21 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
         return newSet;
       });
     } else {
-      // Single tap - toggle play/pause
-      setIsPlaying(prev => !prev);
+      // Single tap - toggle play/pause (only for YouTube)
+      if (platform === 'youtube') {
+        setIsPlaying(prev => !prev);
+      }
     }
     lastTapTime.current = now;
   };
 
-  // Progress tracking
+  // Progress tracking (only for YouTube)
   useEffect(() => {
     if (progressInterval.current) {
       clearInterval(progressInterval.current);
     }
 
-    if (isPlaying && playerRef.current) {
+    if (platform === 'youtube' && isPlaying && playerRef.current) {
       progressInterval.current = setInterval(() => {
         try {
           const current = playerRef.current?.getCurrentTime() || 0;
@@ -137,11 +161,11 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
         clearInterval(progressInterval.current);
       }
     };
-  }, [isPlaying, currentIndex]);
+  }, [isPlaying, currentIndex, platform]);
 
   // Initialize YouTube player
   useEffect(() => {
-    if (!videoId) return;
+    if (platform !== 'youtube' || !videoId) return;
 
     const initPlayer = () => {
       if (playerRef.current) {
@@ -193,11 +217,11 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
         playerRef.current = null;
       }
     };
-  }, [videoId, currentIndex]);
+  }, [videoId, currentIndex, platform]);
 
   // Sync play/pause
   useEffect(() => {
-    if (!playerRef.current) return;
+    if (platform !== 'youtube' || !playerRef.current) return;
     try {
       if (isPlaying) {
         playerRef.current.playVideo();
@@ -207,11 +231,11 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
     } catch {
       // Player not ready
     }
-  }, [isPlaying]);
+  }, [isPlaying, platform]);
 
   // Sync mute
   useEffect(() => {
-    if (!playerRef.current) return;
+    if (platform !== 'youtube' || !playerRef.current) return;
     try {
       if (isMuted) {
         playerRef.current.mute();
@@ -221,7 +245,7 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
     } catch {
       // Player not ready
     }
-  }, [isMuted]);
+  }, [isMuted, platform]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -229,7 +253,7 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowUp') goToPrevious();
       if (e.key === 'ArrowDown') goToNext();
-      if (e.key === ' ') {
+      if (e.key === ' ' && platform === 'youtube') {
         e.preventDefault();
         setIsPlaying(prev => !prev);
       }
@@ -237,7 +261,7 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
     
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, goToNext, goToPrevious]);
+  }, [onClose, goToNext, goToPrevious, platform]);
 
   // Prevent body scroll
   useEffect(() => {
@@ -251,6 +275,12 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
     if (currentItem) {
       onPlayInMain(currentItem);
       onClose();
+    }
+  };
+
+  const openInstagramReel = () => {
+    if (currentItem) {
+      window.open(currentItem.video_url, '_blank');
     }
   };
 
@@ -270,7 +300,7 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
               className="h-full bg-white rounded-full transition-all duration-100"
               style={{ 
                 width: idx < currentIndex ? '100%' : 
-                       idx === currentIndex ? `${progress}%` : '0%' 
+                       idx === currentIndex ? (platform === 'instagram' ? '100%' : `${progress}%`) : '0%' 
               }}
             />
           </div>
@@ -294,21 +324,55 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
         onTouchEnd={handleTouchEnd}
         onClick={handleTap}
       >
-        <div 
-          id={playerContainerId} 
-          className="w-full h-full max-w-[100vh] aspect-[9/16]"
-          style={{ pointerEvents: 'none' }}
-        />
+        {platform === 'youtube' ? (
+          <>
+            <div 
+              id={playerContainerId} 
+              className="w-full h-full max-w-[100vh] aspect-[9/16]"
+              style={{ pointerEvents: 'none' }}
+            />
 
-        {/* Thumbnail fallback */}
-        {!isPlaying && videoId && (
-          <div 
-            className="absolute inset-0 bg-cover bg-center flex items-center justify-center"
-            style={{ backgroundImage: `url(https://img.youtube.com/vi/${videoId}/maxresdefault.jpg)` }}
-          >
-            <div className="bg-black/40 rounded-full p-6">
-              <Play className="h-12 w-12 text-white fill-white" />
+            {/* Thumbnail fallback */}
+            {!isPlaying && videoId && (
+              <div 
+                className="absolute inset-0 bg-cover bg-center flex items-center justify-center"
+                style={{ backgroundImage: `url(https://img.youtube.com/vi/${videoId}/maxresdefault.jpg)` }}
+              >
+                <div className="bg-black/40 rounded-full p-6">
+                  <Play className="h-12 w-12 text-white fill-white" />
+                </div>
+              </div>
+            )}
+          </>
+        ) : platform === 'instagram' && instagramId ? (
+          /* Instagram Embed */
+          <div className="w-full h-full flex flex-col items-center justify-center p-4">
+            <div className="w-full max-w-md bg-black rounded-lg overflow-hidden">
+              <iframe
+                src={`https://www.instagram.com/reel/${instagramId}/embed`}
+                className="w-full aspect-[9/16] border-0"
+                allowFullScreen
+                allow="autoplay; encrypted-media"
+                title={currentItem?.video_title || 'Instagram Reel'}
+              />
             </div>
+            
+            {/* Open in Instagram button */}
+            <Button
+              variant="outline"
+              className="mt-4 bg-white/10 border-white/20 text-white hover:bg-white/20"
+              onClick={(e) => {
+                e.stopPropagation();
+                openInstagramReel();
+              }}
+            >
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Open in Instagram
+            </Button>
+          </div>
+        ) : (
+          <div className="text-white text-center">
+            <p>Unsupported video format</p>
           </div>
         )}
 
@@ -374,51 +438,75 @@ export const ReelsOverlay = ({ items, initialIndex, onClose, onPlayInMain }: Ree
           <span className="text-white text-xs">Share</span>
         </button>
 
-        <button 
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePlayInMain();
-          }}
-          className="flex flex-col items-center gap-1"
-        >
-          <div className="p-2 text-white">
-            <PlayCircle className="h-8 w-8" />
-          </div>
-          <span className="text-white text-xs">Main</span>
-        </button>
+        {platform === 'youtube' && (
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              handlePlayInMain();
+            }}
+            className="flex flex-col items-center gap-1"
+          >
+            <div className="p-2 text-white">
+              <PlayCircle className="h-8 w-8" />
+            </div>
+            <span className="text-white text-xs">Main</span>
+          </button>
+        )}
+
+        {platform === 'instagram' && (
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              openInstagramReel();
+            }}
+            className="flex flex-col items-center gap-1"
+          >
+            <div className="p-2 text-white">
+              <ExternalLink className="h-8 w-8" />
+            </div>
+            <span className="text-white text-xs">Open</span>
+          </button>
+        )}
       </div>
 
       {/* Bottom controls */}
       <div className="absolute bottom-4 left-4 right-20 z-20">
-        <div className="flex items-center gap-3 mb-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-white/20"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsPlaying(!isPlaying);
-            }}
-          >
-            {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-white/20"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsMuted(!isMuted);
-            }}
-          >
-            {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
-          </Button>
-        </div>
+        {platform === 'youtube' && (
+          <div className="flex items-center gap-3 mb-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/20"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsPlaying(!isPlaying);
+              }}
+            >
+              {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/20"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMuted(!isMuted);
+              }}
+            >
+              {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+            </Button>
+          </div>
+        )}
 
-        <p className="text-white font-medium text-sm line-clamp-2 drop-shadow-lg">
-          {currentItem?.video_title}
-        </p>
+        <div className="flex items-center gap-2">
+          {platform === 'instagram' && (
+            <span className="text-xs px-2 py-0.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded">Instagram</span>
+          )}
+          <p className="text-white font-medium text-sm line-clamp-2 drop-shadow-lg">
+            {currentItem?.video_title}
+          </p>
+        </div>
         <p className="text-white/70 text-xs mt-1">
           Added by {currentItem?.added_by}
         </p>

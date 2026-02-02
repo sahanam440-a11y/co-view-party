@@ -51,10 +51,35 @@ const extractYouTubeId = (url: string): string | null => {
   return null;
 };
 
-// Get thumbnail for YouTube videos
-const getYouTubeThumbnail = (videoId: string | null): string | null => {
+// Extract Instagram Reel ID
+const extractInstagramReelId = (url: string): string | null => {
+  const patterns = [
+    /instagram\.com\/reel\/([A-Za-z0-9_-]+)/,
+    /instagram\.com\/reels\/([A-Za-z0-9_-]+)/,
+    /instagram\.com\/p\/([A-Za-z0-9_-]+)/,
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  return null;
+};
+
+// Detect video platform
+const detectPlatform = (url: string): 'youtube' | 'instagram' | 'unknown' => {
+  if (extractYouTubeId(url)) return 'youtube';
+  if (extractInstagramReelId(url)) return 'instagram';
+  return 'unknown';
+};
+
+// Get thumbnail for YouTube videos (exported for use in other components)
+export const getYouTubeThumbnail = (videoId: string | null): string | null => {
   return videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : null;
 };
+
+// Export extractors for use in other components
+export { extractYouTubeId, extractInstagramReelId, detectPlatform };
 
 export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,10 +115,21 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   const handleAddManual = async () => {
     if (!url.trim()) return;
 
-    const videoId = extractYouTubeId(url);
-    const videoTitle = title.trim() || `Video ${items.length + 1}`;
-    const thumbnail = videoId 
-      ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` 
+    const platform = detectPlatform(url);
+    const youtubeId = extractYouTubeId(url);
+    
+    let videoTitle = title.trim();
+    if (!videoTitle) {
+      if (platform === 'instagram') {
+        videoTitle = `Instagram Reel`;
+      } else {
+        videoTitle = `Video ${items.length + 1}`;
+      }
+    }
+    
+    // For YouTube, use YouTube thumbnail; for Instagram, we'll handle it in display
+    const thumbnail = youtubeId 
+      ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` 
       : undefined;
 
     onAdd(url, videoTitle, thumbnail);
@@ -265,12 +301,15 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
               <TabsContent value="url" className="mt-4">
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Video URL (YouTube)</label>
+                    <label className="text-sm font-medium mb-2 block">Video URL</label>
                     <Input
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
-                      placeholder="https://youtube.com/watch?v=..."
+                      placeholder="YouTube or Instagram Reel URL..."
                     />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Supports: YouTube, YouTube Shorts, Instagram Reels
+                    </p>
                   </div>
                   <div>
                     <label className="text-sm font-medium mb-2 block">Title (optional)</label>
@@ -323,10 +362,11 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
           ) : (
             <div className="space-y-1">
               {filteredItems.map((item) => {
-                const videoId = extractYouTubeId(item.video_url);
+                const youtubeId = extractYouTubeId(item.video_url);
+                const platform = detectPlatform(item.video_url);
                 const isPlaying = currentVideoUrl === item.video_url;
                 const thumbnailUrl = item.video_thumbnail || (
-                  videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : null
+                  youtubeId ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` : null
                 );
 
                 return (
@@ -345,6 +385,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                           className="w-full h-full object-cover"
                           loading="lazy"
                         />
+                      ) : platform === 'instagram' ? (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400">
+                          <span className="text-white text-xs font-bold">IG</span>
+                        </div>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <Music className="h-5 w-5 text-muted-foreground" />
@@ -354,7 +398,12 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
 
                     {/* Title & Info */}
                     <div className="flex-1 min-w-0 overflow-hidden">
-                      <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
+                      <div className="flex items-center gap-1">
+                        <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
+                        {platform === 'instagram' && (
+                          <span className="text-[10px] px-1 py-0.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded">IG</span>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
                       {isPlaying && <span className="text-xs text-primary font-medium">Now Playing</span>}
                     </div>
