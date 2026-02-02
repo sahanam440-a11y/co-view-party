@@ -6,7 +6,7 @@ import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
-import { ReelsWidget } from '@/components/ReelsWidget';
+import { ReelsTrigger } from '@/components/reels/ReelsTrigger';
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
@@ -237,6 +237,9 @@ const Room = () => {
                 onThemeChange={setAmbianceTheme} 
               />
             )}
+
+            {/* Instagram-style Reels button */}
+            <ReelsTrigger items={playlist} onPlayInMain={handlePlayVideo} />
             
             <Button variant="outline" size="sm" onClick={handleShare}>
               <Share2 className="h-4 w-4 mr-2" />
@@ -290,9 +293,6 @@ const Room = () => {
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} />
 
-            {/* Reels Widget */}
-            <ReelsWidget items={playlist} onPlayInMain={handlePlayVideo} />
-
             {/* Playlist */}
             <Playlist
               items={playlist}
@@ -330,9 +330,6 @@ const Room = () => {
                   onPlay={handlePlayVideo}
                 />
               </div>
-
-              {/* Reels Widget on desktop - below playlist */}
-              <ReelsWidget items={playlist} onPlayInMain={handlePlayVideo} />
             </div>
 
             {/* Right Sidebar: Pomodoro, Participants & Chat */}
