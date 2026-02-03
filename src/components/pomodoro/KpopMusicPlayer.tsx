@@ -8,47 +8,76 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 
-// Curated K-pop/Lo-fi K-pop study music - using video IDs
-const KPOP_PLAYLISTS = {
-  'chill-kpop': {
-    name: 'Chill K-pop',
-    icon: '🎵',
+// Curated piano & nature study music
+const MUSIC_PLAYLISTS = {
+  'kpop-piano': {
+    name: 'K-pop Piano',
+    icon: '🎹',
     videos: [
-      { id: 'ScMzIvxBSi4', title: 'K-pop Piano Playlist' },
-      { id: '4fndeDfaWCg', title: 'Soft K-pop Study Mix' },
-      { id: 'WUq0DdTSshU', title: 'K-pop Acoustic Covers' },
-      { id: 'rUxyKA_-grg', title: 'Relaxing K-pop Instrumentals' },
-    ],
-  },
-  'lofi-kpop': {
-    name: 'Lo-fi K-pop',
-    icon: '🌙',
-    videos: [
-      { id: 'jfKfPfyJRdk', title: 'Lofi Hip Hop Radio' },
-      { id: '7NOSDKb0HlU', title: 'Lo-fi K-pop Beats' },
-      { id: 'lTRiuFIWV54', title: 'K-pop Lofi Mix' },
-    ],
-  },
-  'bts-piano': {
-    name: 'BTS Piano',
-    icon: '💜',
-    videos: [
-      { id: 'Fp8msa5uYsc', title: 'BTS Piano Collection' },
-      { id: '8O06tMbIKHo', title: 'BTS Relaxing Piano' },
-      { id: '1YOZQ7T8F6Y', title: 'BTS Study Music' },
-    ],
-  },
-  'blackpink': {
-    name: 'BLACKPINK',
-    icon: '🖤',
-    videos: [
+      { id: 'ScMzIvxBSi4', title: 'K-pop Piano Collection' },
+      { id: 'Fp8msa5uYsc', title: 'BTS Piano Playlist' },
+      { id: '1YOZQ7T8F6Y', title: 'BTS Relaxing Piano' },
       { id: 'IHNzOHi8sJs', title: 'BLACKPINK Piano Covers' },
-      { id: '8kObL7p3D_4', title: 'BLACKPINK Acoustic' },
+      { id: 'wJMkvlTAzHc', title: 'IU Piano Collection' },
+      { id: 'QnQdDwqFmJM', title: 'TWICE Piano Covers' },
+      { id: 'lW9vI6b8fLA', title: 'Stray Kids Piano' },
+      { id: '9sOP_VjLD2s', title: 'NewJeans Piano' },
+    ],
+  },
+  'kdrama-piano': {
+    name: 'K-Drama Piano',
+    icon: '🎬',
+    videos: [
+      { id: 'dSa3Ai_V2Ls', title: 'K-Drama OST Piano' },
+      { id: 'R1L3BH0GiE4', title: 'Goblin OST Piano' },
+      { id: 'FJqh35A9p0U', title: 'Crash Landing Piano' },
+      { id: 'yxFA7P5F_0Q', title: 'Reply Series Piano' },
+    ],
+  },
+  'nature-piano': {
+    name: 'Nature + Piano',
+    icon: '🌿',
+    videos: [
+      { id: 'lE6RYpe9IT0', title: 'Piano with Rain Sounds' },
+      { id: 'DWcJFNfaw9c', title: 'Forest Piano Ambience' },
+      { id: 'HSOtku1j600', title: 'Ocean Waves & Piano' },
+      { id: '77ZozI0rw7w', title: 'Peaceful Nature Piano' },
+      { id: 'RQZJwmK4O5Q', title: 'Morning Birds & Piano' },
+    ],
+  },
+  'classical-piano': {
+    name: 'Classical Piano',
+    icon: '🎼',
+    videos: [
+      { id: '2bosouX_d8Y', title: 'Chopin Collection' },
+      { id: 'olFxBSYFnZE', title: 'Debussy Piano Works' },
+      { id: 'WJ8eBmgJvOo', title: 'Beethoven Moonlight' },
+      { id: 'CvFH_6DNRCY', title: 'Erik Satie Gymnopédies' },
+    ],
+  },
+  'studio-ghibli': {
+    name: 'Ghibli Piano',
+    icon: '✨',
+    videos: [
+      { id: '3jWRrafhO7M', title: 'Studio Ghibli Collection' },
+      { id: 'bSxbSskVeP4', title: 'Spirited Away Piano' },
+      { id: 'PnEZBmwxsEk', title: 'Howls Moving Castle' },
+      { id: 'FPwxST2Vr_o', title: 'My Neighbor Totoro' },
+    ],
+  },
+  'anime-piano': {
+    name: 'Anime Piano',
+    icon: '🌸',
+    videos: [
+      { id: 'zDcSxV6a3p0', title: 'Anime Piano Collection' },
+      { id: 'OjXVy4YgB10', title: 'Your Name OST Piano' },
+      { id: 'KuAq_2d5uic', title: 'Demon Slayer Piano' },
+      { id: 'V9G76zYFFi0', title: 'Attack on Titan Piano' },
     ],
   },
 };
 
-type PlaylistKey = keyof typeof KPOP_PLAYLISTS;
+type PlaylistKey = keyof typeof MUSIC_PLAYLISTS;
 
 interface KpopMusicPlayerProps {
   isActive: boolean; // Whether pomodoro is in focus/break mode
@@ -58,14 +87,14 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(30);
-  const [currentPlaylist, setCurrentPlaylist] = useState<PlaylistKey>('chill-kpop');
+  const [currentPlaylist, setCurrentPlaylist] = useState<PlaylistKey>('kpop-piano');
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const playlist = KPOP_PLAYLISTS[currentPlaylist];
+  const playlist = MUSIC_PLAYLISTS[currentPlaylist];
   const currentVideo = playlist.videos[currentVideoIndex];
 
   // Load YouTube IFrame API
@@ -277,7 +306,7 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground font-medium">Playlists</p>
               <div className="grid grid-cols-2 gap-2">
-                {(Object.keys(KPOP_PLAYLISTS) as PlaylistKey[]).map((key) => (
+                {(Object.keys(MUSIC_PLAYLISTS) as PlaylistKey[]).map((key) => (
                   <button
                     key={key}
                     onClick={() => handlePlaylistChange(key)}
@@ -287,8 +316,8 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
                         : 'bg-muted/30 hover:bg-muted/50'
                     }`}
                   >
-                    <span>{KPOP_PLAYLISTS[key].icon}</span>
-                    <span className="truncate">{KPOP_PLAYLISTS[key].name}</span>
+                    <span>{MUSIC_PLAYLISTS[key].icon}</span>
+                    <span className="truncate">{MUSIC_PLAYLISTS[key].name}</span>
                   </button>
                 ))}
               </div>
