@@ -6,7 +6,7 @@ import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
-import { ReelsTrigger } from '@/components/reels/ReelsTrigger';
+
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
@@ -238,8 +238,6 @@ const Room = () => {
               />
             )}
 
-            {/* Instagram-style Reels button */}
-            <ReelsTrigger items={playlist} onPlayInMain={handlePlayVideo} />
             
             <Button variant="outline" size="sm" onClick={handleShare}>
               <Share2 className="h-4 w-4 mr-2" />
