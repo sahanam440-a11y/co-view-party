@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Music, Play, Pause, SkipForward, Volume2, VolumeX, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -122,9 +122,11 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
   const [currentPlaylist, setCurrentPlaylist] = useState<PlaylistKey>('kpop-piano');
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [playerReady, setPlayerReady] = useState(false);
+  
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const playerRef = useRef<any>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const playerContainerId = useRef(`kpop-player-${Date.now()}`);
 
   const playlist = MUSIC_PLAYLISTS[currentPlaylist];
   const currentVideo = playlist.videos[currentVideoIndex];
@@ -142,53 +144,82 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
     }
   }, []);
 
-  // Initialize player when video changes
+  const handleNext = useCallback(() => {
+    const nextIndex = (currentVideoIndex + 1) % playlist.videos.length;
+    setCurrentVideoIndex(nextIndex);
+  }, [currentVideoIndex, playlist.videos.length]);
+
+  // Initialize player once
   useEffect(() => {
     const initPlayer = () => {
-      if (!containerRef.current || !window.YT?.Player) return;
-
-      // Destroy existing player
+      if (!window.YT?.Player) return;
+      
+      // Clean up existing player
       if (playerRef.current) {
-        playerRef.current.destroy();
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // Player may already be destroyed
+        }
+        playerRef.current = null;
       }
 
-      playerRef.current = new window.YT.Player(`kpop-player-${currentVideo.id}`, {
-        height: '0',
-        width: '0',
+      setPlayerReady(false);
+
+      playerRef.current = new window.YT.Player(playerContainerId.current, {
+        height: '1',
+        width: '1',
         videoId: currentVideo.id,
         playerVars: {
-          autoplay: isPlaying ? 1 : 0,
+          autoplay: 1,
           controls: 0,
           disablekb: 1,
           fs: 0,
           modestbranding: 1,
           rel: 0,
+          playsinline: 1,
         },
         events: {
-          onReady: (event) => {
+          onReady: (event: YTPlayerEvent) => {
+            setPlayerReady(true);
             event.target.setVolume(volume);
             if (isMuted) event.target.mute();
-            if (isPlaying) event.target.playVideo();
+            if (isPlaying && isActive) {
+              event.target.playVideo();
+            }
           },
-          onStateChange: (event) => {
+          onStateChange: (event: YTPlayerEvent) => {
             // YT.PlayerState.ENDED = 0
             if (event.data === 0) {
               handleNext();
             }
+          },
+          onError: () => {
+            // Skip to next track on error
+            handleNext();
           },
         },
       });
     };
 
     if (window.YT?.Player) {
-      initPlayer();
+      // Small delay to ensure DOM is ready
+      setTimeout(initPlayer, 100);
     } else {
-      window.onYouTubeIframeAPIReady = initPlayer;
+      const originalCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        originalCallback?.();
+        initPlayer();
+      };
     }
 
     return () => {
       if (playerRef.current) {
-        playerRef.current.destroy();
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // Ignore cleanup errors
+        }
         playerRef.current = null;
       }
     };
@@ -197,7 +228,7 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
 
   // Handle play/pause based on active state
   useEffect(() => {
-    if (!playerRef.current) return;
+    if (!playerRef.current || !playerReady) return;
 
     try {
       if (isPlaying && isActive) {
@@ -208,21 +239,21 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
     } catch {
       // Player not ready
     }
-  }, [isPlaying, isActive]);
+  }, [isPlaying, isActive, playerReady]);
 
   // Handle volume changes
   useEffect(() => {
-    if (!playerRef.current) return;
+    if (!playerRef.current || !playerReady) return;
     try {
       playerRef.current.setVolume?.(volume);
     } catch {
       // Player not ready
     }
-  }, [volume]);
+  }, [volume, playerReady]);
 
   // Handle mute
   useEffect(() => {
-    if (!playerRef.current) return;
+    if (!playerRef.current || !playerReady) return;
     try {
       if (isMuted) {
         playerRef.current.mute?.();
@@ -232,15 +263,10 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
     } catch {
       // Player not ready
     }
-  }, [isMuted]);
+  }, [isMuted, playerReady]);
 
   const handlePlayPause = () => {
     setIsPlaying(!isPlaying);
-  };
-
-  const handleNext = () => {
-    const nextIndex = (currentVideoIndex + 1) % playlist.videos.length;
-    setCurrentVideoIndex(nextIndex);
   };
 
   const handlePlaylistChange = (key: PlaylistKey) => {
@@ -249,12 +275,25 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
     setIsPlaying(true);
   };
 
+  const handleTrackSelect = (idx: number) => {
+    setCurrentVideoIndex(idx);
+    setIsPlaying(true);
+  };
+
   return (
     <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
       <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl overflow-hidden">
-        {/* Hidden YouTube player container */}
-        <div ref={containerRef} className="hidden">
-          <div id={`kpop-player-${currentVideo.id}`} />
+        {/* YouTube player container - off-screen but visible for playback */}
+        <div 
+          style={{ 
+            position: 'absolute', 
+            left: '-9999px', 
+            width: '1px', 
+            height: '1px',
+            overflow: 'hidden' 
+          }}
+        >
+          <div id={playerContainerId.current} />
         </div>
 
         {/* Main Player Bar */}
@@ -265,7 +304,12 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{playlist.name}</p>
-              <p className="text-xs text-muted-foreground truncate">{currentVideo.title}</p>
+              <p className="text-xs text-muted-foreground truncate">
+                {currentVideo.title}
+                {isPlaying && isActive && playerReady && (
+                  <span className="ml-1 text-primary">♪</span>
+                )}
+              </p>
             </div>
           </div>
 
@@ -276,6 +320,7 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
               className="h-8 w-8"
               onClick={handlePlayPause}
               disabled={!isActive}
+              title={!isActive ? 'Start focus or break to play music' : ''}
             >
               {isPlaying && isActive ? (
                 <Pause className="h-4 w-4" />
@@ -337,7 +382,7 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
             {/* Playlist Selection */}
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground font-medium">Playlists</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto">
                 {(Object.keys(MUSIC_PLAYLISTS) as PlaylistKey[]).map((key) => (
                   <button
                     key={key}
@@ -362,17 +407,14 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
                 {playlist.videos.map((video, idx) => (
                   <button
                     key={video.id}
-                    onClick={() => {
-                      setCurrentVideoIndex(idx);
-                      setIsPlaying(true);
-                    }}
+                    onClick={() => handleTrackSelect(idx)}
                     className={`w-full flex items-center gap-2 p-2 rounded-lg text-left text-sm transition-colors ${
                       currentVideoIndex === idx
                         ? 'bg-primary/20 text-primary'
                         : 'hover:bg-muted/30'
                     }`}
                   >
-                    {currentVideoIndex === idx && isPlaying ? (
+                    {currentVideoIndex === idx && isPlaying && isActive ? (
                       <Music className="h-3 w-3 animate-pulse" />
                     ) : (
                       <Play className="h-3 w-3" />
