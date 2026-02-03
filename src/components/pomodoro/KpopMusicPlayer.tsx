@@ -1,0 +1,329 @@
+import { useState, useRef, useEffect } from 'react';
+import { Music, Play, Pause, SkipForward, Volume2, VolumeX, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+
+// Curated K-pop/Lo-fi K-pop study music - using video IDs
+const KPOP_PLAYLISTS = {
+  'chill-kpop': {
+    name: 'Chill K-pop',
+    icon: '🎵',
+    videos: [
+      { id: 'ScMzIvxBSi4', title: 'K-pop Piano Playlist' },
+      { id: '4fndeDfaWCg', title: 'Soft K-pop Study Mix' },
+      { id: 'WUq0DdTSshU', title: 'K-pop Acoustic Covers' },
+      { id: 'rUxyKA_-grg', title: 'Relaxing K-pop Instrumentals' },
+    ],
+  },
+  'lofi-kpop': {
+    name: 'Lo-fi K-pop',
+    icon: '🌙',
+    videos: [
+      { id: 'jfKfPfyJRdk', title: 'Lofi Hip Hop Radio' },
+      { id: '7NOSDKb0HlU', title: 'Lo-fi K-pop Beats' },
+      { id: 'lTRiuFIWV54', title: 'K-pop Lofi Mix' },
+    ],
+  },
+  'bts-piano': {
+    name: 'BTS Piano',
+    icon: '💜',
+    videos: [
+      { id: 'Fp8msa5uYsc', title: 'BTS Piano Collection' },
+      { id: '8O06tMbIKHo', title: 'BTS Relaxing Piano' },
+      { id: '1YOZQ7T8F6Y', title: 'BTS Study Music' },
+    ],
+  },
+  'blackpink': {
+    name: 'BLACKPINK',
+    icon: '🖤',
+    videos: [
+      { id: 'IHNzOHi8sJs', title: 'BLACKPINK Piano Covers' },
+      { id: '8kObL7p3D_4', title: 'BLACKPINK Acoustic' },
+    ],
+  },
+};
+
+type PlaylistKey = keyof typeof KPOP_PLAYLISTS;
+
+interface KpopMusicPlayerProps {
+  isActive: boolean; // Whether pomodoro is in focus/break mode
+}
+
+export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(30);
+  const [currentPlaylist, setCurrentPlaylist] = useState<PlaylistKey>('chill-kpop');
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+  const [isExpanded, setIsExpanded] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const playerRef = useRef<any>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const playlist = KPOP_PLAYLISTS[currentPlaylist];
+  const currentVideo = playlist.videos[currentVideoIndex];
+
+  // Load YouTube IFrame API
+  useEffect(() => {
+    if (window.YT && window.YT.Player) return;
+
+    const existingScript = document.getElementById('youtube-iframe-api');
+    if (!existingScript) {
+      const tag = document.createElement('script');
+      tag.id = 'youtube-iframe-api';
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+  }, []);
+
+  // Initialize player when video changes
+  useEffect(() => {
+    const initPlayer = () => {
+      if (!containerRef.current || !window.YT?.Player) return;
+
+      // Destroy existing player
+      if (playerRef.current) {
+        playerRef.current.destroy();
+      }
+
+      playerRef.current = new window.YT.Player(`kpop-player-${currentVideo.id}`, {
+        height: '0',
+        width: '0',
+        videoId: currentVideo.id,
+        playerVars: {
+          autoplay: isPlaying ? 1 : 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          rel: 0,
+        },
+        events: {
+          onReady: (event) => {
+            event.target.setVolume(volume);
+            if (isMuted) event.target.mute();
+            if (isPlaying) event.target.playVideo();
+          },
+          onStateChange: (event) => {
+            // YT.PlayerState.ENDED = 0
+            if (event.data === 0) {
+              handleNext();
+            }
+          },
+        },
+      });
+    };
+
+    if (window.YT?.Player) {
+      initPlayer();
+    } else {
+      window.onYouTubeIframeAPIReady = initPlayer;
+    }
+
+    return () => {
+      if (playerRef.current) {
+        playerRef.current.destroy();
+        playerRef.current = null;
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentVideo.id]);
+
+  // Handle play/pause based on active state
+  useEffect(() => {
+    if (!playerRef.current) return;
+
+    try {
+      if (isPlaying && isActive) {
+        playerRef.current.playVideo?.();
+      } else {
+        playerRef.current.pauseVideo?.();
+      }
+    } catch {
+      // Player not ready
+    }
+  }, [isPlaying, isActive]);
+
+  // Handle volume changes
+  useEffect(() => {
+    if (!playerRef.current) return;
+    try {
+      playerRef.current.setVolume?.(volume);
+    } catch {
+      // Player not ready
+    }
+  }, [volume]);
+
+  // Handle mute
+  useEffect(() => {
+    if (!playerRef.current) return;
+    try {
+      if (isMuted) {
+        playerRef.current.mute?.();
+      } else {
+        playerRef.current.unMute?.();
+      }
+    } catch {
+      // Player not ready
+    }
+  }, [isMuted]);
+
+  const handlePlayPause = () => {
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleNext = () => {
+    const nextIndex = (currentVideoIndex + 1) % playlist.videos.length;
+    setCurrentVideoIndex(nextIndex);
+  };
+
+  const handlePlaylistChange = (key: PlaylistKey) => {
+    setCurrentPlaylist(key);
+    setCurrentVideoIndex(0);
+    setIsPlaying(true);
+  };
+
+  return (
+    <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+      <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl overflow-hidden">
+        {/* Hidden YouTube player container */}
+        <div ref={containerRef} className="hidden">
+          <div id={`kpop-player-${currentVideo.id}`} />
+        </div>
+
+        {/* Main Player Bar */}
+        <div className="p-3 flex items-center gap-3">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-lg">
+              {playlist.icon}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{playlist.name}</p>
+              <p className="text-xs text-muted-foreground truncate">{currentVideo.title}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={handlePlayPause}
+              disabled={!isActive}
+            >
+              {isPlaying && isActive ? (
+                <Pause className="h-4 w-4" />
+              ) : (
+                <Play className="h-4 w-4" />
+              )}
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={handleNext}
+            >
+              <SkipForward className="h-4 w-4" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setIsMuted(!isMuted)}
+            >
+              {isMuted ? (
+                <VolumeX className="h-4 w-4" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
+            </Button>
+
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                {isExpanded ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </Button>
+            </CollapsibleTrigger>
+          </div>
+        </div>
+
+        {/* Expanded Content */}
+        <CollapsibleContent>
+          <div className="px-3 pb-3 space-y-3 border-t border-border/30 pt-3">
+            {/* Volume Slider */}
+            <div className="flex items-center gap-3">
+              <Volume2 className="h-4 w-4 text-muted-foreground" />
+              <Slider
+                value={[volume]}
+                onValueChange={([v]) => setVolume(v)}
+                max={100}
+                step={1}
+                className="flex-1"
+              />
+              <span className="text-xs text-muted-foreground w-8">{volume}%</span>
+            </div>
+
+            {/* Playlist Selection */}
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground font-medium">Playlists</p>
+              <div className="grid grid-cols-2 gap-2">
+                {(Object.keys(KPOP_PLAYLISTS) as PlaylistKey[]).map((key) => (
+                  <button
+                    key={key}
+                    onClick={() => handlePlaylistChange(key)}
+                    className={`flex items-center gap-2 p-2 rounded-lg text-left text-sm transition-colors ${
+                      currentPlaylist === key
+                        ? 'bg-primary/20 text-primary'
+                        : 'bg-muted/30 hover:bg-muted/50'
+                    }`}
+                  >
+                    <span>{KPOP_PLAYLISTS[key].icon}</span>
+                    <span className="truncate">{KPOP_PLAYLISTS[key].name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Track List */}
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground font-medium">Tracks</p>
+              <div className="space-y-1 max-h-32 overflow-y-auto">
+                {playlist.videos.map((video, idx) => (
+                  <button
+                    key={video.id}
+                    onClick={() => {
+                      setCurrentVideoIndex(idx);
+                      setIsPlaying(true);
+                    }}
+                    className={`w-full flex items-center gap-2 p-2 rounded-lg text-left text-sm transition-colors ${
+                      currentVideoIndex === idx
+                        ? 'bg-primary/20 text-primary'
+                        : 'hover:bg-muted/30'
+                    }`}
+                  >
+                    {currentVideoIndex === idx && isPlaying ? (
+                      <Music className="h-3 w-3 animate-pulse" />
+                    ) : (
+                      <Play className="h-3 w-3" />
+                    )}
+                    <span className="truncate">{video.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
+  );
+};
