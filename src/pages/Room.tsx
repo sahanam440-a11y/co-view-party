@@ -16,6 +16,7 @@ import { VoiceChat } from '@/components/VoiceChat';
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
+import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
 import { CycleCompletionToast } from '@/components/pomodoro/CycleCompletionToast';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -263,16 +264,19 @@ const Room = () => {
           <div className="flex flex-col gap-4">
             {/* Pomodoro Timer for Focus rooms */}
             {isPomodoroRoom && pomodoroSession && (
-              <PomodoroTimer
-                focusDuration={pomodoroSession.focus_duration}
-                breakDuration={pomodoroSession.break_duration}
-                mode={pomodoroMode}
-                startedAt={pomodoroSession.started_at ? new Date(pomodoroSession.started_at) : null}
-                cyclesCompleted={pomodoroSession.cycles_completed}
-                onModeChange={updateMode}
-                onCycleComplete={completeCycle}
-                onSettingsChange={updateSettings}
-              />
+              <>
+                <PomodoroTimer
+                  focusDuration={pomodoroSession.focus_duration}
+                  breakDuration={pomodoroSession.break_duration}
+                  mode={pomodoroMode}
+                  startedAt={pomodoroSession.started_at ? new Date(pomodoroSession.started_at) : null}
+                  cyclesCompleted={pomodoroSession.cycles_completed}
+                  onModeChange={updateMode}
+                  onCycleComplete={completeCycle}
+                  onSettingsChange={updateSettings}
+                />
+                <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
+              </>
             )}
 
             {/* Sticky Video Player - only video, not controls */}
@@ -334,16 +338,19 @@ const Room = () => {
             <div className="w-96 flex flex-col gap-4 overflow-y-auto">
               {/* Pomodoro Timer for Focus rooms */}
               {isPomodoroRoom && pomodoroSession && (
-                <PomodoroTimer
-                  focusDuration={pomodoroSession.focus_duration}
-                  breakDuration={pomodoroSession.break_duration}
-                  mode={pomodoroMode}
-                  startedAt={pomodoroSession.started_at ? new Date(pomodoroSession.started_at) : null}
-                  cyclesCompleted={pomodoroSession.cycles_completed}
-                  onModeChange={updateMode}
-                  onCycleComplete={completeCycle}
-                  onSettingsChange={updateSettings}
-                />
+                <>
+                  <PomodoroTimer
+                    focusDuration={pomodoroSession.focus_duration}
+                    breakDuration={pomodoroSession.break_duration}
+                    mode={pomodoroMode}
+                    startedAt={pomodoroSession.started_at ? new Date(pomodoroSession.started_at) : null}
+                    cyclesCompleted={pomodoroSession.cycles_completed}
+                    onModeChange={updateMode}
+                    onCycleComplete={completeCycle}
+                    onSettingsChange={updateSettings}
+                  />
+                  <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
+                </>
               )}
 
               {/* Voice Chat */}
