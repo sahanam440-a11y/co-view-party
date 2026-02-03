@@ -75,6 +75,38 @@ const MUSIC_PLAYLISTS = {
       { id: 'V9G76zYFFi0', title: 'Attack on Titan Piano' },
     ],
   },
+  'sleep-ambient': {
+    name: 'Sleep Ambient',
+    icon: '😴',
+    videos: [
+      { id: 'jfKfPfyJRdk', title: 'Lofi Sleep Music' },
+      { id: '1ZYbU82GVz4', title: 'Sleep Piano & Rain' },
+      { id: 'sDLBIEAUNrk', title: 'Deep Sleep Piano' },
+      { id: 'hlWiI4xVXKY', title: '8 Hours Sleep Music' },
+      { id: 'aXItOY0sLRY', title: 'Soft Piano for Sleep' },
+    ],
+  },
+  'meditation': {
+    name: 'Meditation',
+    icon: '🧘',
+    videos: [
+      { id: '1ZYbU82GVz4', title: 'Meditation Piano' },
+      { id: 'FjHGZj2IjBk', title: 'Zen Garden Music' },
+      { id: 'lFcSrYw-ARY', title: 'Calm Mind Piano' },
+      { id: '0d7bj7cjdVw', title: 'Peaceful Meditation' },
+    ],
+  },
+  'rain-sounds': {
+    name: 'Rain + Piano',
+    icon: '🌧️',
+    videos: [
+      { id: 'q76bMs-NwRk', title: 'Rain on Window Piano' },
+      { id: 'mPZkdNFkNps', title: 'Thunderstorm & Piano' },
+      { id: 'yIQd2Ya0Ziw', title: 'Gentle Rain Piano' },
+      { id: 'nMfPqeZjc2c', title: 'Cozy Rain Ambience' },
+      { id: 'HSOtku1j600', title: 'Relaxing Rain Music' },
+    ],
+  },
 };
 
 type PlaylistKey = keyof typeof MUSIC_PLAYLISTS;
