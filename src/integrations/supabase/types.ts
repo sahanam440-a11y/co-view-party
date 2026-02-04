@@ -17,28 +17,34 @@ export type Database = {
       chat_messages: {
         Row: {
           created_at: string
+          deleted_at: string | null
           id: string
           is_reaction: boolean
           message: string
           room_id: string
+          session_id: string | null
           user_color: string
           user_name: string
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_reaction?: boolean
           message: string
           room_id: string
+          session_id?: string | null
           user_color?: string
           user_name: string
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_reaction?: boolean
           message?: string
           room_id?: string
+          session_id?: string | null
           user_color?: string
           user_name?: string
         }

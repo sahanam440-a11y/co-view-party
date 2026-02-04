@@ -5,12 +5,17 @@ import { Input } from '@/components/ui/input';
 import { SwipeableMessage } from './SwipeableMessage';
 import type { Database } from '@/integrations/supabase/types';
 
-type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
+type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
+  deleted_at?: string | null;
+  session_id?: string | null;
+};
 
 interface ChatPanelProps {
   messages: ChatMessage[];
   onSendMessage: (message: string, isReaction?: boolean) => void;
+  onDeleteMessage?: (messageId: string) => void;
   userName: string;
+  sessionId?: string;
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
@@ -29,7 +34,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, sessionId }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -116,9 +121,10 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
       >
         <div className="space-y-3">
           {messages.map((msg) => {
-            const isOwnMessage = msg.user_name === userName;
+            const isOwnMessage = sessionId ? msg.session_id === sessionId : msg.user_name === userName;
             const replyTo = getReplyTo(msg);
             const cleanMessage = getCleanMessage(msg);
+            const isDeleted = !!msg.deleted_at;
             
             // Create a modified message object with clean text for display
             const displayMsg = { ...msg, message: cleanMessage };
@@ -126,9 +132,9 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
             return (
               <div
                 key={msg.id}
-                className={`${msg.is_reaction ? 'text-center' : ''}`}
+                className={`${msg.is_reaction && !isDeleted ? 'text-center' : ''}`}
               >
-                {msg.is_reaction ? (
+                {msg.is_reaction && !isDeleted ? (
                   <div className="inline-block">
                     <span className="text-2xl">{msg.message}</span>
                     <span className="text-xs text-muted-foreground ml-1" style={{ color: msg.user_color }}>
@@ -140,8 +146,10 @@ export const ChatPanel = ({ messages, onSendMessage, userName }: ChatPanelProps)
                     message={displayMsg}
                     isOwnMessage={isOwnMessage}
                     onReply={handleReply}
+                    onDelete={isOwnMessage ? onDeleteMessage : undefined}
                     replyTo={replyTo}
                     formatTime={formatTime}
+                    isDeleted={isDeleted}
                   />
                 )}
               </div>

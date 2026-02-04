@@ -47,8 +47,10 @@ const Room = () => {
     isHost,
     loading,
     error,
+    sessionId: roomSessionId,
     updatePlayback,
     sendMessage,
+    deleteMessage,
     addToPlaylist,
     removeFromPlaylist,
   } = useRoom(code || '', sessionId, userName, userColor);
@@ -311,7 +313,7 @@ const Room = () => {
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
             <div className="h-[480px] flex-shrink-0">
-              <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
+              <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
             </div>
           </div>
         ) : (
@@ -368,7 +370,7 @@ const Room = () => {
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} userName={userName} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
               </div>
             </div>
           </div>
