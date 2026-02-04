@@ -69,11 +69,19 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPiP, setIsPiP] = useState(false);
   const [pipPosition, setPipPosition] = useState({ x: 16, y: 16 });
+  const [pipSize, setPipSize] = useState({ width: 320, height: 280 });
   const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState<string | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0, width: 0, height: 0, posX: 0, posY: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
   const pipRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+
+  const MIN_PIP_WIDTH = isMobile ? 140 : 240;
+  const MAX_PIP_WIDTH = isMobile ? 280 : 480;
+  const MIN_PIP_HEIGHT = isMobile ? 120 : 200;
+  const MAX_PIP_HEIGHT = isMobile ? 240 : 400;
 
   const {
     isConnected,
@@ -147,7 +155,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
 
   // PiP drag handlers
   const handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!pipRef.current) return;
+    if (!pipRef.current || isResizing) return;
     setIsDragging(true);
     
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
@@ -160,38 +168,91 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     });
   };
 
-  useEffect(() => {
-    if (!isDragging) return;
+  // PiP resize handlers
+  const handleResizeStart = (corner: string) => (e: React.MouseEvent | React.TouchEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setIsResizing(corner);
+    
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    
+    setResizeStart({
+      x: clientX,
+      y: clientY,
+      width: pipSize.width,
+      height: pipSize.height,
+      posX: pipPosition.x,
+      posY: pipPosition.y,
+    });
+  };
 
-    const handleDragMove = (e: MouseEvent | TouchEvent) => {
+  useEffect(() => {
+    if (!isDragging && !isResizing) return;
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
       const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
       const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-      
-      const pipWidth = isMobile ? 160 : 320;
-      const pipHeight = isMobile ? 120 : 240;
-      
-      const newX = Math.max(8, Math.min(window.innerWidth - pipWidth - 8, clientX - dragOffset.x));
-      const newY = Math.max(8, Math.min(window.innerHeight - pipHeight - 8, clientY - dragOffset.y));
-      
-      setPipPosition({ x: newX, y: newY });
+
+      if (isDragging) {
+        const newX = Math.max(8, Math.min(window.innerWidth - pipSize.width - 8, clientX - dragOffset.x));
+        const newY = Math.max(8, Math.min(window.innerHeight - pipSize.height - 8, clientY - dragOffset.y));
+        setPipPosition({ x: newX, y: newY });
+      }
+
+      if (isResizing) {
+        const deltaX = clientX - resizeStart.x;
+        const deltaY = clientY - resizeStart.y;
+
+        let newWidth = resizeStart.width;
+        let newHeight = resizeStart.height;
+        let newX = resizeStart.posX;
+        let newY = resizeStart.posY;
+
+        // Handle different corners
+        if (isResizing.includes('e')) {
+          newWidth = Math.max(MIN_PIP_WIDTH, Math.min(MAX_PIP_WIDTH, resizeStart.width + deltaX));
+        }
+        if (isResizing.includes('w')) {
+          const widthChange = Math.max(MIN_PIP_WIDTH, Math.min(MAX_PIP_WIDTH, resizeStart.width - deltaX)) - resizeStart.width;
+          newWidth = resizeStart.width + widthChange;
+          newX = resizeStart.posX - widthChange;
+        }
+        if (isResizing.includes('s')) {
+          newHeight = Math.max(MIN_PIP_HEIGHT, Math.min(MAX_PIP_HEIGHT, resizeStart.height + deltaY));
+        }
+        if (isResizing.includes('n')) {
+          const heightChange = Math.max(MIN_PIP_HEIGHT, Math.min(MAX_PIP_HEIGHT, resizeStart.height - deltaY)) - resizeStart.height;
+          newHeight = resizeStart.height + heightChange;
+          newY = resizeStart.posY - heightChange;
+        }
+
+        // Keep within bounds
+        newX = Math.max(8, Math.min(window.innerWidth - newWidth - 8, newX));
+        newY = Math.max(8, Math.min(window.innerHeight - newHeight - 8, newY));
+
+        setPipSize({ width: newWidth, height: newHeight });
+        setPipPosition({ x: newX, y: newY });
+      }
     };
 
-    const handleDragEnd = () => {
+    const handleEnd = () => {
       setIsDragging(false);
+      setIsResizing(null);
     };
 
-    document.addEventListener('mousemove', handleDragMove);
-    document.addEventListener('mouseup', handleDragEnd);
-    document.addEventListener('touchmove', handleDragMove);
-    document.addEventListener('touchend', handleDragEnd);
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('mouseup', handleEnd);
+    document.addEventListener('touchmove', handleMove);
+    document.addEventListener('touchend', handleEnd);
 
     return () => {
-      document.removeEventListener('mousemove', handleDragMove);
-      document.removeEventListener('mouseup', handleDragEnd);
-      document.removeEventListener('touchmove', handleDragMove);
-      document.removeEventListener('touchend', handleDragEnd);
+      document.removeEventListener('mousemove', handleMove);
+      document.removeEventListener('mouseup', handleEnd);
+      document.removeEventListener('touchmove', handleMove);
+      document.removeEventListener('touchend', handleEnd);
     };
-  }, [isDragging, dragOffset, isMobile]);
+  }, [isDragging, isResizing, dragOffset, resizeStart, pipSize, MIN_PIP_WIDTH, MAX_PIP_WIDTH, MIN_PIP_HEIGHT, MAX_PIP_HEIGHT]);
 
   const handleToggleCall = async () => {
     if (isConnected) {
@@ -259,18 +320,74 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           className={cn(
             'fixed z-50 rounded-xl overflow-hidden shadow-2xl border border-border/50',
             'bg-gradient-to-br from-card to-card/90 backdrop-blur-xl',
-            isDragging ? 'cursor-grabbing scale-[1.02]' : 'cursor-grab',
-            'transition-shadow duration-200'
+            (isDragging || isResizing) && 'transition-none',
+            !isDragging && !isResizing && 'transition-shadow duration-200'
           )}
           style={{
             left: pipPosition.x,
             top: pipPosition.y,
-            width: isMobile ? 160 : 320,
+            width: pipSize.width,
+            height: pipSize.height,
           }}
         >
+          {/* Resize handles */}
+          {/* Corners */}
+          <div
+            className="absolute top-0 left-0 w-4 h-4 cursor-nw-resize z-10 group"
+            onMouseDown={handleResizeStart('nw')}
+            onTouchStart={handleResizeStart('nw')}
+          >
+            <div className="absolute top-1 left-1 w-2 h-2 rounded-full bg-primary/0 group-hover:bg-primary/60 transition-colors" />
+          </div>
+          <div
+            className="absolute top-0 right-0 w-4 h-4 cursor-ne-resize z-10 group"
+            onMouseDown={handleResizeStart('ne')}
+            onTouchStart={handleResizeStart('ne')}
+          >
+            <div className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary/0 group-hover:bg-primary/60 transition-colors" />
+          </div>
+          <div
+            className="absolute bottom-0 left-0 w-4 h-4 cursor-sw-resize z-10 group"
+            onMouseDown={handleResizeStart('sw')}
+            onTouchStart={handleResizeStart('sw')}
+          >
+            <div className="absolute bottom-1 left-1 w-2 h-2 rounded-full bg-primary/0 group-hover:bg-primary/60 transition-colors" />
+          </div>
+          <div
+            className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-10 group"
+            onMouseDown={handleResizeStart('se')}
+            onTouchStart={handleResizeStart('se')}
+          >
+            <div className="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-primary/0 group-hover:bg-primary/60 transition-colors" />
+          </div>
+          {/* Edges */}
+          <div
+            className="absolute top-0 left-4 right-4 h-2 cursor-n-resize z-10"
+            onMouseDown={handleResizeStart('n')}
+            onTouchStart={handleResizeStart('n')}
+          />
+          <div
+            className="absolute bottom-0 left-4 right-4 h-2 cursor-s-resize z-10"
+            onMouseDown={handleResizeStart('s')}
+            onTouchStart={handleResizeStart('s')}
+          />
+          <div
+            className="absolute left-0 top-4 bottom-4 w-2 cursor-w-resize z-10"
+            onMouseDown={handleResizeStart('w')}
+            onTouchStart={handleResizeStart('w')}
+          />
+          <div
+            className="absolute right-0 top-4 bottom-4 w-2 cursor-e-resize z-10"
+            onMouseDown={handleResizeStart('e')}
+            onTouchStart={handleResizeStart('e')}
+          />
+
           {/* Drag handle */}
           <div
-            className="flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm cursor-grab active:cursor-grabbing"
+            className={cn(
+              "flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm",
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            )}
             onMouseDown={handleDragStart}
             onTouchStart={handleDragStart}
           >
@@ -301,11 +418,11 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             </div>
           </div>
 
-          {/* Video grid - compact */}
-          <div className={cn(
-            'p-1.5',
-            isMobile ? 'h-[90px]' : 'h-[180px]'
-          )}>
+          {/* Video grid - flexible height */}
+          <div 
+            className="p-1.5 flex-1"
+            style={{ height: `calc(100% - 80px)` }}
+          >
             <div className={cn(
               'grid gap-1 h-full w-full',
               participants.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
