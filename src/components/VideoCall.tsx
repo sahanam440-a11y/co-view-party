@@ -30,6 +30,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const pipRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
   const pinchStartRef = useRef<{ distance: number; zoom: number } | null>(null);
+  const lastScreenShareErrorToastRef = useRef<string | null>(null);
   const isMobile = useIsMobile();
 
   const MIN_ZOOM = 1;
@@ -55,6 +56,26 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     userName,
     sessionId,
   });
+
+  // Surface screen-share failures while connected (mobile often fails even if getDisplayMedia exists)
+  useEffect(() => {
+    if (!isConnected) return;
+
+    if (!error) {
+      lastScreenShareErrorToastRef.current = null;
+      return;
+    }
+
+    const isScreenShareError = /screen\s*sharing|screen\s*share|getdisplaymedia|permission denied/i.test(error);
+    if (!isScreenShareError) return;
+
+    if (lastScreenShareErrorToastRef.current === error) return;
+    lastScreenShareErrorToastRef.current = error;
+
+    toast.error("Can't start screen sharing", {
+      description: error,
+    });
+  }, [error, isConnected]);
 
   // Handle screen share with toast for unsupported devices
   const handleScreenShare = useCallback(() => {
@@ -284,19 +305,26 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     active, 
     danger, 
     icon: Icon,
-    size = 'default'
+    size = 'default',
+    disabled = false,
   }: { 
     onClick: () => void; 
     active?: boolean; 
     danger?: boolean;
     icon: React.ElementType;
     size?: 'default' | 'large';
+    disabled?: boolean;
   }) => (
     <button
-      onClick={onClick}
+      type="button"
+      disabled={disabled}
+      onClick={() => {
+        if (!disabled) onClick();
+      }}
       className={cn(
         'flex flex-col items-center justify-center rounded-full transition-all',
         size === 'large' ? 'w-16 h-16' : 'w-14 h-14',
+        disabled && 'opacity-50 cursor-not-allowed',
         danger 
           ? 'bg-red-500 hover:bg-red-600 text-white'
           : active 
@@ -517,6 +545,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               onClick={handleScreenShare}
               active={isScreenSharing}
               icon={isScreenSharing ? MonitorOff : Monitor}
+              disabled={!isScreenShareSupported}
             />
             <ControlButton
               onClick={handleToggleCall}
@@ -709,6 +738,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                 ? 'bg-primary text-primary-foreground' 
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
             )}
+            disabled={!isScreenShareSupported}
           >
             {isScreenSharing ? <MonitorOff className="h-5 w-5" /> : <Monitor className="h-5 w-5" />}
           </button>

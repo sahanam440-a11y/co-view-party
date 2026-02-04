@@ -290,6 +290,9 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
   const toggleScreenShare = useCallback(async () => {
     if (!roomRef.current?.localParticipant) return;
 
+    // Clear any previous error so the UI can surface the latest attempt cleanly
+    setError(null);
+
     // Check if screen sharing is supported
     if (!isScreenShareSupported()) {
       setError('Screen sharing is not supported on this device/browser');
