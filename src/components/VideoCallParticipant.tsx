@@ -7,15 +7,19 @@ import type { VideoParticipant, NetworkQuality } from '@/hooks/useVideoCall';
 interface VideoCallParticipantProps {
   participant: VideoParticipant;
   isCurrentUser: boolean;
-  isLarge?: boolean;
+  isSpotlight?: boolean;
+  isThumbnail?: boolean;
   showScreenShare?: boolean;
+  onClick?: () => void;
 }
 
 export const VideoCallParticipant = ({ 
   participant, 
   isCurrentUser,
-  isLarge = false,
-  showScreenShare = false
+  isSpotlight = false,
+  isThumbnail = false,
+  showScreenShare = false,
+  onClick,
 }: VideoCallParticipantProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const screenRef = useRef<HTMLVideoElement>(null);
@@ -71,54 +75,89 @@ export const VideoCallParticipant = ({
     }
   };
 
-  // If showing screen share and participant is sharing
+  // Screen share view
   if (showScreenShare && participant.isScreenSharing && participant.screenTrack) {
     return (
       <div 
         className={cn(
-          'relative overflow-hidden bg-gradient-to-br from-muted/80 to-muted/40 backdrop-blur-sm transition-all duration-300 h-full w-full',
-          'ring-2 ring-primary ring-offset-2 ring-offset-background',
-          isLarge ? 'rounded-2xl' : 'rounded-xl'
+          'relative overflow-hidden bg-black h-full w-full',
+          isSpotlight ? 'rounded-none' : 'rounded-2xl'
         )}
+        onClick={onClick}
       >
-        {/* Screen share video */}
         <video
           ref={screenRef}
           autoPlay
           playsInline
           muted
-          className="absolute inset-0 w-full h-full object-contain bg-black"
+          className="absolute inset-0 w-full h-full object-contain"
         />
 
         {/* Screen share badge */}
-        <div className="absolute top-3 left-3 flex items-center gap-2 bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-full text-sm font-medium shadow-lg">
+        <div className="absolute top-4 left-4 flex items-center gap-2 bg-primary text-primary-foreground px-3 py-1.5 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm">
           <Monitor className="h-4 w-4" />
           <span>{isCurrentUser ? 'Your screen' : `${participant.name}'s screen`}</span>
-        </div>
-
-        {/* Gradient overlay */}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-
-        {/* Name bar */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between">
-          <span className="font-medium text-white text-sm drop-shadow-md">
-            {participant.name}
-            {isCurrentUser && <span className="ml-1 text-white/70 font-normal">(You)</span>}
-          </span>
         </div>
       </div>
     );
   }
 
+  // Thumbnail view (small, minimal info)
+  if (isThumbnail) {
+    return (
+      <div 
+        className={cn(
+          'relative overflow-hidden bg-muted/90 h-full w-full rounded-xl cursor-pointer transition-all duration-200',
+          'hover:ring-2 hover:ring-primary hover:scale-[1.02]',
+          participant.isSpeaking && 'ring-2 ring-primary'
+        )}
+        onClick={onClick}
+      >
+        {participant.isVideoEnabled ? (
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted={isCurrentUser}
+            className={cn(
+              'absolute inset-0 w-full h-full object-cover',
+              isCurrentUser && 'scale-x-[-1]'
+            )}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-muted to-muted/80">
+            <div className="w-10 h-10 flex items-center justify-center font-bold text-lg text-primary-foreground bg-primary rounded-full">
+              {participant.name.charAt(0).toUpperCase()}
+            </div>
+          </div>
+        )}
+
+        {/* Minimal overlay */}
+        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/80 to-transparent" />
+        
+        <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between">
+          <span className="text-[10px] font-medium text-white truncate">
+            {isCurrentUser ? 'You' : participant.name.split(' ')[0]}
+          </span>
+          {participant.isMuted && (
+            <div className="w-4 h-4 flex items-center justify-center rounded-full bg-red-500/90">
+              <MicOff className="h-2.5 w-2.5 text-white" />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Spotlight/Main view
   return (
     <div 
       className={cn(
-        'relative overflow-hidden bg-gradient-to-br from-muted/80 to-muted/40 backdrop-blur-sm transition-all duration-300 h-full w-full',
-        participant.isSpeaking 
-          ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' 
-          : 'ring-1 ring-border/30',
-        isLarge ? 'rounded-2xl' : 'rounded-xl'
+        'relative overflow-hidden h-full w-full transition-all duration-300',
+        isSpotlight ? 'bg-black rounded-none' : 'bg-muted/90 rounded-2xl cursor-pointer hover:ring-2 hover:ring-primary/50',
+        participant.isSpeaking && !isSpotlight && 'ring-2 ring-primary'
       )}
+      onClick={onClick}
     >
       {/* Video */}
       {participant.isVideoEnabled ? (
@@ -128,18 +167,17 @@ export const VideoCallParticipant = ({
           playsInline
           muted={isCurrentUser}
           className={cn(
-            'absolute inset-0 w-full h-full object-cover',
-            isCurrentUser && 'scale-x-[-1]' // Mirror local video
+            'absolute inset-0 w-full h-full',
+            isSpotlight ? 'object-contain' : 'object-cover',
+            isCurrentUser && 'scale-x-[-1]'
           )}
         />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-muted via-muted/90 to-muted/80">
           <div 
             className={cn(
-              'flex items-center justify-center font-bold text-primary-foreground bg-gradient-to-br from-primary to-primary/80 shadow-lg',
-              isLarge 
-                ? 'w-24 h-24 text-4xl rounded-3xl' 
-                : 'w-14 h-14 text-xl rounded-2xl'
+              'flex items-center justify-center font-bold text-primary-foreground bg-gradient-to-br from-primary to-primary/80 shadow-2xl',
+              isSpotlight ? 'w-32 h-32 text-5xl rounded-full' : 'w-20 h-20 text-3xl rounded-full'
             )}
           >
             {participant.name.charAt(0).toUpperCase()}
@@ -147,80 +185,89 @@ export const VideoCallParticipant = ({
         </div>
       )}
 
-      {/* Gradient overlay for text visibility */}
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/30 to-transparent pointer-events-none" />
+      {/* Top gradient for badges */}
+      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+
+      {/* Bottom gradient for info */}
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/40 to-transparent pointer-events-none" />
 
       {/* Screen sharing indicator */}
       {participant.isScreenSharing && !showScreenShare && (
-        <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-primary/90 text-primary-foreground px-2 py-1 rounded-md text-xs font-medium">
-          <Monitor className="h-3 w-3" />
+        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-primary text-primary-foreground px-2.5 py-1 rounded-full text-xs font-medium shadow-lg">
+          <Monitor className="h-3.5 w-3.5" />
           <span>Sharing</span>
         </div>
       )}
 
-      {/* Name and status bar */}
-      <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between">
-        <div className="flex items-center gap-2 min-w-0">
+      {/* Network quality - top right */}
+      <div className={cn(
+        'absolute top-3 right-3 flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-sm',
+        isSpotlight ? 'bg-black/40' : 'bg-black/30'
+      )}>
+        <div className={getQualityColor(participant.connectionQuality)}>
+          {participant.connectionQuality === 'poor' ? (
+            <WifiOff className="h-3.5 w-3.5" />
+          ) : (
+            <Wifi className="h-3.5 w-3.5" />
+          )}
+        </div>
+      </div>
+
+      {/* Bottom info bar */}
+      <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between">
+        <div className="flex items-center gap-3 min-w-0">
           <span className={cn(
-            'font-medium text-white truncate drop-shadow-md',
-            isLarge ? 'text-base' : 'text-sm'
+            'font-semibold text-white drop-shadow-lg truncate',
+            isSpotlight ? 'text-lg' : 'text-base'
           )}>
             {participant.name}
             {isCurrentUser && (
-              <span className="ml-1 text-white/70 font-normal">(You)</span>
+              <span className="ml-2 text-white/70 font-normal text-sm">(You)</span>
             )}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Network quality */}
-          <div className={cn(
-            'flex items-center justify-center',
-            getQualityColor(participant.connectionQuality)
-          )}>
-            {participant.connectionQuality === 'poor' ? (
-              <WifiOff className={isLarge ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
-            ) : (
-              <Wifi className={isLarge ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
-            )}
-          </div>
-
+        <div className="flex items-center gap-2">
           {/* Mute indicator */}
           <div className={cn(
-            'flex items-center justify-center rounded-full transition-all',
-            isLarge ? 'h-8 w-8' : 'h-6 w-6',
+            'flex items-center justify-center rounded-full transition-all shadow-lg',
+            isSpotlight ? 'h-10 w-10' : 'h-8 w-8',
             participant.isMuted 
-              ? 'bg-red-500/90' 
+              ? 'bg-red-500' 
               : participant.isSpeaking 
                 ? 'bg-primary animate-pulse' 
                 : 'bg-white/20 backdrop-blur-sm'
           )}>
             {participant.isMuted ? (
-              <MicOff className={cn('text-white', isLarge ? 'h-4 w-4' : 'h-3 w-3')} />
+              <MicOff className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             ) : (
-              <Mic className={cn('text-white', isLarge ? 'h-4 w-4' : 'h-3 w-3')} />
+              <Mic className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             )}
           </div>
 
           {/* Video off indicator */}
           {!participant.isVideoEnabled && (
             <div className={cn(
-              'flex items-center justify-center rounded-full bg-white/20 backdrop-blur-sm',
-              isLarge ? 'h-8 w-8' : 'h-6 w-6'
+              'flex items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shadow-lg',
+              isSpotlight ? 'h-10 w-10' : 'h-8 w-8'
             )}>
-              <VideoOff className={cn('text-white', isLarge ? 'h-4 w-4' : 'h-3 w-3')} />
+              <VideoOff className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             </div>
           )}
         </div>
       </div>
 
-      {/* Speaking indicator glow effect */}
+      {/* Speaking glow effect */}
       {participant.isSpeaking && (
         <div className="absolute inset-0 pointer-events-none">
           <div className={cn(
-            'absolute inset-0 border-2 border-primary animate-pulse',
-            isLarge ? 'rounded-2xl' : 'rounded-xl'
-          )} />
+            'absolute inset-0 border-[3px] border-primary',
+            isSpotlight ? 'rounded-none' : 'rounded-2xl'
+          )} 
+          style={{ 
+            boxShadow: '0 0 20px rgba(var(--primary), 0.4), inset 0 0 20px rgba(var(--primary), 0.1)' 
+          }}
+          />
         </div>
       )}
     </div>
