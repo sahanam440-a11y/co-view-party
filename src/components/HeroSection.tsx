@@ -6,12 +6,14 @@ export const HeroSection = () => {
     <div className="relative w-full overflow-hidden">
       {/* Hero slideshow with overlay */}
       <div className="relative h-[60vh] md:h-[70vh] lg:h-[85vh] w-full">
-        <HeroSlideshow interval={2000} />
+        <HeroSlideshow interval={3000} />
+        
+        {/* Strong dark overlay for text visibility */}
+        <div className="absolute inset-0 bg-background/50" />
         
         {/* Multi-layer gradient overlays for depth */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-transparent to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-background/30 via-transparent to-background/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-transparent" />
         
         {/* Animated ambient glow orbs */}
         <div className="absolute top-1/4 left-1/6 w-48 h-48 bg-primary/20 rounded-full blur-[80px] animate-pulse" style={{ animationDuration: '4s' }} />
@@ -55,15 +57,15 @@ export const HeroSection = () => {
             className="text-5xl md:text-7xl lg:text-8xl font-bold text-center mb-6 animate-fade-in-up leading-tight"
             style={{ animationDelay: '100ms' }}
           >
-            <span className="block text-foreground drop-shadow-lg">Watch & Listen</span>
-            <span className="block bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent drop-shadow-lg">
+            <span className="block text-foreground [text-shadow:_0_2px_20px_rgba(0,0,0,0.8)]">Watch & Listen</span>
+            <span className="block bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent [text-shadow:_0_2px_20px_rgba(0,0,0,0.5)]">
               Together
             </span>
           </h1>
           
           {/* Subheading with better typography */}
           <p 
-            className="text-lg md:text-xl lg:text-2xl text-foreground/80 text-center max-w-3xl mx-auto animate-fade-in-up leading-relaxed font-light"
+            className="text-lg md:text-xl lg:text-2xl text-foreground text-center max-w-3xl mx-auto animate-fade-in-up leading-relaxed font-light [text-shadow:_0_2px_10px_rgba(0,0,0,0.6)]"
             style={{ animationDelay: '200ms' }}
           >
             Create a room, invite your friends, and enjoy synchronized videos & music 
