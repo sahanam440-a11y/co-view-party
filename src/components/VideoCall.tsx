@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   Mic, MicOff, Video, VideoOff, Phone, PhoneOff, 
   Maximize2, Minimize2, AlertCircle, Users, Monitor, MonitorOff,
-  PictureInPicture2, RotateCcw, ZoomIn, ZoomOut
+  PictureInPicture2, RotateCcw, ZoomIn, ZoomOut, Maximize, Minimize
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVideoCall } from '@/hooks/useVideoCall';
@@ -26,6 +26,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [zoomLevel, setZoomLevel] = useState(1);
   const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 });
+  const [screenShareFitMode, setScreenShareFitMode] = useState<'fit' | 'fill'>('fit');
   const containerRef = useRef<HTMLDivElement>(null);
   const pipRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
@@ -227,6 +228,21 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const resetZoom = useCallback(() => {
     setZoomLevel(1);
     setZoomPosition({ x: 0, y: 0 });
+  }, []);
+
+  // Quick zoom presets
+  const zoomPresets = [1, 1.5, 2, 3];
+  
+  const setZoomPreset = useCallback((level: number) => {
+    setZoomLevel(level);
+    if (level === 1) {
+      setZoomPosition({ x: 0, y: 0 });
+    }
+  }, []);
+
+  // Toggle fit/fill mode for screen share
+  const toggleScreenShareFitMode = useCallback(() => {
+    setScreenShareFitMode(prev => prev === 'fit' ? 'fill' : 'fit');
   }, []);
 
   // Pinch to zoom for mobile
@@ -473,6 +489,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               isCurrentUser={spotlightParticipant.identity === sessionId}
               isSpotlight
               showScreenShare={spotlightParticipant.isScreenSharing}
+              screenShareFitMode={screenShareFitMode}
             />
           ) : otherParticipants.length > 0 ? (
             // Show first other participant as main
@@ -489,6 +506,45 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               isSpotlight
             />
           ) : null}
+
+          {/* Fit/Fill toggle for fullscreen screen share */}
+          {screenSharingParticipant && isMobile && (
+            <div className="absolute top-4 right-4 flex flex-col gap-2">
+              <button
+                onClick={toggleScreenShareFitMode}
+                className="h-10 px-3 rounded-full flex items-center justify-center gap-2 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors text-sm font-medium"
+              >
+                {screenShareFitMode === 'fit' ? (
+                  <>
+                    <Maximize className="h-4 w-4" />
+                    <span>Fill</span>
+                  </>
+                ) : (
+                  <>
+                    <Minimize className="h-4 w-4" />
+                    <span>Fit</span>
+                  </>
+                )}
+              </button>
+              {/* Quick zoom presets */}
+              <div className="flex gap-1 justify-center">
+                {zoomPresets.map((preset) => (
+                  <button
+                    key={preset}
+                    onClick={() => setZoomPreset(preset)}
+                    className={cn(
+                      'w-9 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-colors',
+                      zoomLevel === preset 
+                        ? 'bg-primary text-primary-foreground' 
+                        : 'bg-black/50 backdrop-blur-sm text-white hover:bg-black/70'
+                    )}
+                  >
+                    {preset}x
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Thumbnails strip */}
           {participants.length > 1 && (
@@ -595,6 +651,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               participant={spotlightParticipant}
               isCurrentUser={spotlightParticipant.identity === sessionId}
               showScreenShare={spotlightParticipant.isScreenSharing}
+              screenShareFitMode={screenShareFitMode}
               onClick={() => setSpotlightId(null)}
             />
           ) : participants.length === 1 ? (
@@ -656,6 +713,25 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
 
         {/* Zoom controls */}
         <div className="absolute top-3 right-3 flex items-center gap-1">
+          {/* Fit/Fill toggle - only show when viewing screen share */}
+          {screenSharingParticipant && isMobile && (
+            <button
+              onClick={toggleScreenShareFitMode}
+              className="h-8 px-2 rounded-full flex items-center justify-center gap-1.5 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors text-xs font-medium"
+            >
+              {screenShareFitMode === 'fit' ? (
+                <>
+                  <Maximize className="h-3.5 w-3.5" />
+                  <span>Fill</span>
+                </>
+              ) : (
+                <>
+                  <Minimize className="h-3.5 w-3.5" />
+                  <span>Fit</span>
+                </>
+              )}
+            </button>
+          )}
           {zoomLevel > 1 && (
             <button
               onClick={resetZoom}
@@ -688,6 +764,26 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             <ZoomIn className="h-4 w-4" />
           </button>
         </div>
+
+        {/* Quick zoom presets - show on mobile when viewing screen share */}
+        {screenSharingParticipant && isMobile && (
+          <div className="absolute top-12 right-3 flex flex-col gap-1">
+            {zoomPresets.map((preset) => (
+              <button
+                key={preset}
+                onClick={() => setZoomPreset(preset)}
+                className={cn(
+                  'w-10 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-colors',
+                  zoomLevel === preset 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-black/50 backdrop-blur-sm text-white hover:bg-black/70'
+                )}
+              >
+                {preset}x
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Tap hint for spotlight */}
         {spotlightParticipant && (
