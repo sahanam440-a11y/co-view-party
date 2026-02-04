@@ -145,8 +145,24 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       user_color: userColor,
       message,
       is_reaction: isReaction,
+      session_id: sessionId,
     });
-  }, [room?.id, userName, userColor]);
+  }, [room?.id, userName, userColor, sessionId]);
+
+  // Delete (unsend) message - soft delete
+  const deleteMessage = useCallback(async (messageId: string) => {
+    if (!room?.id || !sessionId) return;
+
+    const { error } = await supabase
+      .from('chat_messages')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', messageId)
+      .eq('session_id', sessionId); // Only allow deleting own messages
+
+    if (error) {
+      console.error('Failed to delete message:', error);
+    }
+  }, [room?.id, sessionId]);
 
   // Add to playlist
   const addToPlaylist = useCallback(async (videoUrl: string, videoTitle: string, videoThumbnail?: string) => {
@@ -222,6 +238,12 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
         setMessages(prev => [...prev, payload.new as ChatMessage]);
       })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
+        // Handle message updates (e.g., soft delete)
+        setMessages(prev => prev.map(msg => 
+          msg.id === (payload.new as ChatMessage).id ? (payload.new as ChatMessage) : msg
+        ));
+      })
       .subscribe();
 
     return () => {
@@ -237,8 +259,10 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     isHost,
     loading,
     error,
+    sessionId,
     updatePlayback,
     sendMessage,
+    deleteMessage,
     addToPlaylist,
     removeFromPlaylist,
   };
