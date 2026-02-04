@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { 
   Mic, MicOff, Video, VideoOff, Phone, PhoneOff, 
   Maximize2, Minimize2, AlertCircle, Wifi, WifiOff,
-  ChevronDown, ChevronUp
+  ChevronDown, ChevronUp, Users
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { useVideoCall, NetworkQuality } from '@/hooks/useVideoCall';
 import { VideoCallParticipant } from '@/components/VideoCallParticipant';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 interface VideoCallProps {
@@ -65,6 +66,8 @@ const NetworkQualityIndicator = ({ quality }: { quality: NetworkQuality }) => {
 export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   const {
     isConnected,
@@ -85,6 +88,54 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     sessionId,
   });
 
+  // Handle fullscreen using native Fullscreen API
+  const toggleFullscreen = async () => {
+    if (!containerRef.current) return;
+
+    if (!isFullscreen) {
+      try {
+        if (containerRef.current.requestFullscreen) {
+          await containerRef.current.requestFullscreen();
+        } else if ((containerRef.current as any).webkitRequestFullscreen) {
+          await (containerRef.current as any).webkitRequestFullscreen();
+        }
+        setIsFullscreen(true);
+      } catch (err) {
+        console.error('Failed to enter fullscreen:', err);
+      }
+    } else {
+      try {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          await (document as any).webkitExitFullscreen();
+        }
+        setIsFullscreen(false);
+      } catch (err) {
+        console.error('Failed to exit fullscreen:', err);
+      }
+    }
+  };
+
+  // Listen for fullscreen changes (including ESC key)
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const isCurrentlyFullscreen = !!(
+        document.fullscreenElement || 
+        (document as any).webkitFullscreenElement
+      );
+      setIsFullscreen(isCurrentlyFullscreen);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
   const handleToggleCall = async () => {
     if (isConnected) {
       await disconnect();
@@ -97,24 +148,64 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const localParticipant = participants.find(p => p.identity === sessionId);
   const remoteParticipants = participants.filter(p => p.identity !== sessionId);
 
+  // Calculate grid layout based on participant count
+  const getGridClasses = () => {
+    const count = participants.length;
+    if (isMobile) {
+      // Mobile: vertical stacking for 1-2, 2x2 for 3-4
+      if (count === 1) return 'grid-cols-1';
+      if (count === 2) return 'grid-cols-1 grid-rows-2';
+      return 'grid-cols-2 grid-rows-2';
+    }
+    // Desktop: horizontal for 1-2, grid for more
+    if (count === 1) return 'grid-cols-1';
+    if (count === 2) return 'grid-cols-2';
+    if (count <= 4) return 'grid-cols-2 grid-rows-2';
+    return 'grid-cols-3 grid-rows-2';
+  };
+
   return (
-    <div className={cn(
-      'bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden transition-all',
-      isFullscreen && 'fixed inset-4 z-50 rounded-2xl'
-    )}>
+    <div 
+      ref={containerRef}
+      className={cn(
+        'rounded-xl overflow-hidden transition-all duration-300',
+        isFullscreen 
+          ? 'bg-background' 
+          : 'bg-gradient-to-br from-card/60 to-card/40 backdrop-blur-xl border border-border/30 shadow-lg'
+      )}
+    >
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Video className="h-5 w-5" />
-          <h3 className="font-semibold">Video Call</h3>
-          {isConnected && (
-            <>
-              <span className="text-xs text-muted-foreground">
-                ({participants.length} in call)
-              </span>
-              <NetworkQualityIndicator quality={networkQuality} />
-            </>
-          )}
+      <div className={cn(
+        'flex items-center justify-between transition-all',
+        isFullscreen 
+          ? 'p-4 bg-background/80 backdrop-blur-sm' 
+          : 'p-3 border-b border-border/30'
+      )}>
+        <div className="flex items-center gap-3">
+          <div className={cn(
+            'flex items-center justify-center rounded-lg',
+            isConnected 
+              ? 'bg-primary/20 text-primary' 
+              : 'bg-muted text-muted-foreground',
+            isFullscreen ? 'h-10 w-10' : 'h-8 w-8'
+          )}>
+            <Video className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
+          </div>
+          <div>
+            <h3 className={cn(
+              'font-semibold',
+              isFullscreen ? 'text-lg' : 'text-sm'
+            )}>
+              Video Call
+            </h3>
+            {isConnected && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Users className="h-3 w-3" />
+                <span>{participants.length} participant{participants.length !== 1 ? 's' : ''}</span>
+                <NetworkQualityIndicator quality={networkQuality} />
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -125,15 +216,19 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant={isVideoEnabled ? 'default' : 'outline'}
+                      variant={isVideoEnabled ? 'default' : 'secondary'}
                       size="icon"
-                      className="h-8 w-8"
+                      className={cn(
+                        'rounded-full transition-all',
+                        isFullscreen ? 'h-12 w-12' : 'h-9 w-9',
+                        isVideoEnabled && 'bg-primary hover:bg-primary/90'
+                      )}
                       onClick={toggleVideo}
                     >
                       {isVideoEnabled ? (
-                        <Video className="h-4 w-4" />
+                        <Video className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
                       ) : (
-                        <VideoOff className="h-4 w-4" />
+                        <VideoOff className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
                       )}
                     </Button>
                   </TooltipTrigger>
@@ -148,15 +243,19 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      variant={isMuted ? 'outline' : 'default'}
+                      variant={isMuted ? 'secondary' : 'default'}
                       size="icon"
-                      className="h-8 w-8"
+                      className={cn(
+                        'rounded-full transition-all',
+                        isFullscreen ? 'h-12 w-12' : 'h-9 w-9',
+                        !isMuted && 'bg-primary hover:bg-primary/90'
+                      )}
                       onClick={toggleMute}
                     >
                       {isMuted ? (
-                        <MicOff className="h-4 w-4" />
+                        <MicOff className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
                       ) : (
-                        <Mic className="h-4 w-4" />
+                        <Mic className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
                       )}
                     </Button>
                   </TooltipTrigger>
@@ -171,13 +270,16 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
-                      onClick={() => setIsFullscreen(!isFullscreen)}
+                      className={cn(
+                        'rounded-full hover:bg-muted/50',
+                        isFullscreen ? 'h-12 w-12' : 'h-9 w-9'
+                      )}
+                      onClick={toggleFullscreen}
                     >
                       {isFullscreen ? (
-                        <Minimize2 className="h-4 w-4" />
+                        <Minimize2 className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
                       ) : (
-                        <Maximize2 className="h-4 w-4" />
+                        <Maximize2 className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
                       )}
                     </Button>
                   </TooltipTrigger>
@@ -195,25 +297,28 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               <TooltipTrigger asChild>
                 <Button
                   variant={isConnected ? 'destructive' : 'default'}
-                  size="sm"
+                  size={isFullscreen ? 'default' : 'sm'}
                   onClick={handleToggleCall}
                   disabled={isConnecting}
-                  className="gap-2"
+                  className={cn(
+                    'gap-2 rounded-full font-medium',
+                    isFullscreen && 'px-6 py-2'
+                  )}
                 >
                   {isConnecting ? (
                     <>
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                      Connecting...
+                      <span className="hidden sm:inline">Connecting...</span>
                     </>
                   ) : isConnected ? (
                     <>
                       <PhoneOff className="h-4 w-4" />
-                      Leave
+                      <span>Leave</span>
                     </>
                   ) : (
                     <>
                       <Phone className="h-4 w-4" />
-                      Join Call
+                      <span>Join</span>
                     </>
                   )}
                 </Button>
@@ -229,7 +334,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-9 w-9 rounded-full hover:bg-muted/50"
               onClick={() => setIsExpanded(!isExpanded)}
             >
               {isExpanded ? (
@@ -244,9 +349,9 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
 
       {/* Error message */}
       {error && (
-        <div className="p-3 bg-destructive/10 border-b border-destructive/20 flex items-center gap-2 text-destructive text-sm">
+        <div className="px-4 py-3 bg-destructive/10 border-b border-destructive/20 flex items-center gap-3 text-destructive text-sm">
           <AlertCircle className="h-4 w-4 flex-shrink-0" />
-          <span>{error}</span>
+          <span className="flex-1">{error}</span>
         </div>
       )}
 
@@ -255,44 +360,51 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         <CollapsibleContent>
           <div className={cn(
             'p-3',
-            isFullscreen ? 'h-[calc(100%-60px)]' : 'max-h-80'
+            isFullscreen 
+              ? 'h-[calc(100vh-80px)] p-4' 
+              : isMobile 
+                ? 'aspect-[3/4] max-h-[400px]' 
+                : 'aspect-video max-h-[320px]'
           )}>
             {participants.length > 0 ? (
               <div className={cn(
-                'grid gap-2 h-full',
-                participants.length === 1 && 'grid-cols-1',
-                participants.length === 2 && 'grid-cols-2',
-                participants.length >= 3 && participants.length <= 4 && 'grid-cols-2 grid-rows-2',
-                participants.length > 4 && 'grid-cols-3 grid-rows-2'
+                'grid gap-3 h-full w-full',
+                getGridClasses()
               )}>
-                {/* In fullscreen with multiple participants, show first remote as large */}
+                {/* Fullscreen with spotlight layout */}
                 {isFullscreen && remoteParticipants.length > 0 ? (
-                  <>
-                    {/* Large main video */}
-                    <div className="col-span-2 row-span-2">
+                  <div className="flex gap-4 h-full">
+                    {/* Large main video - first remote participant */}
+                    <div className="flex-1 min-w-0">
                       <VideoCallParticipant
                         participant={remoteParticipants[0]}
                         isCurrentUser={false}
                         isLarge
                       />
                     </div>
-                    {/* Smaller side videos */}
-                    <div className="flex flex-col gap-2">
+                    {/* Sidebar with local + other remotes */}
+                    <div className={cn(
+                      'flex gap-3',
+                      isMobile ? 'flex-row w-full' : 'flex-col w-48'
+                    )}>
                       {localParticipant && (
-                        <VideoCallParticipant
-                          participant={localParticipant}
-                          isCurrentUser
-                        />
+                        <div className={isMobile ? 'flex-1' : ''}>
+                          <VideoCallParticipant
+                            participant={localParticipant}
+                            isCurrentUser
+                          />
+                        </div>
                       )}
                       {remoteParticipants.slice(1).map((p) => (
-                        <VideoCallParticipant
-                          key={p.identity}
-                          participant={p}
-                          isCurrentUser={false}
-                        />
+                        <div key={p.identity} className={isMobile ? 'flex-1' : ''}>
+                          <VideoCallParticipant
+                            participant={p}
+                            isCurrentUser={false}
+                          />
+                        </div>
                       ))}
                     </div>
-                  </>
+                  </div>
                 ) : (
                   // Regular grid layout
                   participants.map((p) => (
@@ -300,14 +412,21 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                       key={p.identity}
                       participant={p}
                       isCurrentUser={p.identity === sessionId}
-                      isLarge={participants.length <= 2}
+                      isLarge={participants.length <= 2 || isFullscreen}
                     />
                   ))
                 )}
               </div>
             ) : (
-              <div className="text-center text-sm text-muted-foreground py-8">
-                No one else in the call yet
+              <div className="h-full flex items-center justify-center">
+                <div className="text-center space-y-2">
+                  <div className="mx-auto h-16 w-16 rounded-full bg-muted/50 flex items-center justify-center">
+                    <Users className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Waiting for others to join...
+                  </p>
+                </div>
               </div>
             )}
           </div>
@@ -316,8 +435,13 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
 
       {/* Not connected state */}
       {!isConnected && !isConnecting && !error && (
-        <div className="p-4 text-center text-sm text-muted-foreground">
-          Click "Join Call" to start a video call with others in this room
+        <div className="p-6 text-center">
+          <div className="mx-auto h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+            <Video className="h-7 w-7 text-primary" />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Click "Join" to start a video call
+          </p>
         </div>
       )}
     </div>
