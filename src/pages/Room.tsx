@@ -12,6 +12,7 @@ import { ButterflyLoader } from '@/components/ButterflyLoader';
 import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 import { VoiceChat } from '@/components/VoiceChat';
+import { VideoCall } from '@/components/VideoCall';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
@@ -289,6 +290,9 @@ const Room = () => {
               {playerAPI.renderControls()}
             </div>
 
+            {/* Video Call */}
+            <VideoCall roomCode={code || ''} userName={userName} sessionId={sessionId} />
+
             {/* Voice Chat */}
             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
@@ -352,6 +356,9 @@ const Room = () => {
                   <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
                 </>
               )}
+
+              {/* Video Call */}
+              <VideoCall roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
               {/* Voice Chat */}
               <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
