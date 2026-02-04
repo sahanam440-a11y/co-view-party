@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { 
   Mic, MicOff, Video, VideoOff, Phone, PhoneOff, 
   Maximize2, Minimize2, AlertCircle, Wifi, WifiOff,
-  ChevronDown, ChevronUp, Users, Monitor, MonitorOff
+  ChevronDown, ChevronUp, Users, Monitor, MonitorOff,
+  PictureInPicture2, X, GripHorizontal
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -66,7 +67,12 @@ const NetworkQualityIndicator = ({ quality }: { quality: NetworkQuality }) => {
 export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPiP, setIsPiP] = useState(false);
+  const [pipPosition, setPipPosition] = useState({ x: 16, y: 16 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const pipRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
   const {
@@ -102,6 +108,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           await (containerRef.current as any).webkitRequestFullscreen();
         }
         setIsFullscreen(true);
+        setIsPiP(false);
       } catch (err) {
         console.error('Failed to enter fullscreen:', err);
       }
@@ -138,12 +145,69 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     };
   }, []);
 
+  // PiP drag handlers
+  const handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!pipRef.current) return;
+    setIsDragging(true);
+    
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    const rect = pipRef.current.getBoundingClientRect();
+    
+    setDragOffset({
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+    });
+  };
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleDragMove = (e: MouseEvent | TouchEvent) => {
+      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+      
+      const pipWidth = isMobile ? 160 : 320;
+      const pipHeight = isMobile ? 120 : 240;
+      
+      const newX = Math.max(8, Math.min(window.innerWidth - pipWidth - 8, clientX - dragOffset.x));
+      const newY = Math.max(8, Math.min(window.innerHeight - pipHeight - 8, clientY - dragOffset.y));
+      
+      setPipPosition({ x: newX, y: newY });
+    };
+
+    const handleDragEnd = () => {
+      setIsDragging(false);
+    };
+
+    document.addEventListener('mousemove', handleDragMove);
+    document.addEventListener('mouseup', handleDragEnd);
+    document.addEventListener('touchmove', handleDragMove);
+    document.addEventListener('touchend', handleDragEnd);
+
+    return () => {
+      document.removeEventListener('mousemove', handleDragMove);
+      document.removeEventListener('mouseup', handleDragEnd);
+      document.removeEventListener('touchmove', handleDragMove);
+      document.removeEventListener('touchend', handleDragEnd);
+    };
+  }, [isDragging, dragOffset, isMobile]);
+
   const handleToggleCall = async () => {
     if (isConnected) {
       await disconnect();
+      setIsPiP(false);
     } else {
       await connect();
       await startAudio();
+    }
+  };
+
+  const togglePiP = () => {
+    setIsPiP(!isPiP);
+    if (!isPiP) {
+      // Reset position when entering PiP
+      setPipPosition({ x: 16, y: window.innerHeight - (isMobile ? 140 : 260) });
     }
   };
 
@@ -157,17 +221,155 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const getGridClasses = () => {
     const count = participants.length;
     if (isMobile) {
-      // Mobile: vertical stacking for 1-2, 2x2 for 3-4
       if (count === 1) return 'grid-cols-1';
       if (count === 2) return 'grid-cols-1 grid-rows-2';
       return 'grid-cols-2 grid-rows-2';
     }
-    // Desktop: horizontal for 1-2, grid for more
     if (count === 1) return 'grid-cols-1';
     if (count === 2) return 'grid-cols-2';
     if (count <= 4) return 'grid-cols-2 grid-rows-2';
     return 'grid-cols-3 grid-rows-2';
   };
+
+  // PiP floating window
+  if (isPiP && isConnected) {
+    return (
+      <>
+        {/* Placeholder in original position */}
+        <div className="rounded-xl bg-gradient-to-br from-card/60 to-card/40 backdrop-blur-xl border border-border/30 shadow-lg p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 flex items-center justify-center rounded-lg bg-primary/20 text-primary">
+                <PictureInPicture2 className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm">Video Call</h3>
+                <p className="text-xs text-muted-foreground">In picture-in-picture mode</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={togglePiP}>
+              Restore
+            </Button>
+          </div>
+        </div>
+
+        {/* Floating PiP window */}
+        <div
+          ref={pipRef}
+          className={cn(
+            'fixed z-50 rounded-xl overflow-hidden shadow-2xl border border-border/50',
+            'bg-gradient-to-br from-card to-card/90 backdrop-blur-xl',
+            isDragging ? 'cursor-grabbing scale-[1.02]' : 'cursor-grab',
+            'transition-shadow duration-200'
+          )}
+          style={{
+            left: pipPosition.x,
+            top: pipPosition.y,
+            width: isMobile ? 160 : 320,
+          }}
+        >
+          {/* Drag handle */}
+          <div
+            className="flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm cursor-grab active:cursor-grabbing"
+            onMouseDown={handleDragStart}
+            onTouchStart={handleDragStart}
+          >
+            <div className="flex items-center gap-2">
+              <GripHorizontal className="h-4 w-4 text-muted-foreground" />
+              <span className="text-xs font-medium text-muted-foreground">
+                {participants.length} in call
+              </span>
+              <NetworkQualityIndicator quality={networkQuality} />
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6 rounded-full hover:bg-muted/50"
+                onClick={togglePiP}
+              >
+                <Maximize2 className="h-3 w-3" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6 rounded-full hover:bg-destructive/20 hover:text-destructive"
+                onClick={handleToggleCall}
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Video grid - compact */}
+          <div className={cn(
+            'p-1.5',
+            isMobile ? 'h-[90px]' : 'h-[180px]'
+          )}>
+            <div className={cn(
+              'grid gap-1 h-full w-full',
+              participants.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+            )}>
+              {participants.slice(0, 4).map((p) => (
+                <VideoCallParticipant
+                  key={p.identity}
+                  participant={p}
+                  isCurrentUser={p.identity === sessionId}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Compact controls */}
+          <div className="flex items-center justify-center gap-2 p-2 bg-background/80 backdrop-blur-sm border-t border-border/30">
+            <Button
+              variant={isMuted ? 'secondary' : 'default'}
+              size="icon"
+              className={cn(
+                'h-8 w-8 rounded-full',
+                !isMuted && 'bg-primary hover:bg-primary/90'
+              )}
+              onClick={toggleMute}
+            >
+              {isMuted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+            </Button>
+            <Button
+              variant={isVideoEnabled ? 'default' : 'secondary'}
+              size="icon"
+              className={cn(
+                'h-8 w-8 rounded-full',
+                isVideoEnabled && 'bg-primary hover:bg-primary/90'
+              )}
+              onClick={toggleVideo}
+            >
+              {isVideoEnabled ? <Video className="h-3.5 w-3.5" /> : <VideoOff className="h-3.5 w-3.5" />}
+            </Button>
+            {!isMobile && (
+              <Button
+                variant={isScreenSharing ? 'default' : 'secondary'}
+                size="icon"
+                className={cn(
+                  'h-8 w-8 rounded-full',
+                  isScreenSharing && 'bg-primary hover:bg-primary/90'
+                )}
+                onClick={toggleScreenShare}
+              >
+                {isScreenSharing ? <MonitorOff className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
+              </Button>
+            )}
+            <Button
+              variant="destructive"
+              size="icon"
+              className="h-8 w-8 rounded-full"
+              onClick={handleToggleCall}
+            >
+              <PhoneOff className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <div 
@@ -222,6 +424,26 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         <div className="flex items-center gap-2">
           {isConnected && (
             <>
+              {/* PiP toggle */}
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={cn(
+                        'rounded-full hover:bg-muted/50',
+                        isFullscreen ? 'h-12 w-12' : 'h-9 w-9'
+                      )}
+                      onClick={togglePiP}
+                    >
+                      <PictureInPicture2 className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Picture-in-picture</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
               {/* Screen share toggle - only on desktop */}
               {!isMobile && (
                 <TooltipProvider>
