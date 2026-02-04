@@ -9,6 +9,7 @@ import { useVideoCall } from '@/hooks/useVideoCall';
 import { VideoCallParticipant } from '@/components/VideoCallParticipant';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 interface VideoCallProps {
   roomCode: string;
@@ -40,6 +41,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     isMuted,
     isVideoEnabled,
     isScreenSharing,
+    isScreenShareSupported,
     error,
     participants,
     connect,
@@ -53,6 +55,17 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     userName,
     sessionId,
   });
+
+  // Handle screen share with toast for unsupported devices
+  const handleScreenShare = useCallback(() => {
+    if (!isScreenShareSupported) {
+      toast.error('Screen sharing is not supported on this device', {
+        description: 'Try using a desktop browser for screen sharing',
+      });
+      return;
+    }
+    toggleScreenShare();
+  }, [isScreenShareSupported, toggleScreenShare]);
 
   // Toggle fullscreen
   const toggleFullscreen = async () => {
@@ -501,7 +514,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               icon={isMuted ? MicOff : Mic}
             />
             <ControlButton
-              onClick={toggleScreenShare}
+              onClick={handleScreenShare}
               active={isScreenSharing}
               icon={isScreenSharing ? MonitorOff : Monitor}
             />
@@ -688,9 +701,10 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
           </button>
           <button
-            onClick={toggleScreenShare}
+            onClick={handleScreenShare}
             className={cn(
               'w-10 h-10 rounded-full flex items-center justify-center transition-colors',
+              !isScreenShareSupported && 'opacity-50 cursor-not-allowed',
               isScreenSharing 
                 ? 'bg-primary text-primary-foreground' 
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
