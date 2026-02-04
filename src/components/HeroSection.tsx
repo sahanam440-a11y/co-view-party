@@ -6,7 +6,7 @@ export const HeroSection = () => {
     <div className="relative w-full overflow-hidden">
       {/* Hero slideshow with overlay */}
       <div className="relative h-[60vh] md:h-[70vh] lg:h-[85vh] w-full">
-        <HeroSlideshow interval={3000} />
+        <HeroSlideshow interval={5000} />
         
         {/* Strong dark overlay for text visibility */}
         <div className="absolute inset-0 bg-background/50" />
