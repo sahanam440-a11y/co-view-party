@@ -10,6 +10,7 @@ interface VideoCallParticipantProps {
   isSpotlight?: boolean;
   isThumbnail?: boolean;
   showScreenShare?: boolean;
+  screenShareFitMode?: 'fit' | 'fill';
   onClick?: () => void;
 }
 
@@ -19,6 +20,7 @@ export const VideoCallParticipant = ({
   isSpotlight = false,
   isThumbnail = false,
   showScreenShare = false,
+  screenShareFitMode = 'fit',
   onClick,
 }: VideoCallParticipantProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -90,7 +92,10 @@ export const VideoCallParticipant = ({
           autoPlay
           playsInline
           muted
-          className="absolute inset-0 w-full h-full object-contain"
+          className={cn(
+            "absolute inset-0 w-full h-full",
+            screenShareFitMode === 'fit' ? 'object-contain' : 'object-cover'
+          )}
         />
 
         {/* Screen share badge */}
