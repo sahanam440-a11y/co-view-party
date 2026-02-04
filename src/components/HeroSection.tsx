@@ -1,16 +1,12 @@
 import { Sparkles, Play, Users } from 'lucide-react';
-import heroImage from '@/assets/hero-image.jpg';
+import { HeroSlideshow } from './HeroSlideshow';
 
 export const HeroSection = () => {
   return (
     <div className="relative w-full overflow-hidden">
-      {/* Hero image with overlay */}
+      {/* Hero slideshow with overlay */}
       <div className="relative h-[60vh] md:h-[70vh] lg:h-[85vh] w-full">
-        <img
-          src={heroImage}
-          alt="People watching together with magical butterflies"
-          className="absolute inset-0 w-full h-full object-cover object-center scale-105"
-        />
+        <HeroSlideshow interval={2000} />
         
         {/* Multi-layer gradient overlays for depth */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
