@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { 
   Mic, MicOff, Video, VideoOff, Phone, PhoneOff, 
   Maximize2, Minimize2, AlertCircle, Wifi, WifiOff,
-  ChevronDown, ChevronUp, Users
+  ChevronDown, ChevronUp, Users, Monitor, MonitorOff
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -74,6 +74,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     isConnecting,
     isMuted,
     isVideoEnabled,
+    isScreenSharing,
     error,
     participants,
     networkQuality,
@@ -81,6 +82,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     disconnect,
     toggleMute,
     toggleVideo,
+    toggleScreenShare,
     startAudio,
   } = useVideoCall({
     roomCode,
@@ -147,6 +149,9 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
 
   const localParticipant = participants.find(p => p.identity === sessionId);
   const remoteParticipants = participants.filter(p => p.identity !== sessionId);
+  
+  // Check if anyone is screen sharing
+  const screenSharingParticipant = participants.find(p => p.isScreenSharing);
 
   // Calculate grid layout based on participant count
   const getGridClasses = () => {
@@ -202,6 +207,12 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Users className="h-3 w-3" />
                 <span>{participants.length} participant{participants.length !== 1 ? 's' : ''}</span>
+                {screenSharingParticipant && (
+                  <span className="flex items-center gap-1 text-primary">
+                    <Monitor className="h-3 w-3" />
+                    {screenSharingParticipant.identity === sessionId ? 'You' : screenSharingParticipant.name}
+                  </span>
+                )}
                 <NetworkQualityIndicator quality={networkQuality} />
               </div>
             )}
@@ -211,6 +222,35 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         <div className="flex items-center gap-2">
           {isConnected && (
             <>
+              {/* Screen share toggle - only on desktop */}
+              {!isMobile && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant={isScreenSharing ? 'default' : 'secondary'}
+                        size="icon"
+                        className={cn(
+                          'rounded-full transition-all',
+                          isFullscreen ? 'h-12 w-12' : 'h-9 w-9',
+                          isScreenSharing && 'bg-primary hover:bg-primary/90'
+                        )}
+                        onClick={toggleScreenShare}
+                      >
+                        {isScreenSharing ? (
+                          <MonitorOff className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
+                        ) : (
+                          <Monitor className={isFullscreen ? 'h-5 w-5' : 'h-4 w-4'} />
+                        )}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {isScreenSharing ? 'Stop sharing' : 'Share screen'}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+
               {/* Video toggle */}
               <TooltipProvider>
                 <Tooltip>
@@ -369,10 +409,43 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             {participants.length > 0 ? (
               <div className={cn(
                 'grid gap-3 h-full w-full',
-                getGridClasses()
+                screenSharingParticipant ? '' : getGridClasses()
               )}>
-                {/* Fullscreen with spotlight layout */}
-                {isFullscreen && remoteParticipants.length > 0 ? (
+                {/* Screen sharing layout */}
+                {screenSharingParticipant ? (
+                  <div className="flex flex-col lg:flex-row gap-3 h-full">
+                    {/* Large screen share view */}
+                    <div className="flex-1 min-h-0">
+                      <VideoCallParticipant
+                        participant={screenSharingParticipant}
+                        isCurrentUser={screenSharingParticipant.identity === sessionId}
+                        isLarge
+                        showScreenShare
+                      />
+                    </div>
+                    {/* Participant thumbnails */}
+                    <div className={cn(
+                      'flex gap-2',
+                      isMobile ? 'flex-row overflow-x-auto' : 'flex-col w-32 lg:w-40 overflow-y-auto'
+                    )}>
+                      {participants.map((p) => (
+                        <div 
+                          key={p.identity} 
+                          className={cn(
+                            'flex-shrink-0',
+                            isMobile ? 'w-20 h-28' : 'w-full aspect-[3/4]'
+                          )}
+                        >
+                          <VideoCallParticipant
+                            participant={p}
+                            isCurrentUser={p.identity === sessionId}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : isFullscreen && remoteParticipants.length > 0 ? (
+                  // Fullscreen spotlight layout (no screen share)
                   <div className="flex gap-4 h-full">
                     {/* Large main video - first remote participant */}
                     <div className="flex-1 min-w-0">
