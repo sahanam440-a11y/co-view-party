@@ -277,9 +277,24 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     setIsVideoEnabled(newEnabled);
   }, [isVideoEnabled]);
 
+  // Check if screen sharing is supported
+  const isScreenShareSupported = useCallback(() => {
+    // Check if getDisplayMedia is available
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      return false;
+    }
+    return true;
+  }, []);
+
   // Toggle screen sharing
   const toggleScreenShare = useCallback(async () => {
     if (!roomRef.current?.localParticipant) return;
+
+    // Check if screen sharing is supported
+    if (!isScreenShareSupported()) {
+      setError('Screen sharing is not supported on this device/browser');
+      return;
+    }
 
     try {
       if (isScreenSharing) {
@@ -298,10 +313,19 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
       updateParticipants();
     } catch (err) {
       console.error('Screen share error:', err);
-      // User likely cancelled the screen picker
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      // Check for common mobile/permission errors
+      if (errorMessage.includes('NotAllowedError') || errorMessage.includes('Permission denied')) {
+        setError('Screen sharing permission denied');
+      } else if (errorMessage.includes('NotSupportedError') || errorMessage.includes('getDisplayMedia')) {
+        setError('Screen sharing is not supported on this device');
+      } else {
+        // User likely cancelled the screen picker - don't show error
+        console.log('Screen share cancelled or failed:', errorMessage);
+      }
       setIsScreenSharing(false);
     }
-  }, [isScreenSharing, updateParticipants]);
+  }, [isScreenSharing, updateParticipants, isScreenShareSupported]);
 
   // Start audio context
   const startAudio = useCallback(async () => {
@@ -334,6 +358,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     isMuted,
     isVideoEnabled,
     isScreenSharing,
+    isScreenShareSupported: isScreenShareSupported(),
     error,
     participants,
     networkQuality,
