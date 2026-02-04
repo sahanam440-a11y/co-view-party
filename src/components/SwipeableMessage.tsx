@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
 import { Reply, Trash2, MoreVertical } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +17,6 @@ interface SwipeableMessageProps {
   onDelete?: (messageId: string) => void;
   replyTo?: ChatMessage | null;
   formatTime: (date: string) => string;
-  isDeleted?: boolean;
 }
 
 const SWIPE_THRESHOLD = 60;
@@ -30,7 +28,6 @@ export const SwipeableMessage = ({
   onDelete,
   replyTo,
   formatTime,
-  isDeleted = false,
 }: SwipeableMessageProps) => {
   const [swipeX, setSwipeX] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
@@ -38,24 +35,22 @@ export const SwipeableMessage = ({
   const currentXRef = useRef(0);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (isDeleted) return;
     startXRef.current = e.touches[0].clientX;
     currentXRef.current = 0;
     setIsSwiping(true);
-  }, [isDeleted]);
+  }, []);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!isSwiping || isDeleted) return;
+    if (!isSwiping) return;
     
     const deltaX = e.touches[0].clientX - startXRef.current;
     // Only allow swiping right (positive deltaX) with a max limit
     const clampedX = Math.max(0, Math.min(deltaX, SWIPE_THRESHOLD + 20));
     currentXRef.current = clampedX;
     setSwipeX(clampedX);
-  }, [isSwiping, isDeleted]);
+  }, [isSwiping]);
 
   const handleTouchEnd = useCallback(() => {
-    if (isDeleted) return;
     setIsSwiping(false);
     
     // If swiped past threshold, trigger reply
@@ -65,27 +60,26 @@ export const SwipeableMessage = ({
     
     // Animate back to original position
     setSwipeX(0);
-  }, [message, onReply, isDeleted]);
+  }, [message, onReply]);
 
   // Mouse events for desktop
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (isDeleted) return;
     startXRef.current = e.clientX;
     currentXRef.current = 0;
     setIsSwiping(true);
-  }, [isDeleted]);
+  }, []);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isSwiping || isDeleted) return;
+    if (!isSwiping) return;
     
     const deltaX = e.clientX - startXRef.current;
     const clampedX = Math.max(0, Math.min(deltaX, SWIPE_THRESHOLD + 20));
     currentXRef.current = clampedX;
     setSwipeX(clampedX);
-  }, [isSwiping, isDeleted]);
+  }, [isSwiping]);
 
   const handleMouseUp = useCallback(() => {
-    if (!isSwiping || isDeleted) return;
+    if (!isSwiping) return;
     setIsSwiping(false);
     
     if (currentXRef.current >= SWIPE_THRESHOLD) {
@@ -93,7 +87,7 @@ export const SwipeableMessage = ({
     }
     
     setSwipeX(0);
-  }, [isSwiping, message, onReply, isDeleted]);
+  }, [isSwiping, message, onReply]);
 
   const handleMouseLeave = useCallback(() => {
     if (isSwiping) {
@@ -111,38 +105,6 @@ export const SwipeableMessage = ({
   // Calculate reply icon opacity based on swipe progress
   const replyIconOpacity = Math.min(swipeX / SWIPE_THRESHOLD, 1);
   const replyIconScale = 0.5 + (replyIconOpacity * 0.5);
-
-  // Render deleted message placeholder
-  if (isDeleted) {
-    return (
-      <div className={`${isOwnMessage ? 'ml-auto max-w-[80%]' : 'max-w-[80%]'}`}>
-        <div className="flex items-center gap-2 mb-1">
-          <span
-            className="text-sm font-medium"
-            style={{ color: message.user_color }}
-          >
-            {message.user_name}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {formatTime(message.created_at)}
-          </span>
-        </div>
-        <div
-          className={cn(
-            "p-2 rounded-lg border border-dashed",
-            isOwnMessage
-              ? 'bg-primary/5 border-primary/20 ml-auto'
-              : 'bg-muted/30 border-muted-foreground/20'
-          )}
-        >
-          <span className="text-sm italic text-muted-foreground flex items-center gap-1.5">
-            <Trash2 className="h-3.5 w-3.5" />
-            {isOwnMessage ? 'You unsent this message' : 'This message was unsent'}
-          </span>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="relative overflow-hidden group">

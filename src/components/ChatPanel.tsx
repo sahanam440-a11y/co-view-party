@@ -3,6 +3,7 @@ import { Send, Smile, X, Reply } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SwipeableMessage } from './SwipeableMessage';
+import { DeleteMessageDialog } from './DeleteMessageDialog';
 import type { Database } from '@/integrations/supabase/types';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
@@ -38,6 +39,8 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,6 +89,19 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
     setReplyingTo(null);
   }, []);
 
+  const handleDeleteRequest = useCallback((messageId: string) => {
+    setMessageToDelete(messageId);
+    setDeleteDialogOpen(true);
+  }, []);
+
+  const handleConfirmDelete = useCallback(() => {
+    if (messageToDelete && onDeleteMessage) {
+      onDeleteMessage(messageToDelete);
+    }
+    setDeleteDialogOpen(false);
+    setMessageToDelete(null);
+  }, [messageToDelete, onDeleteMessage]);
+
   const formatTime = (date: string) => {
     return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
@@ -109,6 +125,12 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
   };
 
   return (
+    <>
+    <DeleteMessageDialog
+      open={deleteDialogOpen}
+      onOpenChange={setDeleteDialogOpen}
+      onConfirm={handleConfirmDelete}
+    />
     <div className="flex flex-col h-full bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
       <div className="p-3 border-b border-border/50 flex-shrink-0">
         <h3 className="font-semibold">Chat</h3>
@@ -124,7 +146,6 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
             const isOwnMessage = sessionId ? msg.session_id === sessionId : msg.user_name === userName;
             const replyTo = getReplyTo(msg);
             const cleanMessage = getCleanMessage(msg);
-            const isDeleted = !!msg.deleted_at;
             
             // Create a modified message object with clean text for display
             const displayMsg = { ...msg, message: cleanMessage };
@@ -132,9 +153,9 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
             return (
               <div
                 key={msg.id}
-                className={`${msg.is_reaction && !isDeleted ? 'text-center' : ''}`}
+                className={`${msg.is_reaction ? 'text-center' : ''}`}
               >
-                {msg.is_reaction && !isDeleted ? (
+                {msg.is_reaction ? (
                   <div className="inline-block">
                     <span className="text-2xl">{msg.message}</span>
                     <span className="text-xs text-muted-foreground ml-1" style={{ color: msg.user_color }}>
@@ -146,10 +167,9 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
                     message={displayMsg}
                     isOwnMessage={isOwnMessage}
                     onReply={handleReply}
-                    onDelete={isOwnMessage ? onDeleteMessage : undefined}
+                    onDelete={isOwnMessage ? handleDeleteRequest : undefined}
                     replyTo={replyTo}
                     formatTime={formatTime}
-                    isDeleted={isDeleted}
                   />
                 )}
               </div>
@@ -221,5 +241,6 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
         </Button>
       </form>
     </div>
+    </>
   );
 };

@@ -149,19 +149,23 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     });
   }, [room?.id, userName, userColor, sessionId]);
 
-  // Delete (unsend) message - soft delete
+  // Delete message - hard delete (completely removes message for everyone)
   const deleteMessage = useCallback(async (messageId: string) => {
     if (!room?.id || !sessionId) return;
 
     const { error } = await supabase
       .from('chat_messages')
-      .update({ deleted_at: new Date().toISOString() })
+      .delete()
       .eq('id', messageId)
       .eq('session_id', sessionId); // Only allow deleting own messages
 
     if (error) {
       console.error('Failed to delete message:', error);
+      return;
     }
+
+    // Optimistic local update (remove from local state immediately)
+    setMessages((prev) => prev.filter((msg) => msg.id !== messageId));
   }, [room?.id, sessionId]);
 
   // Add to playlist
@@ -238,11 +242,9 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
         setMessages(prev => [...prev, payload.new as ChatMessage]);
       })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
-        // Handle message updates (e.g., soft delete)
-        setMessages(prev => prev.map(msg => 
-          msg.id === (payload.new as ChatMessage).id ? (payload.new as ChatMessage) : msg
-        ));
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
+        // Handle message hard delete - remove from local state
+        setMessages(prev => prev.filter(msg => msg.id !== (payload.old as ChatMessage).id));
       })
       .subscribe();
 
