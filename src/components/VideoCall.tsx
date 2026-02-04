@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   Mic, MicOff, Video, VideoOff, Phone, PhoneOff, 
   Maximize2, Minimize2, AlertCircle, Users, Monitor, MonitorOff,
-  PictureInPicture2, RotateCcw
+  PictureInPicture2, RotateCcw, ZoomIn, ZoomOut
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVideoCall } from '@/hooks/useVideoCall';
@@ -23,9 +23,16 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   const [pipPosition, setPipPosition] = useState({ x: 16, y: 16 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
   const pipRef = useRef<HTMLDivElement>(null);
+  const videoAreaRef = useRef<HTMLDivElement>(null);
+  const pinchStartRef = useRef<{ distance: number; zoom: number } | null>(null);
   const isMobile = useIsMobile();
+
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 3;
 
   const {
     isConnected,
@@ -167,6 +174,75 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       setSpotlightId(participantId);
     }
   };
+
+  // Zoom controls
+  const handleZoomIn = useCallback(() => {
+    setZoomLevel(prev => Math.min(MAX_ZOOM, prev + 0.5));
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    setZoomLevel(prev => {
+      const newZoom = Math.max(MIN_ZOOM, prev - 0.5);
+      if (newZoom === MIN_ZOOM) {
+        setZoomPosition({ x: 0, y: 0 });
+      }
+      return newZoom;
+    });
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setZoomLevel(1);
+    setZoomPosition({ x: 0, y: 0 });
+  }, []);
+
+  // Pinch to zoom for mobile
+  const getTouchDistance = (touches: React.TouchList) => {
+    if (touches.length < 2) return 0;
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      pinchStartRef.current = {
+        distance: getTouchDistance(e.touches),
+        zoom: zoomLevel
+      };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && pinchStartRef.current) {
+      e.preventDefault();
+      const currentDistance = getTouchDistance(e.touches);
+      const scale = currentDistance / pinchStartRef.current.distance;
+      const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, pinchStartRef.current.zoom * scale));
+      setZoomLevel(newZoom);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    pinchStartRef.current = null;
+  };
+
+  // Pan when zoomed
+  const handlePan = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (zoomLevel <= 1) return;
+    
+    const container = videoAreaRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    
+    const x = ((clientX - rect.left) / rect.width - 0.5) * (zoomLevel - 1) * 100;
+    const y = ((clientY - rect.top) / rect.height - 0.5) * (zoomLevel - 1) * 100;
+    
+    setZoomPosition({ x: -x, y: -y });
+  }, [zoomLevel]);
 
   // Get spotlight participant
   const spotlightParticipant = spotlightId 
@@ -424,13 +500,11 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               active={!isMuted}
               icon={isMuted ? MicOff : Mic}
             />
-            {!isMobile && (
-              <ControlButton
-                onClick={toggleScreenShare}
-                active={isScreenSharing}
-                icon={isScreenSharing ? MonitorOff : Monitor}
-              />
-            )}
+            <ControlButton
+              onClick={toggleScreenShare}
+              active={isScreenSharing}
+              icon={isScreenSharing ? MonitorOff : Monitor}
+            />
             <ControlButton
               onClick={handleToggleCall}
               danger
@@ -454,19 +528,34 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       className="rounded-xl bg-gradient-to-br from-card/80 to-card/60 backdrop-blur-xl border border-border/30 shadow-lg overflow-hidden"
     >
       {/* Video area */}
-      <div className={cn(
-        'relative bg-black',
-        isMobile ? 'aspect-[3/4]' : 'aspect-video'
-      )}>
-        {/* Main view */}
-        {spotlightParticipant ? (
-          <VideoCallParticipant
-            participant={spotlightParticipant}
-            isCurrentUser={spotlightParticipant.identity === sessionId}
-            showScreenShare={spotlightParticipant.isScreenSharing}
-            onClick={() => setSpotlightId(null)}
-          />
-        ) : participants.length === 1 ? (
+      <div 
+        ref={videoAreaRef}
+        className={cn(
+          'relative bg-black overflow-hidden',
+          isMobile ? 'aspect-[3/4]' : 'aspect-video'
+        )}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onMouseMove={zoomLevel > 1 ? handlePan : undefined}
+      >
+        {/* Zoomable container */}
+        <div 
+          className="absolute inset-0 transition-transform duration-100"
+          style={{
+            transform: `scale(${zoomLevel}) translate(${zoomPosition.x}%, ${zoomPosition.y}%)`,
+            transformOrigin: 'center center'
+          }}
+        >
+          {/* Main view */}
+          {spotlightParticipant ? (
+            <VideoCallParticipant
+              participant={spotlightParticipant}
+              isCurrentUser={spotlightParticipant.identity === sessionId}
+              showScreenShare={spotlightParticipant.isScreenSharing}
+              onClick={() => setSpotlightId(null)}
+            />
+          ) : participants.length === 1 ? (
           <VideoCallParticipant
             participant={participants[0]}
             isCurrentUser={participants[0].identity === sessionId}
@@ -515,6 +604,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             ))}
           </div>
         )}
+        </div>
 
         {/* Participant count badge */}
         <div className="absolute top-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-sm">
@@ -522,10 +612,52 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           <span>{participants.length}</span>
         </div>
 
+        {/* Zoom controls */}
+        <div className="absolute top-3 right-3 flex items-center gap-1">
+          {zoomLevel > 1 && (
+            <button
+              onClick={resetZoom}
+              className="w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            onClick={handleZoomOut}
+            disabled={zoomLevel <= MIN_ZOOM}
+            className={cn(
+              'w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm transition-colors',
+              zoomLevel <= MIN_ZOOM ? 'text-white/40' : 'text-white hover:bg-black/70'
+            )}
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          <div className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white text-xs min-w-[40px] text-center">
+            {Math.round(zoomLevel * 100)}%
+          </div>
+          <button
+            onClick={handleZoomIn}
+            disabled={zoomLevel >= MAX_ZOOM}
+            className={cn(
+              'w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm transition-colors',
+              zoomLevel >= MAX_ZOOM ? 'text-white/40' : 'text-white hover:bg-black/70'
+            )}
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+        </div>
+
         {/* Tap hint for spotlight */}
         {spotlightParticipant && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white/80 text-xs">
+          <div className="absolute top-12 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white/80 text-xs">
             Tap to exit spotlight
+          </div>
+        )}
+
+        {/* Pinch to zoom hint - show once on mobile */}
+        {isMobile && zoomLevel === 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white/60 text-xs">
+            Pinch to zoom
           </div>
         )}
       </div>
@@ -555,19 +687,17 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           >
             {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
           </button>
-          {!isMobile && (
-            <button
-              onClick={toggleScreenShare}
-              className={cn(
-                'w-10 h-10 rounded-full flex items-center justify-center transition-colors',
-                isScreenSharing 
-                  ? 'bg-primary text-primary-foreground' 
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
-              )}
-            >
-              {isScreenSharing ? <MonitorOff className="h-5 w-5" /> : <Monitor className="h-5 w-5" />}
-            </button>
-          )}
+          <button
+            onClick={toggleScreenShare}
+            className={cn(
+              'w-10 h-10 rounded-full flex items-center justify-center transition-colors',
+              isScreenSharing 
+                ? 'bg-primary text-primary-foreground' 
+                : 'bg-muted text-muted-foreground hover:bg-muted/80'
+            )}
+          >
+            {isScreenSharing ? <MonitorOff className="h-5 w-5" /> : <Monitor className="h-5 w-5" />}
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
