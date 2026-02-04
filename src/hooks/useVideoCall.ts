@@ -23,9 +23,11 @@ export interface VideoParticipant {
   isSpeaking: boolean;
   isMuted: boolean;
   isVideoEnabled: boolean;
+  isScreenSharing: boolean;
   audioLevel: number;
   connectionQuality: NetworkQuality;
   videoTrack: RemoteTrackPublication | LocalTrackPublication | null;
+  screenTrack: RemoteTrackPublication | LocalTrackPublication | null;
 }
 
 interface UseVideoCallOptions {
@@ -53,6 +55,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
   const [isConnecting, setIsConnecting] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [participants, setParticipants] = useState<VideoParticipant[]>([]);
   const [networkQuality, setNetworkQuality] = useState<NetworkQuality>('unknown');
@@ -60,6 +63,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
   const roomRef = useRef<Room | null>(null);
   const localVideoTrackRef = useRef<LocalVideoTrack | null>(null);
   const localAudioTrackRef = useRef<LocalAudioTrack | null>(null);
+  const screenTrackRef = useRef<LocalVideoTrack | null>(null);
 
   // Update participants list
   const updateParticipants = useCallback(() => {
@@ -73,6 +77,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     if (localParticipant) {
       const audioTrack = localParticipant.getTrackPublication(Track.Source.Microphone);
       const videoTrack = localParticipant.getTrackPublication(Track.Source.Camera);
+      const screenTrack = localParticipant.getTrackPublication(Track.Source.ScreenShare);
       const quality = mapConnectionQuality(localParticipant.connectionQuality);
       setNetworkQuality(quality);
       
@@ -82,9 +87,11 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
         isSpeaking: localParticipant.isSpeaking,
         isMuted: audioTrack?.isMuted ?? true,
         isVideoEnabled: videoTrack?.isMuted === false,
+        isScreenSharing: !!screenTrack && !screenTrack.isMuted,
         audioLevel: localParticipant.audioLevel,
         connectionQuality: quality,
         videoTrack: videoTrack || null,
+        screenTrack: screenTrack || null,
       });
     }
 
@@ -92,15 +99,18 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     room.remoteParticipants.forEach((participant: RemoteParticipant) => {
       const audioTrack = participant.getTrackPublication(Track.Source.Microphone);
       const videoTrack = participant.getTrackPublication(Track.Source.Camera);
+      const screenTrack = participant.getTrackPublication(Track.Source.ScreenShare);
       allParticipants.push({
         identity: participant.identity,
         name: participant.name || participant.identity,
         isSpeaking: participant.isSpeaking,
         isMuted: audioTrack?.isMuted ?? true,
         isVideoEnabled: videoTrack?.isMuted === false,
+        isScreenSharing: !!screenTrack && !screenTrack.isMuted,
         audioLevel: participant.audioLevel,
         connectionQuality: mapConnectionQuality(participant.connectionQuality),
         videoTrack: videoTrack || null,
+        screenTrack: screenTrack || null,
       });
     });
 
@@ -153,6 +163,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
 
       room.on(RoomEvent.Disconnected, () => {
         setIsConnected(false);
+        setIsScreenSharing(false);
         setParticipants([]);
       });
 
@@ -176,6 +187,14 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
       room.on(RoomEvent.TrackUnmuted, updateParticipants);
       room.on(RoomEvent.ActiveSpeakersChanged, updateParticipants);
       room.on(RoomEvent.ConnectionQualityChanged, updateParticipants);
+      
+      room.on(RoomEvent.LocalTrackUnpublished, (publication) => {
+        if (publication.source === Track.Source.ScreenShare) {
+          setIsScreenSharing(false);
+          screenTrackRef.current = null;
+        }
+        updateParticipants();
+      });
 
       room.on(RoomEvent.Reconnecting, () => {
         console.log('Video call reconnecting...');
@@ -221,6 +240,10 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
 
   // Disconnect from video call
   const disconnect = useCallback(async () => {
+    if (screenTrackRef.current) {
+      screenTrackRef.current.stop();
+      screenTrackRef.current = null;
+    }
     if (localVideoTrackRef.current) {
       localVideoTrackRef.current.stop();
       localVideoTrackRef.current = null;
@@ -234,6 +257,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
       roomRef.current = null;
     }
     setIsConnected(false);
+    setIsScreenSharing(false);
     setParticipants([]);
   }, []);
 
@@ -253,6 +277,32 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     setIsVideoEnabled(newEnabled);
   }, [isVideoEnabled]);
 
+  // Toggle screen sharing
+  const toggleScreenShare = useCallback(async () => {
+    if (!roomRef.current?.localParticipant) return;
+
+    try {
+      if (isScreenSharing) {
+        // Stop screen sharing
+        await roomRef.current.localParticipant.setScreenShareEnabled(false);
+        if (screenTrackRef.current) {
+          screenTrackRef.current.stop();
+          screenTrackRef.current = null;
+        }
+        setIsScreenSharing(false);
+      } else {
+        // Start screen sharing
+        await roomRef.current.localParticipant.setScreenShareEnabled(true);
+        setIsScreenSharing(true);
+      }
+      updateParticipants();
+    } catch (err) {
+      console.error('Screen share error:', err);
+      // User likely cancelled the screen picker
+      setIsScreenSharing(false);
+    }
+  }, [isScreenSharing, updateParticipants]);
+
   // Start audio context
   const startAudio = useCallback(async () => {
     if (roomRef.current && !roomRef.current.canPlaybackAudio) {
@@ -263,6 +313,9 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      if (screenTrackRef.current) {
+        screenTrackRef.current.stop();
+      }
       if (localVideoTrackRef.current) {
         localVideoTrackRef.current.stop();
       }
@@ -280,6 +333,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     isConnecting,
     isMuted,
     isVideoEnabled,
+    isScreenSharing,
     error,
     participants,
     networkQuality,
@@ -287,6 +341,7 @@ export const useVideoCall = ({ roomCode, userName, sessionId }: UseVideoCallOpti
     disconnect,
     toggleMute,
     toggleVideo,
+    toggleScreenShare,
     startAudio,
   };
 };
