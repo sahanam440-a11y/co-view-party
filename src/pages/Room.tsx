@@ -1,8 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2, Zap } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
@@ -19,8 +18,6 @@ import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
 import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
 import { CycleCompletionToast } from '@/components/pomodoro/CycleCompletionToast';
-import { Switch } from '@/components/ui/switch';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { usePomodoro } from '@/hooks/usePomodoro';
@@ -37,7 +34,6 @@ const Room = () => {
   const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
-  const [safeMode, setSafeMode] = useState(false);
 
   const {
     room,
@@ -165,28 +161,25 @@ const Room = () => {
 
   return (
     <div className="min-h-screen relative flex flex-col">
-      {/* Lightweight Room Background - hidden in safe mode or during pomodoro focus/break */}
-      {!safeMode && !isPomodoroRoom && <RoomBackground />}
-      {!safeMode && isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
+      {/* Lightweight Room Background */}
+      {!isPomodoroRoom && <RoomBackground />}
+      {isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
       
       {/* Focus Mode Background for Pomodoro rooms */}
-      {!safeMode && isPomodoroRoom && <FocusModeBackground mode={pomodoroMode} />}
+      {isPomodoroRoom && <FocusModeBackground mode={pomodoroMode} />}
       
-      {/* Romantic Ambiance Effects for Lovebirds rooms - hidden in safe mode */}
-      {!safeMode && isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
+      {/* Romantic Ambiance Effects for Lovebirds rooms */}
+      {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
-      {/* Simplified mountain silhouette - hidden in safe mode and during focus mode */}
-      {!safeMode && pomodoroMode !== 'focus' && (
+      {/* Simplified mountain silhouette - hidden during focus mode */}
+      {pomodoroMode !== 'focus' && (
         <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
           <RoomMountains />
         </div>
       )}
       
-      {/* Simple solid background when safe mode is enabled */}
-      {safeMode && <div className="fixed inset-0 bg-background -z-10" />}
-      
       {/* Header - Fixed at top */}
-      <header className={`sticky top-0 z-30 border-b border-border/30 ${safeMode ? 'bg-background' : 'bg-background/95 backdrop-blur-sm'}`}>
+      <header className="sticky top-0 z-30 border-b border-border/30 bg-background/95 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
@@ -204,15 +197,13 @@ const Room = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            {/* Romantic Ambiance Toggle for Lovebirds rooms - hidden in safe mode */}
-            {!safeMode && isLovebirdsRoom && (
+            {/* Romantic Ambiance Toggle for Lovebirds rooms */}
+            {isLovebirdsRoom && (
               <RomanticAmbianceToggle 
                 theme={ambianceTheme} 
                 onThemeChange={setAmbianceTheme} 
               />
             )}
-
-            
             <Button variant="outline" size="sm" onClick={handleShare}>
               <Share2 className="h-4 w-4 mr-2" />
               Share

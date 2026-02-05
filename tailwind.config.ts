@@ -415,9 +415,9 @@ export default {
 			'aurora-streak-1': 'aurora-streak-1 8s ease-in-out infinite',
 			'aurora-streak-2': 'aurora-streak-2 10s ease-in-out infinite',
 			'aurora-streak-3': 'aurora-streak-3 12s ease-in-out infinite',
-			'wing-flap': 'wing-flap 0.3s ease-in-out infinite',
-			'wing-flap-right': 'wing-flap-right 0.3s ease-in-out infinite',
-			'butterfly-fly': 'butterfly-fly 3s ease-in-out infinite'
+			'wing-flap': 'wing-flap 0.5s ease-in-out infinite',
+			'wing-flap-right': 'wing-flap-right 0.5s ease-in-out infinite',
+			'butterfly-fly': 'butterfly-fly 4s ease-in-out infinite'
 		},
   		boxShadow: {
   			'2xs': 'var(--shadow-2xs)',
