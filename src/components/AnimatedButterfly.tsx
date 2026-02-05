@@ -7,124 +7,114 @@ interface AnimatedButterflyProps {
 
 export const AnimatedButterfly = ({ className, size = 'md' }: AnimatedButterflyProps) => {
   const sizeClasses = {
-    sm: 'w-12 h-12',
+    sm: 'w-10 h-10',
     md: 'w-16 h-16 md:w-20 md:h-20',
     lg: 'w-24 h-24 md:w-28 md:h-28',
   };
 
   return (
     <div className={cn("relative", sizeClasses[size], className)}>
-      {/* Soft ambient glow */}
-      <div className="absolute inset-0 bg-primary/30 rounded-full blur-xl scale-150 animate-pulse" style={{ animationDuration: '3s' }} />
+      {/* Purple-pink ambient glow */}
+      <div className="absolute inset-0 rounded-full blur-xl scale-150 animate-pulse opacity-60" 
+           style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)', animationDuration: '3s' }} />
       
       <svg
-        viewBox="0 0 100 80"
+        viewBox="0 0 120 100"
         className="relative w-full h-full"
-        style={{ filter: 'drop-shadow(0 0 8px hsl(var(--primary) / 0.4))' }}
+        style={{ filter: 'drop-shadow(0 0 10px rgba(139, 92, 246, 0.5))' }}
       >
         <defs>
-          {/* Wing gradient using theme colors */}
-          <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.5" />
+          {/* Left wing gradient - purple to pink */}
+          <linearGradient id="leftWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#8B5CF6" stopOpacity="1" />
+            <stop offset="50%" stopColor="#A855F7" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#EC4899" stopOpacity="0.8" />
           </linearGradient>
           
-          {/* Inner wing accent */}
-          <linearGradient id="wingInner" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.1" />
-          </linearGradient>
-          
-          {/* Body gradient */}
-          <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--foreground))" />
-            <stop offset="100%" stopColor="hsl(var(--muted-foreground))" />
+          {/* Right wing gradient - mirrored */}
+          <linearGradient id="rightWingGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#8B5CF6" stopOpacity="1" />
+            <stop offset="50%" stopColor="#A855F7" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#EC4899" stopOpacity="0.8" />
           </linearGradient>
           
           {/* Glow filter */}
-          <filter id="wingGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="1" result="blur"/>
+          <filter id="butterflyGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
             <feMerge>
-              <feMergeNode in="blur"/>
+              <feMergeNode in="coloredBlur"/>
               <feMergeNode in="SourceGraphic"/>
             </feMerge>
           </filter>
         </defs>
         
-        {/* Left Upper Wing */}
-        <g className="origin-[50px_40px] animate-wing-flap">
-          <path
-            d="M50,40 C40,30 25,18 15,15 C8,14 5,22 10,32 C15,42 30,48 42,45 C47,44 50,42 50,40"
-            fill="url(#wingGrad)"
-            filter="url(#wingGlow)"
+        {/* Left upper wing */}
+        <g className="origin-[60px_50px] animate-wing-flap">
+          <path 
+            d="M60 50 Q30 20 15 35 Q5 50 20 65 Q35 75 55 55 Z" 
+            fill="url(#leftWingGrad)" 
+            filter="url(#butterflyGlow)"
           />
-          <path
-            d="M50,40 C42,32 30,22 22,20 C18,22 20,30 28,36 C36,42 45,42 50,40"
-            fill="url(#wingInner)"
-          />
-          {/* Wing spots */}
-          <circle cx="25" cy="28" r="4" fill="hsl(var(--foreground))" fillOpacity="0.2" />
-          <circle cx="18" cy="35" r="2.5" fill="hsl(var(--foreground))" fillOpacity="0.15" />
+          {/* Wing patterns */}
+          <circle cx="35" cy="45" r="6" fill="#8B5CF6" opacity="0.4"/>
+          <circle cx="30" cy="55" r="4" fill="#A855F7" opacity="0.5"/>
         </g>
         
-        {/* Left Lower Wing */}
-        <g className="origin-[50px_40px] animate-wing-flap" style={{ animationDelay: '0.02s' }}>
-          <path
-            d="M50,40 C45,48 35,58 28,65 C22,70 25,75 32,73 C42,70 48,55 50,45 C50,42 50,40 50,40"
-            fill="url(#wingGrad)"
-            filter="url(#wingGlow)"
+        {/* Left lower wing */}
+        <g className="origin-[60px_50px] animate-wing-flap" style={{ animationDelay: '0.02s' }}>
+          <path 
+            d="M60 50 Q40 60 25 75 Q20 85 35 88 Q50 85 58 60 Z" 
+            fill="url(#leftWingGrad)" 
             opacity="0.85"
           />
-          <circle cx="35" cy="58" r="3" fill="hsl(var(--foreground))" fillOpacity="0.15" />
+          <circle cx="40" cy="72" r="4" fill="#EC4899" opacity="0.4"/>
         </g>
         
-        {/* Right Upper Wing */}
-        <g className="origin-[50px_40px] animate-wing-flap-right">
-          <path
-            d="M50,40 C60,30 75,18 85,15 C92,14 95,22 90,32 C85,42 70,48 58,45 C53,44 50,42 50,40"
-            fill="url(#wingGrad)"
-            filter="url(#wingGlow)"
+        {/* Right upper wing */}
+        <g className="origin-[60px_50px] animate-wing-flap-right">
+          <path 
+            d="M60 50 Q90 20 105 35 Q115 50 100 65 Q85 75 65 55 Z" 
+            fill="url(#rightWingGrad)" 
+            filter="url(#butterflyGlow)"
           />
-          <path
-            d="M50,40 C58,32 70,22 78,20 C82,22 80,30 72,36 C64,42 55,42 50,40"
-            fill="url(#wingInner)"
-          />
-          <circle cx="75" cy="28" r="4" fill="hsl(var(--foreground))" fillOpacity="0.2" />
-          <circle cx="82" cy="35" r="2.5" fill="hsl(var(--foreground))" fillOpacity="0.15" />
+          <circle cx="85" cy="45" r="6" fill="#8B5CF6" opacity="0.4"/>
+          <circle cx="90" cy="55" r="4" fill="#A855F7" opacity="0.5"/>
         </g>
         
-        {/* Right Lower Wing */}
-        <g className="origin-[50px_40px] animate-wing-flap-right" style={{ animationDelay: '0.02s' }}>
-          <path
-            d="M50,40 C55,48 65,58 72,65 C78,70 75,75 68,73 C58,70 52,55 50,45 C50,42 50,40 50,40"
-            fill="url(#wingGrad)"
-            filter="url(#wingGlow)"
+        {/* Right lower wing */}
+        <g className="origin-[60px_50px] animate-wing-flap-right" style={{ animationDelay: '0.02s' }}>
+          <path 
+            d="M60 50 Q80 60 95 75 Q100 85 85 88 Q70 85 62 60 Z" 
+            fill="url(#rightWingGrad)" 
             opacity="0.85"
           />
-          <circle cx="65" cy="58" r="3" fill="hsl(var(--foreground))" fillOpacity="0.15" />
+          <circle cx="80" cy="72" r="4" fill="#EC4899" opacity="0.4"/>
         </g>
         
         {/* Body */}
-        <ellipse cx="50" cy="40" rx="2.5" ry="12" fill="url(#bodyGrad)" />
+        <ellipse cx="60" cy="50" rx="4" ry="20" fill="#1a1a2e"/>
+        <ellipse cx="60" cy="38" rx="3" ry="4" fill="#1a1a2e"/>
+        <ellipse cx="60" cy="50" rx="3.5" ry="5" fill="#1a1a2e"/>
+        <ellipse cx="60" cy="62" rx="3" ry="4" fill="#1a1a2e"/>
         
         {/* Head */}
-        <circle cx="50" cy="27" r="3.5" fill="url(#bodyGrad)" />
+        <circle cx="60" cy="30" r="5" fill="#1a1a2e"/>
         
         {/* Eyes */}
-        <circle cx="48.5" cy="26" r="0.8" fill="hsl(var(--primary))" />
-        <circle cx="51.5" cy="26" r="0.8" fill="hsl(var(--primary))" />
+        <circle cx="57" cy="28" r="1.5" fill="#8B5CF6"/>
+        <circle cx="63" cy="28" r="1.5" fill="#8B5CF6"/>
         
         {/* Antennae */}
-        <path d="M48,24 Q44,18 40,14" stroke="hsl(var(--muted-foreground))" strokeWidth="0.8" fill="none" strokeLinecap="round" />
-        <path d="M52,24 Q56,18 60,14" stroke="hsl(var(--muted-foreground))" strokeWidth="0.8" fill="none" strokeLinecap="round" />
-        <circle cx="40" cy="14" r="1.5" fill="hsl(var(--primary))" className="animate-pulse" />
-        <circle cx="60" cy="14" r="1.5" fill="hsl(var(--primary))" className="animate-pulse" />
+        <path d="M58 26 Q52 18 48 15" stroke="#1a1a2e" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+        <path d="M62 26 Q68 18 72 15" stroke="#1a1a2e" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+        <circle cx="48" cy="15" r="2" fill="#8B5CF6" className="animate-pulse"/>
+        <circle cx="72" cy="15" r="2" fill="#8B5CF6" className="animate-pulse"/>
       </svg>
       
-      {/* Subtle sparkles */}
-      <div className="absolute -top-1 left-1/2 w-1 h-1 bg-primary/50 rounded-full animate-ping" style={{ animationDuration: '2s' }} />
-      <div className="absolute top-1/2 -left-1 w-0.5 h-0.5 bg-foreground/30 rounded-full animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }} />
-      <div className="absolute top-1/2 -right-1 w-0.5 h-0.5 bg-foreground/30 rounded-full animate-ping" style={{ animationDuration: '3s', animationDelay: '1s' }} />
+      {/* Sparkle particles */}
+      <div className="absolute -top-1 left-1/3 w-1 h-1 rounded-full animate-ping opacity-60" style={{ background: '#A855F7', animationDuration: '2s' }} />
+      <div className="absolute top-1/2 -right-1 w-0.5 h-0.5 rounded-full animate-ping opacity-50" style={{ background: '#EC4899', animationDuration: '2.5s', animationDelay: '0.5s' }} />
+      <div className="absolute bottom-1/4 -left-1 w-0.5 h-0.5 rounded-full animate-ping opacity-50" style={{ background: '#8B5CF6', animationDuration: '3s', animationDelay: '1s' }} />
     </div>
   );
 };
