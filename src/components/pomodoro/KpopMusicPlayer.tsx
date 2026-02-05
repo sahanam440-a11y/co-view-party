@@ -352,7 +352,26 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
   }, [isPlaying, isActive]);
 
   const handlePlayPause = () => {
-    setIsPlaying(!isPlaying);
+    // On mobile, calling play() from inside the click handler is important.
+    // Toggling state and relying on a later effect can be treated as "not a user gesture"
+    // and the browser may block playback.
+    setIsPlaying((prev) => {
+      const next = !prev;
+
+      if (playerRef.current && playerReady) {
+        try {
+          if (next && isActive) {
+            playerRef.current.playVideo?.();
+          } else {
+            playerRef.current.pauseVideo?.();
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      return next;
+    });
   };
 
   const handlePlaylistChange = (key: PlaylistKey) => {
