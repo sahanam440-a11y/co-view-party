@@ -10,6 +10,7 @@ import { FeatureCard } from '@/components/FeatureCard';
 import { ActionCard } from '@/components/ActionCard';
 import { LoveBirdsCard } from '@/components/LoveBirdsCard';
 import { FocusRoomCard } from '@/components/FocusRoomCard';
+import { AnimatedButterfly } from '@/components/AnimatedButterfly';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { supabase } from '@/integrations/supabase/client';
@@ -113,9 +114,7 @@ const Index = () => {
       <header className="absolute top-0 left-0 right-0 z-20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-foreground drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-              Manyu's Play
-            </span>
+            <AnimatedButterfly size="sm" />
           </div>
         </div>
       </header>
