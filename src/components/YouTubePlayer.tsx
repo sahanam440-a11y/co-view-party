@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Maximize, Minimize, RotateCcw, RotateCw } from 'lucide-react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize, RotateCcw, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -118,6 +118,10 @@ export const YouTubePlayer = ({
   // Track last synced values for real-time sync logic
   const lastSyncedStateRef = useRef<string>(playbackState);
   const lastServerPositionRef = useRef<number>(playbackPosition);
+  // Debounce sync operations
+  const lastSyncTimeRef = useRef<number>(0);
+  // Track initial sync done
+  const initialSyncDoneRef = useRef(false);
 
   const videoId = videoUrl ? extractVideoId(videoUrl) : null;
 
@@ -246,33 +250,44 @@ export const YouTubePlayer = ({
     // Skip if we're in the middle of a local user action
     if (isSeekingRef.current || isSyncingRef.current) return;
 
+    // Debounce sync operations - minimum 500ms between syncs
+    const now = Date.now();
+    if (now - lastSyncTimeRef.current < 500) return;
+
     try {
       const currentPlayerState = player.getPlayerState();
       const playerTime = player.getCurrentTime();
       
-      // Detect if this is a SEEK action (server position jumped significantly from last server position)
-      // This means another user seeked, so we should sync immediately
-      const serverPositionJumped = Math.abs(playbackPosition - lastServerPositionRef.current) > 2;
+      // Detect if this is a SEEK action (server position jumped significantly)
+      // Use 3 second threshold to avoid triggering on normal playback drift
+      const serverPositionJumped = Math.abs(playbackPosition - lastServerPositionRef.current) > 3;
       lastServerPositionRef.current = playbackPosition;
       
-      // Only seek if:
-      // 1. Server position jumped (another user seeked) AND local player is out of sync
-      // 2. OR local player is way out of sync (>5 seconds - for new joiners)
+      // Calculate local drift
       const localDrift = Math.abs(playerTime - playbackPosition);
-      const needsSeek = (serverPositionJumped && localDrift > 1) || localDrift > 5;
+      
+      // Only seek if:
+      // 1. Initial sync for new joiners (first time, drift > 3 seconds)
+      // 2. Server position jumped significantly (another user seeked)
+      // 3. Player is way out of sync (>8 seconds)
+      const isInitialSync = !initialSyncDoneRef.current && localDrift > 3;
+      const needsSeek = isInitialSync || (serverPositionJumped && localDrift > 2) || localDrift > 8;
       
       if (needsSeek && typeof player.seekTo === 'function') {
         isSyncingRef.current = true;
+        lastSyncTimeRef.current = now;
+        initialSyncDoneRef.current = true;
         player.seekTo(playbackPosition, true);
         setTimeout(() => {
           isSyncingRef.current = false;
-        }, 300);
+        }, 500);
       }
 
       // ALWAYS sync play/pause state immediately (this is the real-time part)
       const stateChanged = playbackState !== lastSyncedStateRef.current;
       if (stateChanged) {
         lastSyncedStateRef.current = playbackState;
+        lastSyncTimeRef.current = now;
       }
       
       if (playbackState === 'playing') {
@@ -288,6 +303,11 @@ export const YouTubePlayer = ({
       // ignore
     }
   }, [playbackState, playbackPosition, isReady]);
+
+  // Reset initial sync flag when video changes
+  useEffect(() => {
+    initialSyncDoneRef.current = false;
+  }, [videoId]);
 
   // Keep iframe sized correctly on resize/orientation changes
   useEffect(() => {
@@ -749,18 +769,9 @@ export const YouTubePlayer = ({
             <SkipForward className="h-5 w-5" />
           </Button>
 
-          <div className="flex items-center gap-1 sm:gap-2 ml-1 sm:ml-2">
-            <Button variant="ghost" size="icon" onClick={toggleMute} className="h-9 w-9">
-              {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-            </Button>
-            <Slider
-              value={[isMuted ? 0 : volume]}
-              max={100}
-              step={1}
-              onValueChange={handleVolumeChange}
-              className="w-16 sm:w-24"
-            />
-          </div>
+          <Button variant="ghost" size="icon" onClick={toggleMute} className="h-9 w-9 ml-1 sm:ml-2" title={isMuted ? 'Unmute' : 'Mute'}>
+            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </Button>
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">

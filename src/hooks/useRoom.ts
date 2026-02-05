@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 
 type Room = Database['public']['Tables']['rooms']['Row'];
@@ -15,6 +16,8 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const [isHost, setIsHost] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Track participant changes for notifications
+  const [prevParticipantIds, setPrevParticipantIds] = useState<Set<string>>(new Set());
 
   // Fetch room data
   const fetchRoom = useCallback(async () => {
@@ -233,8 +236,31 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
           setRoom(payload.new as Room);
         }
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, () => {
-        fetchParticipants();
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
+        const newParticipant = payload.new as Participant;
+        // Don't show toast for own join
+        if (newParticipant.session_id !== sessionId) {
+          toast.success(`${newParticipant.user_name} joined the room`, {
+            duration: 3000,
+            icon: '👋',
+          });
+        }
+        setParticipants(prev => [...prev, newParticipant]);
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
+        const leftParticipant = payload.old as Participant;
+        // Don't show toast for own leave
+        if (leftParticipant.session_id !== sessionId) {
+          toast.info(`${leftParticipant.user_name} left the room`, {
+            duration: 3000,
+            icon: '👋',
+          });
+        }
+        setParticipants(prev => prev.filter(p => p.id !== leftParticipant.id));
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
+        const updatedParticipant = payload.new as Participant;
+        setParticipants(prev => prev.map(p => p.id === updatedParticipant.id ? updatedParticipant : p));
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'playlist_items', filter: `room_id=eq.${room.id}` }, () => {
         fetchPlaylist();
@@ -251,7 +277,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     return () => {
       supabase.removeChannel(roomChannel);
     };
-  }, [room?.id, fetchParticipants, fetchPlaylist]);
+  }, [room?.id, fetchPlaylist, sessionId]);
 
   return {
     room,
