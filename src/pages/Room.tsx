@@ -243,6 +243,12 @@ const Room = () => {
              <SleepMusicPlayer
                roomId={room?.id || ''}
                isHost={isHost}
+               currentVideoUrl={room?.current_video_url || null}
+               currentVideoTitle={room?.current_video_title || null}
+               playbackState={room?.playback_state || 'paused'}
+               playbackPosition={room?.playback_position || 0}
+               lastSyncAt={room?.last_sync_at || null}
+               onPlaybackChange={handlePlaybackChange}
              />
  
              {/* Participants */}

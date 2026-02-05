@@ -1,5 +1,5 @@
  import { useState, useRef, useEffect, useCallback } from 'react';
- import { Moon, Play, Pause, SkipForward, Volume2, VolumeX, ChevronDown, ChevronUp } from 'lucide-react';
+ import { Moon, Play, Pause, SkipForward, Volume2, VolumeX, ChevronDown, ChevronUp, Radio } from 'lucide-react';
  import { Button } from '@/components/ui/button';
  import { Slider } from '@/components/ui/slider';
  import {
@@ -7,7 +7,6 @@
    CollapsibleContent,
    CollapsibleTrigger,
  } from '@/components/ui/collapsible';
- import { supabase } from '@/integrations/supabase/client';
  
  // Sleep-focused ambient music playlists
  const SLEEP_PLAYLISTS = {
@@ -74,47 +73,77 @@
  
  type PlaylistKey = keyof typeof SLEEP_PLAYLISTS;
  
+ // Helper to parse sync data from room fields
+ const parseSyncData = (videoUrl: string | null, videoTitle: string | null) => {
+   if (!videoUrl || !videoTitle) return null;
+   try {
+     const [playlistKey, trackIndexStr] = videoTitle.split(':');
+     const trackIndex = parseInt(trackIndexStr, 10);
+     if (playlistKey in SLEEP_PLAYLISTS && !isNaN(trackIndex)) {
+       return { playlistKey: playlistKey as PlaylistKey, trackIndex, videoId: videoUrl };
+     }
+   } catch {
+     return null;
+   }
+   return null;
+ };
+ 
  interface SleepMusicPlayerProps {
    roomId: string;
    isHost: boolean;
-   syncedPlaylist?: PlaylistKey;
-   syncedTrackIndex?: number;
-   syncedIsPlaying?: boolean;
-   onSyncChange?: (playlist: PlaylistKey, trackIndex: number, isPlaying: boolean) => void;
+   currentVideoUrl: string | null;
+   currentVideoTitle: string | null;
+   playbackState: string;
+   playbackPosition: number;
+   lastSyncAt: string | null;
+   onPlaybackChange: (state: string, position: number, videoUrl?: string, videoTitle?: string) => void;
  }
  
  export const SleepMusicPlayer = ({ 
-   roomId, 
-   isHost,
-   syncedPlaylist,
-   syncedTrackIndex,
-   syncedIsPlaying,
-   onSyncChange,
+   roomId: _roomId, 
+   isHost: _isHost,
+   currentVideoUrl,
+   currentVideoTitle,
+   playbackState,
+   playbackPosition: _playbackPosition,
+   lastSyncAt,
+   onPlaybackChange,
  }: SleepMusicPlayerProps) => {
-   const [isPlaying, setIsPlaying] = useState(false);
+   const [isPlaying, setIsPlaying] = useState(playbackState === 'playing');
    const [isMuted, setIsMuted] = useState(false);
    const [volume, setVolume] = useState(30);
    const [currentPlaylist, setCurrentPlaylist] = useState<PlaylistKey>('deep-sleep');
    const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
    const [isExpanded, setIsExpanded] = useState(true);
    const [playerReady, setPlayerReady] = useState(false);
+   const [isSynced, setIsSynced] = useState(false);
    
    // eslint-disable-next-line @typescript-eslint/no-explicit-any
    const playerRef = useRef<any>(null);
    const playerContainerId = useRef(`sleep-player-${Date.now()}`);
+   const isSyncingRef = useRef(false);
+   const initialSyncDoneRef = useRef(false);
  
-   // Sync from room state
+   // Sync from room state when it changes
    useEffect(() => {
-     if (syncedPlaylist && syncedPlaylist !== currentPlaylist) {
-       setCurrentPlaylist(syncedPlaylist);
+     if (isSyncingRef.current) return;
+     
+     const syncData = parseSyncData(currentVideoUrl, currentVideoTitle);
+     if (syncData) {
+       setIsSynced(true);
+       if (syncData.playlistKey !== currentPlaylist) {
+         setCurrentPlaylist(syncData.playlistKey);
+       }
+       if (syncData.trackIndex !== currentVideoIndex) {
+         setCurrentVideoIndex(syncData.trackIndex);
+       }
      }
-     if (typeof syncedTrackIndex === 'number' && syncedTrackIndex !== currentVideoIndex) {
-       setCurrentVideoIndex(syncedTrackIndex);
+     
+     const shouldPlay = playbackState === 'playing';
+     if (shouldPlay !== isPlaying) {
+       setIsPlaying(shouldPlay);
      }
-     if (typeof syncedIsPlaying === 'boolean' && syncedIsPlaying !== isPlaying) {
-       setIsPlaying(syncedIsPlaying);
-     }
-   }, [syncedPlaylist, syncedTrackIndex, syncedIsPlaying]);
+   }, [currentVideoUrl, currentVideoTitle, playbackState]);
  
    const playlist = SLEEP_PLAYLISTS[currentPlaylist];
    const currentVideo = playlist.videos[currentVideoIndex];
@@ -135,8 +164,11 @@
    const handleNext = useCallback(() => {
      const nextIndex = (currentVideoIndex + 1) % playlist.videos.length;
      setCurrentVideoIndex(nextIndex);
-     onSyncChange?.(currentPlaylist, nextIndex, isPlaying);
-   }, [currentVideoIndex, playlist.videos.length, currentPlaylist, isPlaying, onSyncChange]);
+     isSyncingRef.current = true;
+     const newVideo = playlist.videos[nextIndex];
+     onPlaybackChange('playing', 0, newVideo.id, `${currentPlaylist}:${nextIndex}`);
+     setTimeout(() => { isSyncingRef.current = false; }, 500);
+   }, [currentVideoIndex, playlist.videos.length, currentPlaylist, onPlaybackChange, playlist.videos]);
  
    // Initialize player once
    useEffect(() => {
@@ -172,7 +204,19 @@
              setPlayerReady(true);
              event.target.setVolume(volume);
              if (isMuted) event.target.mute();
-             if (isPlaying) {
+           
+           // Initial sync: seek to calculated position based on lastSyncAt
+           if (!initialSyncDoneRef.current && lastSyncAt && playbackState === 'playing') {
+             const startTime = new Date(lastSyncAt).getTime();
+             const now = Date.now();
+             const elapsedSeconds = Math.floor((now - startTime) / 1000);
+             if (elapsedSeconds > 0 && elapsedSeconds < 36000) { // Max 10 hours
+               event.target.seekTo(elapsedSeconds, true);
+             }
+             initialSyncDoneRef.current = true;
+           }
+           
+           if (isPlaying) {
                event.target.playVideo();
              }
            },
@@ -253,20 +297,33 @@
    const handlePlayPause = () => {
      const newState = !isPlaying;
      setIsPlaying(newState);
-     onSyncChange?.(currentPlaylist, currentVideoIndex, newState);
+     isSyncingRef.current = true;
+     onPlaybackChange(
+       newState ? 'playing' : 'paused',
+       0,
+       currentVideo.id,
+       `${currentPlaylist}:${currentVideoIndex}`
+     );
+     setTimeout(() => { isSyncingRef.current = false; }, 500);
    };
  
    const handlePlaylistChange = (key: PlaylistKey) => {
      setCurrentPlaylist(key);
      setCurrentVideoIndex(0);
      setIsPlaying(true);
-     onSyncChange?.(key, 0, true);
+     isSyncingRef.current = true;
+     const newVideo = SLEEP_PLAYLISTS[key].videos[0];
+     onPlaybackChange('playing', 0, newVideo.id, `${key}:0`);
+     setTimeout(() => { isSyncingRef.current = false; }, 500);
    };
  
    const handleTrackSelect = (idx: number) => {
      setCurrentVideoIndex(idx);
      setIsPlaying(true);
-     onSyncChange?.(currentPlaylist, idx, true);
+     isSyncingRef.current = true;
+     const newVideo = playlist.videos[idx];
+     onPlaybackChange('playing', 0, newVideo.id, `${currentPlaylist}:${idx}`);
+     setTimeout(() => { isSyncingRef.current = false; }, 500);
    };
  
    return (
@@ -292,7 +349,15 @@
                {playlist.icon}
              </div>
              <div className="flex-1 min-w-0">
-               <p className="text-base font-medium truncate">{playlist.name}</p>
+               <div className="flex items-center gap-2">
+                 <p className="text-base font-medium truncate">{playlist.name}</p>
+                 {isSynced && (
+                   <span className="flex items-center gap-1 text-xs text-secondary">
+                     <Radio className="h-3 w-3" />
+                     Synced
+                   </span>
+                 )}
+               </div>
                <p className="text-sm text-muted-foreground truncate">
                  {currentVideo.title}
                  {isPlaying && playerReady && (
