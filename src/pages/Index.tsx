@@ -10,6 +10,7 @@ import { FeatureCard } from '@/components/FeatureCard';
 import { ActionCard } from '@/components/ActionCard';
 import { LoveBirdsCard } from '@/components/LoveBirdsCard';
 import { FocusRoomCard } from '@/components/FocusRoomCard';
+ import { SleepTogetherCard } from '@/components/SleepTogetherCard';
  import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
@@ -213,6 +214,14 @@ const Index = () => {
             onNameChange={setName}
             updateUserName={updateUserName}
           />
+
+           {/* Sleep Together Room */}
+           <SleepTogetherCard
+             sessionId={sessionId}
+             userName={name}
+             onNameChange={setName}
+             updateUserName={updateUserName}
+           />
 
            {/* Pranabhay Mansion House - Private Room */}
            <PranabhayMansionCard
