@@ -1,5 +1,6 @@
 import { Sparkles, Play, Users } from 'lucide-react';
 import heroImage from '@/assets/hero-image.jpg';
+import butterflyHero from '@/assets/butterfly-hero.png';
 
 export const HeroSection = () => {
   return (
@@ -43,9 +44,20 @@ export const HeroSection = () => {
         
         {/* Content overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
+          {/* Beautiful Butterfly */}
+          <div className="relative mb-6 animate-fade-in-up">
+            <div className="absolute inset-0 bg-primary/30 rounded-full blur-3xl scale-150 animate-pulse" />
+            <img 
+              src={butterflyHero} 
+              alt="Magical butterfly" 
+              className="relative w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 object-contain drop-shadow-[0_0_30px_rgba(168,85,247,0.8)] animate-butterfly-float"
+            />
+          </div>
+          
           {/* Premium badge */}
           <div 
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-card/60 backdrop-blur-md border border-border/40 mb-8 animate-fade-in-up shadow-xl"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-card/60 backdrop-blur-md border border-border/40 mb-6 animate-fade-in-up shadow-xl"
+            style={{ animationDelay: '100ms' }}
           >
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
@@ -59,7 +71,7 @@ export const HeroSection = () => {
           {/* Main heading with gradient text effect */}
           <h1 
             className="text-5xl md:text-7xl lg:text-8xl font-bold text-center mb-6 animate-fade-in-up leading-tight"
-            style={{ animationDelay: '100ms' }}
+            style={{ animationDelay: '200ms' }}
           >
             <span className="block text-foreground [text-shadow:_0_4px_20px_rgba(0,0,0,0.9)]">Watch & Listen</span>
             <span className="block text-primary [text-shadow:_0_4px_20px_rgba(0,0,0,0.9)]">
@@ -70,7 +82,7 @@ export const HeroSection = () => {
           {/* Subheading with better typography */}
           <p 
             className="text-lg md:text-xl lg:text-2xl text-foreground text-center max-w-3xl mx-auto animate-fade-in-up leading-relaxed font-light [text-shadow:_0_2px_10px_rgba(0,0,0,0.6)]"
-            style={{ animationDelay: '200ms' }}
+            style={{ animationDelay: '300ms' }}
           >
             Create a room, invite your friends, and enjoy synchronized videos & music 
             <br className="hidden md:block" />
@@ -80,7 +92,7 @@ export const HeroSection = () => {
           {/* Stats/social proof */}
           <div 
             className="flex items-center gap-6 md:gap-10 mt-10 animate-fade-in-up"
-            style={{ animationDelay: '300ms' }}
+            style={{ animationDelay: '400ms' }}
           >
             <div className="flex items-center gap-2 text-foreground/70">
               <Play className="h-5 w-5 text-primary" />
