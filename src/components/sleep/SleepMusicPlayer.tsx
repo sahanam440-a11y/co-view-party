@@ -8,6 +8,10 @@
    CollapsibleTrigger,
  } from '@/components/ui/collapsible';
  
+// YouTube thumbnail helper
+const getYouTubeThumbnail = (videoId: string) => 
+  `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+
  // Sleep-focused ambient music playlists
  const SLEEP_PLAYLISTS = {
    'deep-sleep': {
@@ -123,30 +127,93 @@
    const playerContainerId = useRef(`sleep-player-${Date.now()}`);
    const isSyncingRef = useRef(false);
    const initialSyncDoneRef = useRef(false);
- 
-   // Sync from room state when it changes
-   useEffect(() => {
-     if (isSyncingRef.current) return;
-     
-     const syncData = parseSyncData(currentVideoUrl, currentVideoTitle);
-     if (syncData) {
-       setIsSynced(true);
-       if (syncData.playlistKey !== currentPlaylist) {
-         setCurrentPlaylist(syncData.playlistKey);
-       }
-       if (syncData.trackIndex !== currentVideoIndex) {
-         setCurrentVideoIndex(syncData.trackIndex);
-       }
-     }
-     
-     const shouldPlay = playbackState === 'playing';
-     if (shouldPlay !== isPlaying) {
-       setIsPlaying(shouldPlay);
-     }
-   }, [currentVideoUrl, currentVideoTitle, playbackState]);
- 
-   const playlist = SLEEP_PLAYLISTS[currentPlaylist];
-   const currentVideo = playlist.videos[currentVideoIndex];
+  
+  const playlist = SLEEP_PLAYLISTS[currentPlaylist];
+  const currentVideo = playlist.videos[currentVideoIndex];
+
+  // Update Media Session metadata for lock screen controls
+  const updateMediaSession = useCallback((title: string, playlistName: string, videoId: string) => {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title,
+        artist: 'Sleep Together',
+        album: playlistName,
+        artwork: [
+          { src: getYouTubeThumbnail(videoId), sizes: '320x180', type: 'image/jpeg' },
+        ],
+      });
+    }
+  }, []);
+
+  // Set up Media Session action handlers
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+
+    const actionHandlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ['play', () => {
+        setIsPlaying(true);
+        playerRef.current?.playVideo?.();
+        navigator.mediaSession.playbackState = 'playing';
+      }],
+      ['pause', () => {
+        setIsPlaying(false);
+        playerRef.current?.pauseVideo?.();
+        navigator.mediaSession.playbackState = 'paused';
+      }],
+      ['nexttrack', () => {
+        handleNext();
+      }],
+      ['previoustrack', () => {
+        const prevIndex = currentVideoIndex === 0 
+          ? playlist.videos.length - 1 
+          : currentVideoIndex - 1;
+        handleTrackSelect(prevIndex);
+      }],
+    ];
+
+    for (const [action, handler] of actionHandlers) {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler);
+      } catch {
+        // Action not supported
+      }
+    }
+
+    return () => {
+      for (const [action] of actionHandlers) {
+        try {
+          navigator.mediaSession.setActionHandler(action, null);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+    };
+  }, [currentVideoIndex, playlist.videos.length]);
+
+  // Update media session when track changes
+  useEffect(() => {
+    updateMediaSession(currentVideo.title, playlist.name, currentVideo.id);
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    }
+  }, [currentVideo, playlist.name, isPlaying, updateMediaSession]);
+
+  // Handle visibility change - try to resume playback when app is backgrounded
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && isPlaying && playerRef.current) {
+        // When going to background, ensure player keeps playing
+        setTimeout(() => {
+          playerRef.current?.playVideo?.();
+        }, 100);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isPlaying]);
  
    // Load YouTube IFrame API
    useEffect(() => {
@@ -161,6 +228,27 @@
      }
    }, []);
  
+  // Sync from room state when it changes
+  useEffect(() => {
+    if (isSyncingRef.current) return;
+    
+    const syncData = parseSyncData(currentVideoUrl, currentVideoTitle);
+    if (syncData) {
+      setIsSynced(true);
+      if (syncData.playlistKey !== currentPlaylist) {
+        setCurrentPlaylist(syncData.playlistKey);
+      }
+      if (syncData.trackIndex !== currentVideoIndex) {
+        setCurrentVideoIndex(syncData.trackIndex);
+      }
+    }
+    
+    const shouldPlay = playbackState === 'playing';
+    if (shouldPlay !== isPlaying) {
+      setIsPlaying(shouldPlay);
+    }
+  }, [currentVideoUrl, currentVideoTitle, playbackState]);
+
    const handleNext = useCallback(() => {
      const nextIndex = (currentVideoIndex + 1) % playlist.videos.length;
      setCurrentVideoIndex(nextIndex);
