@@ -1,12 +1,16 @@
 import { Sparkles, Play, Users } from 'lucide-react';
-import { HeroSlideshow } from './HeroSlideshow';
+import heroImage from '@/assets/hero-image.jpg';
 
 export const HeroSection = () => {
   return (
     <div className="relative w-full overflow-hidden">
-      {/* Hero slideshow with overlay */}
+      {/* Hero image with overlay */}
       <div className="relative h-[60vh] md:h-[70vh] lg:h-[85vh] w-full">
-        <HeroSlideshow interval={5000} />
+        <img
+          src={heroImage}
+          alt="Couple watching stars together"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
         
         {/* Strong dark overlay for text visibility */}
         <div className="absolute inset-0 bg-background/50" />
