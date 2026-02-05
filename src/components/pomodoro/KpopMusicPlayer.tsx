@@ -342,6 +342,11 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
         setTimeout(() => {
           playerRef.current?.playVideo?.();
         }, 100);
+      } else if (!document.hidden && isPlaying && isActive && playerRef.current) {
+        // When returning to the app, try to resume if we should still be playing
+        setTimeout(() => {
+          playerRef.current?.playVideo?.();
+        }, 100);
       }
     };
 
