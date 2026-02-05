@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Brain, ArrowRight, Clock, Sparkles } from 'lucide-react';
+import { Brain, ArrowRight, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -67,66 +68,77 @@ export const FocusRoomCard = ({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-gradient-to-br from-primary/10 via-card/80 to-purple-500/10 backdrop-blur-md p-6 shadow-lg hover:shadow-xl transition-all duration-500 hover:border-primary/30">
-      {/* Background decoration */}
-      <div className="absolute -top-12 -right-12 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl" />
-      
-      {/* Floating brain icon */}
-      <div className="absolute top-4 right-4 animate-pulse">
-        <div className="relative">
-          <Brain className="h-8 w-8 text-primary/40" />
-          <Sparkles className="h-3 w-3 text-yellow-400 absolute -top-1 -right-1" />
-        </div>
+    <div
+      className={cn(
+        'group relative overflow-hidden rounded-2xl',
+        'bg-card/60 backdrop-blur-lg',
+        'border border-border/30',
+        'p-6 md:p-7',
+        'transition-all duration-500 ease-out',
+        'hover:bg-card/80 hover:-translate-y-2',
+        'hover:border-primary/40',
+        'hover:shadow-[0_12px_40px_-15px_hsl(var(--primary)/0.2)]',
+        'animate-fade-in-up'
+      )}
+      style={{ animationDelay: '700ms' }}
+    >
+      {/* Gradient shine overlay */}
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-primary/10 via-transparent to-secondary/5" />
+
+      {/* Floating icon */}
+      <div className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
+        <Brain className="h-10 w-10 text-primary" />
       </div>
 
-      <div className="relative space-y-4">
+      {/* Corner glow */}
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+
+      <div className="relative space-y-5">
         {/* Header */}
-        <div className="space-y-1">
+        <div className="flex items-center gap-3">
+          <span className="h-7 w-1 rounded-full bg-primary/70 group-hover:bg-primary group-hover:h-8 transition-all duration-300" />
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/20">
-              <Clock className="h-4 w-4 text-primary" />
-            </div>
-            <h3 className="text-lg font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
+            <Clock className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">
               Focus Mode Room
             </h3>
           </div>
-          <p className="text-sm text-muted-foreground pl-10">
-            Pomodoro timer with focus & break cycles
-          </p>
         </div>
 
-        {/* Features list */}
+        <p className="text-sm text-muted-foreground">
+          Pomodoro timer with focus & break cycles
+        </p>
+
+        {/* Feature pills */}
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="bg-primary/10 text-primary px-2 py-1 rounded-full">⏱️ 25/5 Timer</span>
-          <span className="bg-purple-500/10 text-purple-400 px-2 py-1 rounded-full">🧘 Focus Mode</span>
-          <span className="bg-green-500/10 text-green-400 px-2 py-1 rounded-full">☕ Break Mode</span>
-          <span className="bg-yellow-500/10 text-yellow-400 px-2 py-1 rounded-full">🏆 Streaks</span>
+          <span className="bg-primary/10 text-primary px-2.5 py-1 rounded-full font-medium">⏱️ 25/5 Timer</span>
+          <span className="bg-secondary/10 text-secondary-foreground px-2.5 py-1 rounded-full font-medium">🧘 Focus</span>
+          <span className="bg-muted/50 text-muted-foreground px-2.5 py-1 rounded-full font-medium">☕ Breaks</span>
         </div>
 
         {/* Form */}
-        <div className="space-y-3 pt-2">
+        <div className="space-y-3 pt-1">
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Your Name</label>
+            <label className="text-sm font-medium mb-2 block text-muted-foreground">Your Name</label>
             <Input
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="bg-background/50 border-border/50 focus:border-primary/50 transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-primary/50 transition-colors"
             />
           </div>
-          
+
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full group bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-500/90 transition-all duration-300"
+            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300"
           >
             {isCreating ? (
               'Creating...'
             ) : (
               <>
                 Create Focus Room
-                <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
               </>
             )}
           </Button>
