@@ -13,11 +13,11 @@ export const HeroSection = () => {
         />
         
         {/* Strong dark overlay for text visibility */}
-        <div className="absolute inset-0 bg-background/50" />
+        <div className="absolute inset-0 bg-background/30" />
         
         {/* Multi-layer gradient overlays for depth */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-transparent" />
         
         {/* Animated ambient glow orbs */}
         <div className="absolute top-1/4 left-1/6 w-48 h-48 bg-primary/20 rounded-full blur-[80px] animate-pulse" style={{ animationDuration: '4s' }} />
@@ -58,11 +58,11 @@ export const HeroSection = () => {
           
           {/* Main heading with gradient text effect */}
           <h1 
-            className="text-5xl md:text-7xl lg:text-8xl font-bold text-center mb-6 animate-fade-in-up leading-tight"
+            className="text-5xl md:text-7xl lg:text-8xl font-black text-center mb-6 animate-fade-in-up leading-tight"
             style={{ animationDelay: '100ms' }}
           >
             <span className="block text-foreground [text-shadow:_0_2px_20px_rgba(0,0,0,0.8)]">Watch & Listen</span>
-            <span className="block bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent [text-shadow:_0_2px_20px_rgba(0,0,0,0.5)]">
+            <span className="block text-6xl md:text-8xl lg:text-9xl bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent drop-shadow-[0_4px_30px_rgba(139,92,246,0.6)]">
               Together
             </span>
           </h1>
