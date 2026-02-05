@@ -8,6 +8,10 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 
+// YouTube thumbnail helper
+const getYouTubeThumbnail = (videoId: string) => 
+  `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+
 // Curated piano & nature study music
 const MUSIC_PLAYLISTS = {
   'kpop-piano': {
@@ -130,6 +134,15 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
 
   const playlist = MUSIC_PLAYLISTS[currentPlaylist];
   const currentVideo = playlist.videos[currentVideoIndex];
+
+  // Handle previous track for Media Session
+  const handlePrevious = useCallback(() => {
+    const prevIndex = currentVideoIndex === 0 
+      ? playlist.videos.length - 1 
+      : currentVideoIndex - 1;
+    setCurrentVideoIndex(prevIndex);
+    setIsPlaying(true);
+  }, [currentVideoIndex, playlist.videos.length]);
 
   // Load YouTube IFrame API
   useEffect(() => {
@@ -264,6 +277,79 @@ export const KpopMusicPlayer = ({ isActive }: KpopMusicPlayerProps) => {
       // Player not ready
     }
   }, [isMuted, playerReady]);
+
+  // Media Session API for lock screen and background playback controls
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+
+    // Set metadata for lock screen / notification controls
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentVideo.title,
+      artist: 'Focus Mode',
+      album: playlist.name,
+      artwork: [
+        { src: getYouTubeThumbnail(currentVideo.id), sizes: '320x180', type: 'image/jpeg' },
+      ],
+    });
+
+    // Update playback state
+    navigator.mediaSession.playbackState = (isPlaying && isActive) ? 'playing' : 'paused';
+
+    // Set action handlers
+    const actionHandlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ['play', () => {
+        setIsPlaying(true);
+        playerRef.current?.playVideo?.();
+        navigator.mediaSession.playbackState = 'playing';
+      }],
+      ['pause', () => {
+        setIsPlaying(false);
+        playerRef.current?.pauseVideo?.();
+        navigator.mediaSession.playbackState = 'paused';
+      }],
+      ['nexttrack', () => {
+        handleNext();
+      }],
+      ['previoustrack', () => {
+        handlePrevious();
+      }],
+    ];
+
+    for (const [action, handler] of actionHandlers) {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler);
+      } catch {
+        // Action not supported
+      }
+    }
+
+    return () => {
+      for (const [action] of actionHandlers) {
+        try {
+          navigator.mediaSession.setActionHandler(action, null);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+    };
+  }, [currentVideo, playlist.name, isPlaying, isActive, handleNext, handlePrevious]);
+
+  // Handle visibility change - try to resume playback when app is backgrounded
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && isPlaying && isActive && playerRef.current) {
+        // When going to background, ensure player keeps playing
+        setTimeout(() => {
+          playerRef.current?.playVideo?.();
+        }, 100);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isPlaying, isActive]);
 
   const handlePlayPause = () => {
     setIsPlaying(!isPlaying);
