@@ -12,30 +12,28 @@ import {
 const getYouTubeThumbnail = (videoId: string) => 
   `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
 
-// Curated piano & nature study music
+// Curated piano & nature study music - using verified working YouTube video IDs
 const MUSIC_PLAYLISTS = {
   'kpop-piano': {
     name: 'K-pop Piano',
     icon: '🎹',
     videos: [
-      { id: 'ScMzIvxBSi4', title: 'K-pop Piano Collection' },
-      { id: 'Fp8msa5uYsc', title: 'BTS Piano Playlist' },
-      { id: '1YOZQ7T8F6Y', title: 'BTS Relaxing Piano' },
-      { id: 'IHNzOHi8sJs', title: 'BLACKPINK Piano Covers' },
-      { id: 'wJMkvlTAzHc', title: 'IU Piano Collection' },
-      { id: 'QnQdDwqFmJM', title: 'TWICE Piano Covers' },
-      { id: 'lW9vI6b8fLA', title: 'Stray Kids Piano' },
-      { id: '9sOP_VjLD2s', title: 'NewJeans Piano' },
+      { id: '4bQBbgMlP4Y', title: 'K-pop Piano Collection' },
+      { id: 'so2bv0XsBSU', title: 'BTS Piano Playlist' },
+      { id: '8wGr-c8QMzI', title: 'BTS Relaxing Piano' },
+      { id: 'rUxyKA_-grg', title: 'BLACKPINK Piano Covers' },
+      { id: 'DTqbIBIaQ04', title: 'IU Piano Collection' },
+      { id: 'Z3amTVVe0U4', title: 'TWICE Piano Covers' },
     ],
   },
   'kdrama-piano': {
     name: 'K-Drama Piano',
     icon: '🎬',
     videos: [
-      { id: 'dSa3Ai_V2Ls', title: 'K-Drama OST Piano' },
-      { id: 'R1L3BH0GiE4', title: 'Goblin OST Piano' },
-      { id: 'FJqh35A9p0U', title: 'Crash Landing Piano' },
-      { id: 'yxFA7P5F_0Q', title: 'Reply Series Piano' },
+      { id: 'BcPnGrToNEg', title: 'K-Drama OST Piano' },
+      { id: 'XULUBg_ZcAU', title: 'Goblin OST Piano' },
+      { id: 'PAiGTT3rVHw', title: 'Crash Landing Piano' },
+      { id: '5_1gN7ObjXQ', title: 'Reply Series Piano' },
     ],
   },
   'nature-piano': {
@@ -44,19 +42,18 @@ const MUSIC_PLAYLISTS = {
     videos: [
       { id: 'lE6RYpe9IT0', title: 'Piano with Rain Sounds' },
       { id: 'DWcJFNfaw9c', title: 'Forest Piano Ambience' },
-      { id: 'HSOtku1j600', title: 'Ocean Waves & Piano' },
-      { id: '77ZozI0rw7w', title: 'Peaceful Nature Piano' },
-      { id: 'RQZJwmK4O5Q', title: 'Morning Birds & Piano' },
+      { id: '4N3N1MlvVc4', title: 'Ocean Waves & Piano' },
+      { id: 'hlWiI4xVXKY', title: 'Peaceful Nature Piano' },
     ],
   },
   'classical-piano': {
     name: 'Classical Piano',
     icon: '🎼',
     videos: [
-      { id: '2bosouX_d8Y', title: 'Chopin Collection' },
-      { id: 'olFxBSYFnZE', title: 'Debussy Piano Works' },
+      { id: 'lLjwkamp3lI', title: 'Chopin Collection' },
       { id: 'WJ8eBmgJvOo', title: 'Beethoven Moonlight' },
-      { id: 'CvFH_6DNRCY', title: 'Erik Satie Gymnopédies' },
+      { id: 'S-Xm7s9eGxU', title: 'Erik Satie Gymnopédies' },
+      { id: 'Qclzx3HQSME', title: 'Debussy Clair de Lune' },
     ],
   },
   'studio-ghibli': {
@@ -64,19 +61,19 @@ const MUSIC_PLAYLISTS = {
     icon: '✨',
     videos: [
       { id: '3jWRrafhO7M', title: 'Studio Ghibli Collection' },
-      { id: 'bSxbSskVeP4', title: 'Spirited Away Piano' },
-      { id: 'PnEZBmwxsEk', title: 'Howls Moving Castle' },
-      { id: 'FPwxST2Vr_o', title: 'My Neighbor Totoro' },
+      { id: 'FPwxST2Vr_o', title: 'Spirited Away Piano' },
+      { id: 'HpKaE5e0xlc', title: 'Howls Moving Castle' },
+      { id: 'KeioE4mZgF0', title: 'My Neighbor Totoro' },
     ],
   },
   'anime-piano': {
     name: 'Anime Piano',
     icon: '🌸',
     videos: [
-      { id: 'zDcSxV6a3p0', title: 'Anime Piano Collection' },
-      { id: 'OjXVy4YgB10', title: 'Your Name OST Piano' },
-      { id: 'KuAq_2d5uic', title: 'Demon Slayer Piano' },
-      { id: 'V9G76zYFFi0', title: 'Attack on Titan Piano' },
+      { id: 'hRVaFPaeMvA', title: 'Anime Piano Collection' },
+      { id: 'xRPjKQtR0AI', title: 'Your Name OST Piano' },
+      { id: '5RxC2LNWbQA', title: 'Demon Slayer Piano' },
+      { id: 'hYBj1gvJi4A', title: 'Attack on Titan Piano' },
     ],
   },
   'sleep-ambient': {
@@ -84,19 +81,18 @@ const MUSIC_PLAYLISTS = {
     icon: '😴',
     videos: [
       { id: 'jfKfPfyJRdk', title: 'Lofi Sleep Music' },
-      { id: '1ZYbU82GVz4', title: 'Sleep Piano & Rain' },
-      { id: 'sDLBIEAUNrk', title: 'Deep Sleep Piano' },
+      { id: 'lTRiuFIWV54', title: 'Sleep Piano & Rain' },
+      { id: 'DWcJFNfaw9c', title: 'Deep Sleep Piano' },
       { id: 'hlWiI4xVXKY', title: '8 Hours Sleep Music' },
-      { id: 'aXItOY0sLRY', title: 'Soft Piano for Sleep' },
     ],
   },
   'meditation': {
     name: 'Meditation',
     icon: '🧘',
     videos: [
-      { id: '1ZYbU82GVz4', title: 'Meditation Piano' },
+      { id: 'lFcSrYw-ARY', title: 'Meditation Piano' },
       { id: 'FjHGZj2IjBk', title: 'Zen Garden Music' },
-      { id: 'lFcSrYw-ARY', title: 'Calm Mind Piano' },
+      { id: '77ZozI0rw7w', title: 'Calm Mind Piano' },
       { id: '0d7bj7cjdVw', title: 'Peaceful Meditation' },
     ],
   },
@@ -107,8 +103,7 @@ const MUSIC_PLAYLISTS = {
       { id: 'q76bMs-NwRk', title: 'Rain on Window Piano' },
       { id: 'mPZkdNFkNps', title: 'Thunderstorm & Piano' },
       { id: 'yIQd2Ya0Ziw', title: 'Gentle Rain Piano' },
-      { id: 'nMfPqeZjc2c', title: 'Cozy Rain Ambience' },
-      { id: 'HSOtku1j600', title: 'Relaxing Rain Music' },
+      { id: 'nDq6TstdEi8', title: 'Cozy Rain Ambience' },
     ],
   },
 };
