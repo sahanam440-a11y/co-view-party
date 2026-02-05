@@ -6,9 +6,10 @@ interface ActionCardProps {
   children: ReactNode;
   variant?: 'primary' | 'secondary';
   delay?: number;
+   className?: string;
 }
 
-export const ActionCard = ({ title, children, variant = 'primary', delay = 0 }: ActionCardProps) => {
+ export const ActionCard = ({ title, children, variant = 'primary', delay = 0, className }: ActionCardProps) => {
   return (
     <div
       className={cn(
@@ -21,7 +22,8 @@ export const ActionCard = ({ title, children, variant = 'primary', delay = 0 }: 
         'hover:shadow-[0_12px_40px_-15px_hsl(var(--primary)/0.2)]',
         variant === 'primary' && 'hover:border-primary/40',
         variant === 'secondary' && 'hover:border-secondary/40',
-        'animate-fade-in-up'
+         'animate-fade-in-up',
+         className
       )}
       style={{ animationDelay: `${delay}ms` }}
     >

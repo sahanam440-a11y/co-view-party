@@ -326,6 +326,7 @@ export type Database = {
           name: string
           playback_position: number
           playback_state: string
+          room_password: string | null
           room_type: string
         }
         Insert: {
@@ -340,6 +341,7 @@ export type Database = {
           name: string
           playback_position?: number
           playback_state?: string
+          room_password?: string | null
           room_type?: string
         }
         Update: {
@@ -354,6 +356,7 @@ export type Database = {
           name?: string
           playback_position?: number
           playback_state?: string
+          room_password?: string | null
           room_type?: string
         }
         Relationships: []
