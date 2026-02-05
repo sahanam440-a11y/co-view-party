@@ -15,33 +15,43 @@ export const ButterflyLogo = ({ className, size = "md" }: ButterflyLogoProps) =>
   return (
     <div className={cn("relative", sizeClasses[size], className)}>
       {/* Subtle glow effect */}
-      <div className="absolute inset-0 bg-primary/30 rounded-full blur-md" />
+      <div className="absolute inset-0 bg-primary/25 rounded-full blur-lg scale-125" />
       
       <svg
         viewBox="0 0 120 100"
-        className="w-full h-full drop-shadow-lg relative z-10"
-        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-full relative z-10"
+        style={{ filter: 'drop-shadow(0 2px 8px hsl(var(--primary) / 0.3))' }}
       >
         <defs>
-          {/* Gradient for left wing */}
-          <linearGradient id="logoLeftWingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="1" />
-            <stop offset="50%" stopColor="hsl(280, 70%, 60%)" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="hsl(320, 80%, 55%)" stopOpacity="0.8" />
+          {/* Wing gradients using theme tokens */}
+          <linearGradient id="logoWingLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="hsl(var(--secondary))" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="hsl(var(--border))" stopOpacity="0.65" />
           </linearGradient>
           
-          {/* Gradient for right wing */}
-          <linearGradient id="logoRightWingGradient" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="1" />
-            <stop offset="50%" stopColor="hsl(280, 70%, 60%)" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="hsl(320, 80%, 55%)" stopOpacity="0.8" />
+          <linearGradient id="logoWingRight" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="hsl(var(--secondary))" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="hsl(var(--border))" stopOpacity="0.65" />
+          </linearGradient>
+
+          {/* Inner glow */}
+          <radialGradient id="logoInnerGlow" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stopColor="hsl(var(--accent))" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="hsl(var(--secondary))" stopOpacity="0.1" />
+          </radialGradient>
+          
+          {/* Body gradient */}
+          <linearGradient id="logoBody" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.7" />
           </linearGradient>
           
-          {/* Drop shadow filter */}
           <filter id="logoGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+            <feGaussianBlur stdDeviation="1.2" result="blur"/>
             <feMerge>
-              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="blur"/>
               <feMergeNode in="SourceGraphic"/>
             </feMerge>
           </filter>
@@ -49,76 +59,69 @@ export const ButterflyLogo = ({ className, size = "md" }: ButterflyLogoProps) =>
         
         {/* Left upper wing */}
         <path
-          d="M60 50 Q30 20 15 35 Q5 50 20 65 Q35 75 55 55 Z"
-          fill="url(#logoLeftWingGradient)"
+          d="M60 52 C48 38, 32 24, 16 26 C6 28, 4 42, 10 54 C17 68, 35 77, 50 70 C56 67, 60 60, 60 52"
+          fill="url(#logoWingLeft)"
           filter="url(#logoGlow)"
+          stroke="hsl(var(--border))"
+          strokeOpacity="0.3"
+          strokeWidth="0.8"
+        />
+        <path
+          d="M58 52 C48 42, 36 32, 24 34 C18 35, 17 44, 21 52 C26 63, 40 69, 50 64 C55 62, 58 58, 58 52"
+          fill="url(#logoInnerGlow)"
+          opacity="0.8"
         />
         
         {/* Left lower wing */}
         <path
-          d="M60 50 Q40 60 25 75 Q20 85 35 88 Q50 85 58 60 Z"
-          fill="url(#logoLeftWingGradient)"
+          d="M60 52 C54 60, 44 72, 34 82 C26 90, 30 98, 42 94 C54 90, 60 76, 62 64 C62 58, 61 55, 60 52"
+          fill="url(#logoWingLeft)"
           opacity="0.85"
+          stroke="hsl(var(--border))"
+          strokeOpacity="0.25"
+          strokeWidth="0.7"
         />
         
         {/* Right upper wing */}
         <path
-          d="M60 50 Q90 20 105 35 Q115 50 100 65 Q85 75 65 55 Z"
-          fill="url(#logoRightWingGradient)"
+          d="M60 52 C72 38, 88 24, 104 26 C114 28, 116 42, 110 54 C103 68, 85 77, 70 70 C64 67, 60 60, 60 52"
+          fill="url(#logoWingRight)"
           filter="url(#logoGlow)"
+          stroke="hsl(var(--border))"
+          strokeOpacity="0.3"
+          strokeWidth="0.8"
+        />
+        <path
+          d="M62 52 C72 42, 84 32, 96 34 C102 35, 103 44, 99 52 C94 63, 80 69, 70 64 C65 62, 62 58, 62 52"
+          fill="url(#logoInnerGlow)"
+          opacity="0.8"
         />
         
         {/* Right lower wing */}
         <path
-          d="M60 50 Q80 60 95 75 Q100 85 85 88 Q70 85 62 60 Z"
-          fill="url(#logoRightWingGradient)"
+          d="M60 52 C66 60, 76 72, 86 82 C94 90, 90 98, 78 94 C66 90, 60 76, 58 64 C58 58, 59 55, 60 52"
+          fill="url(#logoWingRight)"
           opacity="0.85"
+          stroke="hsl(var(--border))"
+          strokeOpacity="0.25"
+          strokeWidth="0.7"
         />
-        
-        {/* Wing patterns - left */}
-        <circle cx="35" cy="45" r="6" fill="hsl(var(--primary))" opacity="0.4" />
-        <circle cx="30" cy="55" r="4" fill="hsl(280, 70%, 60%)" opacity="0.5" />
-        <circle cx="40" cy="72" r="4" fill="hsl(320, 80%, 55%)" opacity="0.4" />
-        
-        {/* Wing patterns - right */}
-        <circle cx="85" cy="45" r="6" fill="hsl(var(--primary))" opacity="0.4" />
-        <circle cx="90" cy="55" r="4" fill="hsl(280, 70%, 60%)" opacity="0.5" />
-        <circle cx="80" cy="72" r="4" fill="hsl(320, 80%, 55%)" opacity="0.4" />
         
         {/* Body */}
-        <ellipse cx="60" cy="50" rx="4" ry="20" fill="hsl(var(--foreground))" opacity="0.9" />
-        
-        {/* Body segments */}
-        <ellipse cx="60" cy="38" rx="3" ry="4" fill="hsl(var(--foreground))" />
-        <ellipse cx="60" cy="50" rx="3.5" ry="5" fill="hsl(var(--foreground))" />
-        <ellipse cx="60" cy="62" rx="3" ry="4" fill="hsl(var(--foreground))" />
+        <ellipse cx="60" cy="56" rx="4" ry="17" fill="url(#logoBody)" />
+        <ellipse cx="60" cy="43" rx="3.2" ry="4.5" fill="hsl(var(--foreground))" fillOpacity="0.9" />
+        <ellipse cx="60" cy="65" rx="3.2" ry="4.5" fill="hsl(var(--foreground))" fillOpacity="0.85" />
         
         {/* Head */}
-        <circle cx="60" cy="30" r="5" fill="hsl(var(--foreground))" />
-        
-        {/* Eyes */}
-        <circle cx="57" cy="28" r="1.5" fill="hsl(var(--primary))" />
-        <circle cx="63" cy="28" r="1.5" fill="hsl(var(--primary))" />
+        <circle cx="60" cy="37" r="5.5" fill="hsl(var(--foreground))" fillOpacity="0.95" />
+        <circle cx="58" cy="36" r="1.2" fill="hsl(var(--primary))" fillOpacity="0.8" />
+        <circle cx="62" cy="36" r="1.2" fill="hsl(var(--primary))" fillOpacity="0.8" />
         
         {/* Antennae */}
-        <path
-          d="M58 26 Q52 18 48 15"
-          stroke="hsl(var(--foreground))"
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <path
-          d="M62 26 Q68 18 72 15"
-          stroke="hsl(var(--foreground))"
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinecap="round"
-        />
-        
-        {/* Antennae tips */}
-        <circle cx="48" cy="15" r="2" fill="hsl(var(--primary))" />
-        <circle cx="72" cy="15" r="2" fill="hsl(var(--primary))" />
+        <path d="M58 32 Q52 23 48 17" stroke="hsl(var(--foreground))" strokeOpacity="0.75" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        <path d="M62 32 Q68 23 72 17" stroke="hsl(var(--foreground))" strokeOpacity="0.75" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        <circle cx="48" cy="17" r="2" fill="hsl(var(--primary))" filter="url(#logoGlow)" />
+        <circle cx="72" cy="17" r="2" fill="hsl(var(--primary))" filter="url(#logoGlow)" />
       </svg>
     </div>
   );
