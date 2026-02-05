@@ -1,6 +1,6 @@
  import { useState } from 'react';
  import { useNavigate } from 'react-router-dom';
- import { Moon, ArrowRight, Music } from 'lucide-react';
+ import { Moon, ArrowRight, CloudMoon, Stars } from 'lucide-react';
  import { Button } from '@/components/ui/button';
  import { Input } from '@/components/ui/input';
  import { cn } from '@/lib/utils';
@@ -73,33 +73,47 @@
        className={cn(
          'group relative overflow-hidden rounded-2xl',
          'bg-card/60 backdrop-blur-lg',
-         'border border-border/30',
+         'border border-indigo-500/20',
          'p-6 md:p-7',
          'transition-all duration-500 ease-out',
          'hover:bg-card/80 hover:-translate-y-2',
-         'hover:border-secondary/40',
-         'hover:shadow-[0_12px_40px_-15px_hsl(var(--secondary)/0.2)]',
+         'hover:border-indigo-500/40',
+         'hover:shadow-[0_12px_40px_-15px_rgba(99,102,241,0.25)]',
          'animate-fade-in-up'
        )}
        style={{ animationDelay: '800ms' }}
      >
        {/* Gradient shine overlay */}
-       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-secondary/10 via-transparent to-primary/5" />
+       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-indigo-500/10 via-transparent to-purple-500/10" />
+
+       {/* Floating stars background */}
+       <div className="absolute inset-0 overflow-hidden pointer-events-none">
+         {[...Array(4)].map((_, i) => (
+           <Stars
+             key={i}
+             className="absolute text-indigo-500/10 group-hover:text-indigo-500/20 transition-colors duration-500 w-4 h-4"
+             style={{
+               left: `${15 + i * 22}%`,
+               top: `${20 + (i % 2) * 35}%`,
+             }}
+           />
+         ))}
+       </div>
  
        {/* Floating icon */}
        <div className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-         <Moon className="h-10 w-10 text-secondary" />
+         <CloudMoon className="h-10 w-10 text-indigo-500" />
        </div>
  
        {/* Corner glow */}
-       <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-secondary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+       <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-indigo-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
  
        <div className="relative space-y-5">
          {/* Header */}
          <div className="flex items-center gap-3">
-           <span className="h-7 w-1 rounded-full bg-secondary/70 group-hover:bg-secondary group-hover:h-8 transition-all duration-300" />
+           <span className="h-7 w-1 rounded-full bg-indigo-500/70 group-hover:bg-indigo-500 group-hover:h-8 transition-all duration-300" />
            <div className="flex items-center gap-2">
-             <Moon className="h-5 w-5 text-secondary" />
+             <Moon className="h-5 w-5 text-indigo-500" />
              <h3 className="text-lg font-semibold tracking-tight text-foreground">
                Sleep Together
              </h3>
@@ -112,8 +126,8 @@
  
          {/* Feature pills */}
          <div className="flex flex-wrap gap-2 text-xs">
-           <span className="bg-secondary/10 text-secondary-foreground px-2.5 py-1 rounded-full font-medium">🎵 Synced Music</span>
-           <span className="bg-primary/10 text-primary px-2.5 py-1 rounded-full font-medium">😴 Sleep Sounds</span>
+           <span className="bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-full font-medium">🎵 Synced Music</span>
+           <span className="bg-purple-500/10 text-purple-400 px-2.5 py-1 rounded-full font-medium">😴 Sleep Sounds</span>
            <span className="bg-muted/50 text-muted-foreground px-2.5 py-1 rounded-full font-medium">👥 2 People</span>
          </div>
  
@@ -125,21 +139,20 @@
                value={name}
                onChange={(e) => handleNameChange(e.target.value)}
                placeholder="Enter your name"
-               className="rounded-xl border-border/50 bg-background/50 focus:border-secondary/50 transition-colors"
+               className="rounded-xl border-border/50 bg-background/50 focus:border-indigo-500/50 transition-colors"
              />
            </div>
  
            <Button
              onClick={handleCreate}
              disabled={isCreating}
-             variant="secondary"
-             className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300"
+             className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white border-0"
            >
              {isCreating ? (
                'Creating...'
              ) : (
                <>
-                 <Music className="h-4 w-4 mr-2" />
+                 <Moon className="h-4 w-4 mr-2" />
                  Create Sleep Room
                  <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
                </>

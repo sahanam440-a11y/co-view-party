@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Brain, ArrowRight, Clock } from 'lucide-react';
+ import { Brain, ArrowRight, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -72,33 +72,33 @@ export const FocusRoomCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl',
         'bg-card/60 backdrop-blur-lg',
-        'border border-border/30',
+         'border border-emerald-500/20',
         'p-6 md:p-7',
         'transition-all duration-500 ease-out',
         'hover:bg-card/80 hover:-translate-y-2',
-        'hover:border-primary/40',
-        'hover:shadow-[0_12px_40px_-15px_hsl(var(--primary)/0.2)]',
+         'hover:border-emerald-500/40',
+         'hover:shadow-[0_12px_40px_-15px_rgba(16,185,129,0.25)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '700ms' }}
     >
       {/* Gradient shine overlay */}
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-primary/10 via-transparent to-secondary/5" />
+       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/10" />
 
       {/* Floating icon */}
       <div className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-        <Brain className="h-10 w-10 text-primary" />
+         <Brain className="h-10 w-10 text-emerald-500" />
       </div>
 
       {/* Corner glow */}
-      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+       <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-5">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <span className="h-7 w-1 rounded-full bg-primary/70 group-hover:bg-primary group-hover:h-8 transition-all duration-300" />
+           <span className="h-7 w-1 rounded-full bg-emerald-500/70 group-hover:bg-emerald-500 group-hover:h-8 transition-all duration-300" />
           <div className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-primary" />
+             <Timer className="h-5 w-5 text-emerald-500" />
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
               Focus Mode Room
             </h3>
@@ -111,8 +111,8 @@ export const FocusRoomCard = ({
 
         {/* Feature pills */}
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="bg-primary/10 text-primary px-2.5 py-1 rounded-full font-medium">⏱️ 25/5 Timer</span>
-          <span className="bg-secondary/10 text-secondary-foreground px-2.5 py-1 rounded-full font-medium">🧘 Focus</span>
+           <span className="bg-emerald-500/10 text-emerald-500 px-2.5 py-1 rounded-full font-medium">⏱️ 25/5 Timer</span>
+           <span className="bg-teal-500/10 text-teal-400 px-2.5 py-1 rounded-full font-medium">🧘 Focus</span>
           <span className="bg-muted/50 text-muted-foreground px-2.5 py-1 rounded-full font-medium">☕ Breaks</span>
         </div>
 
@@ -124,14 +124,14 @@ export const FocusRoomCard = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="rounded-xl border-border/50 bg-background/50 focus:border-primary/50 transition-colors"
+               className="rounded-xl border-border/50 bg-background/50 focus:border-emerald-500/50 transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300"
+             className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0"
           >
             {isCreating ? (
               'Creating...'
