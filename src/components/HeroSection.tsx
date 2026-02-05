@@ -58,11 +58,11 @@ export const HeroSection = () => {
           
           {/* Main heading with gradient text effect */}
           <h1 
-            className="text-5xl md:text-7xl lg:text-8xl font-black text-center mb-6 animate-fade-in-up leading-tight"
+            className="text-5xl md:text-7xl lg:text-8xl font-bold text-center mb-6 animate-fade-in-up leading-tight"
             style={{ animationDelay: '100ms' }}
           >
-            <span className="block text-foreground [text-shadow:_0_2px_20px_rgba(0,0,0,0.8)]">Watch & Listen</span>
-            <span className="block text-6xl md:text-8xl lg:text-9xl bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent drop-shadow-[0_4px_30px_rgba(139,92,246,0.6)]">
+            <span className="block text-foreground [text-shadow:_0_4px_20px_rgba(0,0,0,0.9)]">Watch & Listen</span>
+            <span className="block text-primary [text-shadow:_0_4px_20px_rgba(0,0,0,0.9)]">
               Together
             </span>
           </h1>
