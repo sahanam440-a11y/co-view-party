@@ -371,6 +371,20 @@ export default {
 					transform: 'scaleY(0.9) translateY(2%)',
 					opacity: '0.25'
 				}
+			},
+			'wing-flap': {
+				'0%, 100%': { transform: 'rotateY(0deg) scaleX(1)' },
+				'50%': { transform: 'rotateY(60deg) scaleX(0.6)' }
+			},
+			'wing-flap-right': {
+				'0%, 100%': { transform: 'rotateY(0deg) scaleX(1)' },
+				'50%': { transform: 'rotateY(-60deg) scaleX(0.6)' }
+			},
+			'butterfly-fly': {
+				'0%, 100%': { transform: 'translateY(0) rotate(-2deg)' },
+				'25%': { transform: 'translateY(-8px) rotate(2deg)' },
+				'50%': { transform: 'translateY(-4px) rotate(-1deg)' },
+				'75%': { transform: 'translateY(-10px) rotate(1deg)' }
 			}
 		},
 		animation: {
@@ -400,7 +414,10 @@ export default {
 			'aurora-wave-3': 'aurora-wave-3 18s ease-in-out infinite',
 			'aurora-streak-1': 'aurora-streak-1 8s ease-in-out infinite',
 			'aurora-streak-2': 'aurora-streak-2 10s ease-in-out infinite',
-			'aurora-streak-3': 'aurora-streak-3 12s ease-in-out infinite'
+			'aurora-streak-3': 'aurora-streak-3 12s ease-in-out infinite',
+			'wing-flap': 'wing-flap 0.3s ease-in-out infinite',
+			'wing-flap-right': 'wing-flap-right 0.3s ease-in-out infinite',
+			'butterfly-fly': 'butterfly-fly 3s ease-in-out infinite'
 		},
   		boxShadow: {
   			'2xs': 'var(--shadow-2xs)',

@@ -1,6 +1,6 @@
 import { Sparkles, Play, Users } from 'lucide-react';
 import heroImage from '@/assets/hero-image.jpg';
-import butterflyHero from '@/assets/butterfly-hero.png';
+import { AnimatedButterfly } from './AnimatedButterfly';
 
 export const HeroSection = () => {
   return (
@@ -45,14 +45,7 @@ export const HeroSection = () => {
         {/* Content overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
           {/* Beautiful Butterfly */}
-          <div className="relative mb-6 animate-fade-in-up">
-            <div className="absolute inset-0 bg-primary/30 rounded-full blur-3xl scale-150 animate-pulse" />
-            <img 
-              src={butterflyHero} 
-              alt="Magical butterfly" 
-              className="relative w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 object-contain drop-shadow-[0_0_30px_rgba(168,85,247,0.8)] animate-butterfly-float"
-            />
-          </div>
+          <AnimatedButterfly className="mb-4 animate-butterfly-fly" />
           
           {/* Premium badge */}
           <div 
