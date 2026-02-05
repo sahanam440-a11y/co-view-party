@@ -192,12 +192,6 @@ const Room = () => {
             <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="hover:bg-card/50">
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            {!safeMode && (
-              <div className="animate-butterfly-float">
-                <ButterflyLogo size="sm" />
-              </div>
-            )}
-            {safeMode && <ButterflyLogo size="sm" />}
             <div>
               <h1 className="font-semibold text-sm">{room?.name || 'Room'}</h1>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
