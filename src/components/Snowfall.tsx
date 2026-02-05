@@ -35,13 +35,13 @@
  export const Snowfall = () => {
    // Generate snowflakes once
    const snowflakes = useMemo<SnowflakeProps[]>(() => {
-     return Array.from({ length: 50 }, (_, i) => ({
+    return Array.from({ length: 25 }, (_, i) => ({
        id: i,
-       size: Math.random() * 4 + 2, // 2-6px
+      size: Math.random() * 3 + 1.5, // 1.5-4.5px
        left: Math.random() * 100,
        delay: Math.random() * 10,
-       duration: Math.random() * 5 + 8, // 8-13s
-       opacity: Math.random() * 0.5 + 0.3, // 0.3-0.8
+      duration: Math.random() * 6 + 10, // 10-16s (slower)
+      opacity: Math.random() * 0.3 + 0.2, // 0.2-0.5 (more subtle)
      }));
    }, []);
  
