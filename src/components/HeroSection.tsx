@@ -33,8 +33,8 @@ export const HeroSection = () => {
             <AnimatedButterfly size="lg" className="animate-butterfly-fly mb-3" />
             
             {/* Brand Name */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground tracking-tight [text-shadow:_0_4px_20px_rgba(0,0,0,0.8)]">
-              Manyu's Play
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground tracking-wider [text-shadow:_0_4px_20px_rgba(0,0,0,0.8)]">
+              MANYU'S PLAY
             </h1>
           </div>
           
