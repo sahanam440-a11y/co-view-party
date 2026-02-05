@@ -204,30 +204,6 @@ const Room = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            {/* Mobile Safe Mode Toggle */}
-            {isMobile && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className="flex items-center gap-1.5">
-                      <Zap className={`h-4 w-4 ${safeMode ? 'text-primary' : 'text-muted-foreground'}`} />
-                      <Switch
-                        checked={safeMode}
-                        onCheckedChange={(checked) => {
-                          setSafeMode(checked);
-                          toast.success(checked ? 'Safe Mode enabled - effects disabled' : 'Safe Mode disabled');
-                        }}
-                        className="data-[state=checked]:bg-primary"
-                      />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    <p className="text-xs">Safe Mode: Disable visual effects for better playback</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-            
             {/* Romantic Ambiance Toggle for Lovebirds rooms - hidden in safe mode */}
             {!safeMode && isLovebirdsRoom && (
               <RomanticAmbianceToggle 
