@@ -210,10 +210,12 @@ const Room = () => {
                 onThemeChange={setAmbianceTheme} 
               />
             )}
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
-            </Button>
+            {code !== 'PRANABHAY' && (
+              <Button variant="outline" size="sm" onClick={handleShare}>
+                <Share2 className="h-4 w-4 mr-2" />
+                Share
+              </Button>
+            )}
           </div>
         </div>
       </header>
