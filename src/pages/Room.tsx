@@ -280,7 +280,7 @@ const Room = () => {
                   onCycleComplete={completeCycle}
                   onSettingsChange={updateSettings}
                 />
-                <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
+                <KpopMusicPlayer isActive />
               </>
             )}
 
@@ -357,7 +357,7 @@ const Room = () => {
                     onCycleComplete={completeCycle}
                     onSettingsChange={updateSettings}
                   />
-                  <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
+                  <KpopMusicPlayer isActive />
                 </>
               )}
 
