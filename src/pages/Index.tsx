@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Zap, Play, ArrowRight, Download, Share, CheckCircle } from 'lucide-react';
+import { Users, Zap, Play, ArrowRight, Download, Share, CheckCircle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ButterflyLogo } from '@/components/ButterflyLogo';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
 import { MountainSilhouette } from '@/components/MountainSilhouette';
@@ -113,13 +112,21 @@ const Index = () => {
       {/* Header */}
       <header className="absolute top-0 left-0 right-0 z-20">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3 group">
-            <div className="animate-butterfly-float drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
-              <ButterflyLogo size="md" />
+          <div className="flex items-center gap-2 group cursor-pointer">
+            {/* Animated Play Icon with Glow */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-primary/40 rounded-full blur-lg animate-pulse" />
+              <div className="relative w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <Play className="h-5 w-5 text-primary-foreground fill-current ml-0.5" />
+              </div>
             </div>
-            <span className="text-xl font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-              Manyu's play
-            </span>
+            {/* Brand Name with Sparkle */}
+            <div className="flex items-center gap-1">
+              <span className="text-2xl font-bold bg-gradient-to-r from-primary via-white to-secondary bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                Manyu's Play
+              </span>
+              <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+            </div>
           </div>
         </div>
       </header>
