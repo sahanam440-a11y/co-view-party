@@ -18,6 +18,8 @@ import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
 import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
 import { CycleCompletionToast } from '@/components/pomodoro/CycleCompletionToast';
+ import { SleepMusicPlayer } from '@/components/sleep/SleepMusicPlayer';
+ import { SleepRoomBackground } from '@/components/sleep/SleepRoomBackground';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { usePomodoro } from '@/hooks/usePomodoro';
@@ -153,6 +155,7 @@ const Room = () => {
 
   const isLovebirdsRoom = room?.room_type === 'lovebirds';
   const isPomodoroRoom = room?.room_type === 'pomodoro';
+   const isSleepRoom = room?.room_type === 'sleep';
   const pomodoroMode = pomodoroSession?.mode || 'idle';
   const isIOS =
     typeof navigator !== 'undefined' &&
@@ -162,17 +165,20 @@ const Room = () => {
   return (
     <div className="min-h-screen relative flex flex-col">
       {/* Lightweight Room Background */}
-      {!isPomodoroRoom && <RoomBackground />}
+       {!isPomodoroRoom && !isSleepRoom && <RoomBackground />}
       {isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
       
       {/* Focus Mode Background for Pomodoro rooms */}
       {isPomodoroRoom && <FocusModeBackground mode={pomodoroMode} />}
       
+       {/* Sleep Room Background */}
+       {isSleepRoom && <SleepRoomBackground />}
+       
       {/* Romantic Ambiance Effects for Lovebirds rooms */}
       {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
       {/* Simplified mountain silhouette - hidden during focus mode */}
-      {pomodoroMode !== 'focus' && (
+       {pomodoroMode !== 'focus' && !isSleepRoom && (
         <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
           <RoomMountains />
         </div>
@@ -223,7 +229,34 @@ const Room = () => {
 
       {/* Main Content - YouTube-style layout on desktop */}
       <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
-        {isMobile ? (
+         {isSleepRoom ? (
+           /* Sleep Room: Audio-only centered layout */
+           <div className="max-w-2xl mx-auto flex flex-col gap-6">
+             {/* Sleep Room Header */}
+             <div className="text-center py-8">
+               <div className="text-6xl mb-4">🌙</div>
+               <h2 className="text-2xl font-semibold text-foreground mb-2">Sleep Together</h2>
+               <p className="text-muted-foreground">Listen to relaxing music together while falling asleep</p>
+             </div>
+ 
+             {/* Music Player - Main focus */}
+             <SleepMusicPlayer
+               roomId={room?.id || ''}
+               isHost={isHost}
+             />
+ 
+             {/* Participants */}
+             <ParticipantsList participants={participants} currentSessionId={sessionId} />
+ 
+             {/* Voice Chat for talking before sleep */}
+             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+ 
+             {/* Chat */}
+             <div className="h-[300px]">
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
+             </div>
+           </div>
+         ) : isMobile ? (
           /* Mobile: Stacked layout with sticky video */
           <div className="flex flex-col gap-4">
             {/* Pomodoro Timer for Focus rooms */}
