@@ -217,15 +217,36 @@ export const YouTubePlayer = ({
               return;
             }
 
+            // Always allow playlist progression.
+            if (event.data === window.YT.PlayerState.ENDED) {
+              onNextVideo();
+              return;
+            }
+
+            // CRITICAL: when a new participant joins, their player often fires PAUSED/PLAYING at time=0
+            // (autoplay restrictions / initialization). Never broadcast those until we've applied the
+            // first server sync, otherwise it pauses + restarts the video for everyone.
+            if (!initialSyncDoneRef.current) return;
+
             const currentTime = player.getCurrentTime();
-            
+
+            // Avoid spamming the backend for duplicate state transitions.
+            if (
+              (event.data === window.YT.PlayerState.PLAYING && playbackState === 'playing') ||
+              (event.data === window.YT.PlayerState.PAUSED && playbackState === 'paused')
+            ) {
+              return;
+            }
+
+            const now = Date.now();
+            if (now - lastSyncRef.current < 350) return;
+            lastSyncRef.current = now;
+
             // Broadcast state changes to all participants
             if (event.data === window.YT.PlayerState.PLAYING) {
               onPlaybackChange('playing', currentTime);
             } else if (event.data === window.YT.PlayerState.PAUSED) {
               onPlaybackChange('paused', currentTime);
-            } else if (event.data === window.YT.PlayerState.ENDED) {
-              onNextVideo();
             }
           },
           onError: (event: { data: number }) => {
@@ -302,15 +323,31 @@ export const YouTubePlayer = ({
         lastSyncedStateRef.current = playbackState;
         lastSyncTimeRef.current = now;
       }
+
+      const suppressStateBroadcast = () => {
+        // If we're already suppressing (e.g. due to a seek), don't fight the other timer.
+        if (isSyncingRef.current) return;
+        isSyncingRef.current = true;
+        window.setTimeout(() => {
+          isSyncingRef.current = false;
+        }, 250);
+      };
       
       if (playbackState === 'playing') {
         if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
+          suppressStateBroadcast();
           player.playVideo();
         }
       } else {
         if (currentPlayerState === window.YT.PlayerState.PLAYING) {
+          suppressStateBroadcast();
           player.pauseVideo();
         }
+      }
+
+      // Mark initial sync complete once we've applied the first server state.
+      if (!initialSyncDoneRef.current) {
+        initialSyncDoneRef.current = true;
       }
     } catch {
       // ignore
@@ -370,17 +407,28 @@ export const YouTubePlayer = ({
     const player = playerRef.current;
     if (!player || typeof player.getPlayerState !== 'function') return;
 
+    // Treat this as an explicit user action: update the room state directly,
+    // and suppress the immediate onStateChange echo.
+    isSyncingRef.current = true;
+    window.setTimeout(() => {
+      isSyncingRef.current = false;
+    }, 250);
+
     try {
       const state = player.getPlayerState();
+      const t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+
       if (state === window.YT.PlayerState.PLAYING) {
         player.pauseVideo();
+        onPlaybackChange('paused', t);
       } else {
         player.playVideo();
+        onPlaybackChange('playing', t);
       }
     } catch {
       // ignore
     }
-  }, []);
+  }, [onPlaybackChange]);
 
   const handleSeek = useCallback((values: number[]) => {
     const player = playerRef.current;
