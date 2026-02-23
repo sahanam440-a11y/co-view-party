@@ -242,9 +242,12 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         const newParticipant = payload.new as Participant;
         // Don't show toast for own join
         if (newParticipant.session_id !== sessionId) {
-          toast.success(`${newParticipant.user_name} joined the room`, {
+          const label = newParticipant.is_host
+            ? `👑 Host ${newParticipant.user_name} joined the room`
+            : `${newParticipant.user_name} joined the room`;
+          toast.success(label, {
             duration: 3000,
-            icon: '👋',
+            icon: newParticipant.is_host ? '👑' : '👋',
           });
         }
         setParticipants(prev => [...prev, newParticipant]);
@@ -254,10 +257,13 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         const name = leftParticipant.user_name || 'Someone';
         // Don't show toast for own leave
         if (leftParticipant.session_id && leftParticipant.session_id !== sessionId) {
-          toast(`${name} left the room`, {
-            duration: 3000,
-            icon: '👋',
-            description: 'Playback continues uninterrupted',
+          const isHostLeaving = leftParticipant.is_host;
+          toast(isHostLeaving ? `👑 Host ${name} left the room` : `${name} left the room`, {
+            duration: isHostLeaving ? 5000 : 3000,
+            icon: isHostLeaving ? '👑' : '👋',
+            description: isHostLeaving
+              ? 'The host has disconnected'
+              : 'Playback continues uninterrupted',
           });
         }
         setParticipants(prev => prev.filter(p => p.id !== leftParticipant.id));
