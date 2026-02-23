@@ -108,6 +108,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden">
+      {/* Announcement Banner - Remove this block when no longer needed */}
+      <div className="relative z-50 bg-primary/90 text-primary-foreground text-center py-3 px-4 text-sm md:text-base font-medium backdrop-blur-sm">
+        📢 I lost my Bottled App account. If anyone wants to contact me, try my Snapchat ID — <span className="font-bold underline">manyu123</span>
+      </div>
+
       {/* Moonlight Background - Stars, Moon, Night Sky */}
       <MoonlightBackground />
 
