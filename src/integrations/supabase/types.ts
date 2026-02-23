@@ -280,6 +280,7 @@ export type Database = {
           id: string
           is_host: boolean
           joined_at: string
+          last_seen_at: string
           room_id: string
           session_id: string
           user_color: string
@@ -289,6 +290,7 @@ export type Database = {
           id?: string
           is_host?: boolean
           joined_at?: string
+          last_seen_at?: string
           room_id: string
           session_id: string
           user_color?: string
@@ -298,6 +300,7 @@ export type Database = {
           id?: string
           is_host?: boolean
           joined_at?: string
+          last_seen_at?: string
           room_id?: string
           session_id?: string
           user_color?: string
@@ -366,7 +369,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      cleanup_stale_participants: {
+        Args: { p_room_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

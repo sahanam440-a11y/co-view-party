@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
@@ -18,6 +18,8 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const [error, setError] = useState<string | null>(null);
   // Track participant changes for notifications
   const [prevParticipantIds, setPrevParticipantIds] = useState<Set<string>>(new Set());
+  const heartbeatIntervalRef = useRef<number | null>(null);
+  const cleanupIntervalRef = useRef<number | null>(null);
 
   // Fetch room data
   const fetchRoom = useCallback(async () => {
@@ -278,6 +280,90 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       supabase.removeChannel(roomChannel);
     };
   }, [room?.id, fetchPlaylist, sessionId]);
+
+  // Heartbeat: update last_seen_at every 10 seconds so other clients know we're alive
+  useEffect(() => {
+    if (!room?.id || !sessionId) return;
+
+    const sendHeartbeat = async () => {
+      await supabase
+        .from('room_participants')
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq('room_id', room.id)
+        .eq('session_id', sessionId);
+    };
+
+    // Send immediately on mount
+    sendHeartbeat();
+
+    heartbeatIntervalRef.current = window.setInterval(sendHeartbeat, 10_000);
+
+    return () => {
+      if (heartbeatIntervalRef.current) {
+        window.clearInterval(heartbeatIntervalRef.current);
+        heartbeatIntervalRef.current = null;
+      }
+    };
+  }, [room?.id, sessionId]);
+
+  // Cleanup stale participants every 15 seconds (removes anyone not seen in 30s)
+  useEffect(() => {
+    if (!room?.id) return;
+
+    const cleanupStale = async () => {
+      await supabase.rpc('cleanup_stale_participants', { p_room_id: room.id });
+    };
+
+    // Run once immediately to clear any leftover ghosts
+    cleanupStale();
+
+    cleanupIntervalRef.current = window.setInterval(cleanupStale, 15_000);
+
+    return () => {
+      if (cleanupIntervalRef.current) {
+        window.clearInterval(cleanupIntervalRef.current);
+        cleanupIntervalRef.current = null;
+      }
+    };
+  }, [room?.id]);
+
+  // Remove own participant row on tab close / navigation away
+  useEffect(() => {
+    if (!room?.id || !sessionId) return;
+
+    const handleBeforeUnload = () => {
+      // navigator.sendBeacon is the most reliable way to fire a request during unload
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/room_participants?room_id=eq.${room.id}&session_id=eq.${sessionId}`;
+      const headers = {
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      };
+
+      // sendBeacon doesn't support DELETE, so use fetch with keepalive
+      fetch(url, {
+        method: 'DELETE',
+        headers,
+        keepalive: true,
+      }).catch(() => {
+        // Best-effort; the heartbeat cleanup will catch it if this fails
+      });
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      // Also remove participant when the component unmounts (e.g. navigating away within the app)
+      supabase
+        .from('room_participants')
+        .delete()
+        .eq('room_id', room.id)
+        .eq('session_id', sessionId)
+        .then(() => {});
+    };
+  }, [room?.id, sessionId]);
 
   return {
     room,
