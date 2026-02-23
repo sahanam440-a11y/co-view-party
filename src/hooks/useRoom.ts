@@ -251,11 +251,13 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
         const leftParticipant = payload.old as Participant;
+        const name = leftParticipant.user_name || 'Someone';
         // Don't show toast for own leave
-        if (leftParticipant.session_id !== sessionId) {
-          toast.info(`${leftParticipant.user_name} left the room`, {
+        if (leftParticipant.session_id && leftParticipant.session_id !== sessionId) {
+          toast(`${name} left the room`, {
             duration: 3000,
             icon: '👋',
+            description: 'Playback continues uninterrupted',
           });
         }
         setParticipants(prev => prev.filter(p => p.id !== leftParticipant.id));
