@@ -6,6 +6,7 @@
  import { cn } from '@/lib/utils';
  import { supabase } from '@/integrations/supabase/client';
  import { toast } from 'sonner';
+ import { generateUniqueRoomCode } from '@/lib/roomCode';
  
  interface SleepTogetherCardProps {
    sessionId: string;
@@ -13,15 +14,6 @@
    onNameChange: (name: string) => void;
    updateUserName: (name: string) => void;
  }
- 
- const generateRoomCode = () => {
-   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-   let code = '';
-   for (let i = 0; i < 6; i++) {
-     code += chars.charAt(Math.floor(Math.random() * chars.length));
-   }
-   return code;
- };
  
  export const SleepTogetherCard = ({
    sessionId,
@@ -39,14 +31,11 @@
    };
  
     const handleCreate = async () => {
-      console.log('[SleepRoom] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
       if (!name.trim()) {
         toast.error('Please enter your name');
         return;
       }
-
       if (!sessionId) {
-        console.error('[SleepRoom] No sessionId');
         toast.error('Session not ready, please try again');
         return;
       }
@@ -55,35 +44,25 @@
       updateUserName(name.trim());
 
       try {
-        for (let attempt = 0; attempt < 3; attempt++) {
-          const code = generateRoomCode();
-          console.log('[SleepRoom] Attempt', attempt + 1, 'inserting with code:', code);
-          const { data, error, status } = await supabase.from('rooms').insert({
-            code,
-            name: `${name.trim()}'s Sleep Room`,
-            host_id: sessionId,
-            room_type: 'sleep',
-            playback_state: 'paused',
-            playback_position: 0,
-            max_participants: 2,
-          }).select();
+        const code = await generateUniqueRoomCode();
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Sleep Room`,
+          host_id: sessionId,
+          room_type: 'sleep',
+          playback_state: 'paused',
+          playback_position: 0,
+          max_participants: 2,
+        }).select();
 
-          console.log('[SleepRoom] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
-
-          if (error) {
-            if (error.code === '23505' && attempt < 2) continue;
-            console.error('[SleepRoom] Supabase error:', error.message, error.code, error.details);
-            toast.error(`Failed to create sleep room: ${error.message}`);
-            return;
-          }
-
-          navigate(`/room/${code}`);
+        if (error) {
+          toast.error(`Failed to create sleep room: ${error.message}`);
           return;
         }
-        toast.error('Failed to create room. Please try again.');
+
+        navigate(`/room/${code}`);
       } catch (err: any) {
-        console.error('[SleepRoom] Catch error:', err?.message, err);
-        toast.error('Network error. Please check your connection and try again.');
+        toast.error(err?.message || 'Network error. Please check your connection.');
       } finally {
         setIsCreating(false);
       }
