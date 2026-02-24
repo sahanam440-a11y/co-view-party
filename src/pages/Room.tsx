@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -30,10 +30,50 @@ import type { Database } from '@/integrations/supabase/types';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
+/** Inline name entry form shown when a user opens a room link without a stored name */
+const JoinNameForm = ({ code, onJoin }: { code: string; onJoin: (name: string) => void }) => {
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || trimmed.length < 2) {
+      setErr('Name must be at least 2 characters');
+      return;
+    }
+    onJoin(trimmed);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <div>
+        <label className="text-sm font-medium mb-1.5 block text-muted-foreground">Your Name</label>
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => { setName(e.target.value); setErr(''); }}
+          placeholder="Enter your name"
+          maxLength={30}
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        {err && <p className="text-destructive text-xs mt-1">{err}</p>}
+      </div>
+      <button
+        type="submit"
+        className="w-full inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground h-10 px-4 py-2 text-sm font-medium hover:bg-primary/90 transition-colors"
+      >
+        <LogIn className="h-4 w-4 mr-2" />
+        Join Room
+      </button>
+    </form>
+  );
+};
+
 const Room = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
-  const { sessionId, userName, userColor } = useSession();
+  const { sessionId, userName, userColor, updateUserName } = useSession();
   const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
@@ -126,9 +166,24 @@ const Room = () => {
   });
 
   if (!userName) {
-    // Redirect to home if no username
-    navigate('/');
-    return null;
+    // Show a name entry form instead of redirecting away
+    return (
+      <div className="min-h-screen relative overflow-hidden">
+        <RoomBackground />
+        <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
+          <div className="w-full max-w-sm bg-card/60 backdrop-blur-md border border-border/50 rounded-2xl p-6 space-y-4 animate-fade-in">
+            <div className="text-center space-y-2">
+              <LogIn className="h-8 w-8 mx-auto text-primary" />
+              <h2 className="text-xl font-semibold">Join Room</h2>
+              <p className="text-sm text-muted-foreground">Enter your name to join room <span className="font-mono font-semibold text-foreground">{code}</span></p>
+            </div>
+            <JoinNameForm code={code || ''} onJoin={(name) => {
+              updateUserName(name);
+            }} />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (loading) {
@@ -146,10 +201,14 @@ const Room = () => {
     return (
       <div className="min-h-screen relative overflow-hidden">
         <RoomBackground />
-        <div className="relative z-10 flex items-center justify-center min-h-screen">
-          <div className="text-center bg-card/40 backdrop-blur-md border border-border/50 p-8">
-            <p className="text-destructive text-lg mb-4">{error}</p>
-            <Button onClick={() => navigate('/')}>Go Home</Button>
+        <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
+          <div className="text-center bg-card/60 backdrop-blur-md border border-border/50 rounded-2xl p-8 max-w-sm w-full space-y-4">
+            <p className="text-destructive text-lg font-medium">{error}</p>
+            <p className="text-sm text-muted-foreground">The room code may be incorrect or the room may have expired.</p>
+            <div className="flex flex-col gap-2">
+              <Button onClick={() => navigate('/')}>Go Home</Button>
+              <Button variant="outline" onClick={() => { window.location.reload(); }}>Try Again</Button>
+            </div>
           </div>
         </div>
       </div>
