@@ -1,16 +1,15 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Music, Radio } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Music, Radio, Disc3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
-// YouTube thumbnail helper
 const getYouTubeThumbnail = (videoId: string) =>
   `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
 
-// Extract YouTube video ID from URL
 const extractYouTubeId = (url: string): string | null => {
   const patterns = [
     /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|music\.youtube\.com\/watch\?v=)([^&\n?#]+)/,
@@ -44,10 +43,12 @@ export const MusicRoomPlayer = ({
   onPlaybackChange,
   onPlayVideo,
 }: MusicRoomPlayerProps) => {
+  const isMobile = useIsMobile();
   const [isPlaying, setIsPlaying] = useState(playbackState === 'playing');
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(50);
   const [playerReady, setPlayerReady] = useState(false);
+  const [showVolume, setShowVolume] = useState(false);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const playerRef = useRef<any>(null);
@@ -72,6 +73,7 @@ export const MusicRoomPlayer = ({
       navigator.mediaSession.metadata = new MediaMetadata({
         title,
         artist: 'Music Room',
+        album: 'Shared Playlist',
         artwork: [
           { src: getYouTubeThumbnail(videoId), sizes: '320x180', type: 'image/jpeg' },
         ],
@@ -179,7 +181,6 @@ export const MusicRoomPlayer = ({
             event.target.setVolume(volume);
             if (isMuted) event.target.mute();
 
-            // Sync position
             if (!initialSyncDoneRef.current && lastSyncAt && playbackState === 'playing') {
               const elapsed = Math.floor((Date.now() - new Date(lastSyncAt).getTime()) / 1000);
               if (elapsed > 0 && elapsed < 36000) {
@@ -191,7 +192,7 @@ export const MusicRoomPlayer = ({
             if (isPlaying) event.target.playVideo();
           },
           onStateChange: (event: YTPlayerEvent) => {
-            if (event.data === 0) handleNext(); // ended
+            if (event.data === 0) handleNext();
           },
           onError: () => handleNext(),
         },
@@ -214,7 +215,6 @@ export const MusicRoomPlayer = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentVideoId]);
 
-  // Play/pause sync
   useEffect(() => {
     if (!playerRef.current || !playerReady) return;
     try {
@@ -223,13 +223,11 @@ export const MusicRoomPlayer = ({
     } catch { /* */ }
   }, [isPlaying, playerReady]);
 
-  // Volume sync
   useEffect(() => {
     if (!playerRef.current || !playerReady) return;
     try { playerRef.current.setVolume?.(volume); } catch { /* */ }
   }, [volume, playerReady]);
 
-  // Mute sync
   useEffect(() => {
     if (!playerRef.current || !playerReady) return;
     try {
@@ -255,72 +253,176 @@ export const MusicRoomPlayer = ({
         <div id={playerContainerId.current} />
       </div>
 
-      {/* Now Playing */}
-      <div className="p-5 flex items-center gap-4">
-        {currentVideoId ? (
-          <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 shadow-lg">
-            <img
-              src={getYouTubeThumbnail(currentVideoId)}
-              alt={currentVideoTitle || 'Now playing'}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ) : (
-          <div className="w-16 h-16 rounded-xl bg-secondary/20 flex items-center justify-center flex-shrink-0">
-            <Music className="h-8 w-8 text-muted-foreground" />
-          </div>
-        )}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="text-base font-medium truncate">
-              {currentVideoTitle || 'No song playing'}
-            </p>
-            {isPlaying && playerReady && (
-              <span className="flex items-center gap-1 text-xs text-primary">
-                <Radio className="h-3 w-3 animate-pulse" />
-                Live
-              </span>
+      {isMobile ? (
+        /* ─── Mobile: Compact card layout ─── */
+        <div className="p-3">
+          {/* Track info row */}
+          <div className="flex items-center gap-3 mb-3">
+            {currentVideoId ? (
+              <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 shadow-md">
+                <img
+                  src={getYouTubeThumbnail(currentVideoId)}
+                  alt={currentVideoTitle || ''}
+                  className="w-full h-full object-cover"
+                />
+                {isPlaying && playerReady && (
+                  <div className="absolute inset-0 bg-background/30 flex items-center justify-center">
+                    <Disc3 className="h-5 w-5 text-primary animate-spin" style={{ animationDuration: '3s' }} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="w-12 h-12 rounded-lg bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                <Music className="h-6 w-6 text-muted-foreground" />
+              </div>
             )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">
+                {currentVideoTitle || 'No song playing'}
+              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs text-muted-foreground truncate">
+                  {currentIdx >= 0 ? `${currentIdx + 1}/${playlist.length}` : 'Add songs'}
+                </p>
+                {isPlaying && playerReady && (
+                  <span className="flex items-center gap-0.5 text-[10px] text-primary font-medium">
+                    <Radio className="h-2.5 w-2.5 animate-pulse" />
+                    LIVE
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {currentIdx >= 0 ? `Track ${currentIdx + 1} of ${playlist.length}` : 'Add songs to get started'}
-          </p>
-        </div>
-      </div>
 
-      {/* Controls */}
-      <div className="px-5 pb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="h-10 w-10" onClick={handlePrev} disabled={playlist.length === 0}>
-            <SkipBack className="h-5 w-5" />
-          </Button>
-          <Button
-            variant="default"
-            size="icon"
-            className="h-12 w-12 rounded-full"
-            onClick={() => handlePlayPause()}
-            disabled={!currentVideoUrl}
-          >
-            {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-0.5" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="h-10 w-10" onClick={handleNext} disabled={playlist.length === 0}>
-            <SkipForward className="h-5 w-5" />
-          </Button>
-        </div>
+          {/* Compact controls */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handlePrev} disabled={playlist.length === 0}>
+                <SkipBack className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="default"
+                size="icon"
+                className="h-11 w-11 rounded-full shadow-md"
+                onClick={() => handlePlayPause()}
+                disabled={!currentVideoUrl}
+              >
+                {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
+              </Button>
+              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleNext} disabled={playlist.length === 0}>
+                <SkipForward className="h-4 w-4" />
+              </Button>
+            </div>
 
-        <div className="flex items-center gap-2 w-32">
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsMuted(!isMuted)}>
-            {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </Button>
-          <Slider
-            value={[isMuted ? 0 : volume]}
-            onValueChange={(v) => { setVolume(v[0]); if (isMuted) setIsMuted(false); }}
-            max={100}
-            step={1}
-            className="flex-1"
-          />
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9"
+                onClick={() => {
+                  if (showVolume) {
+                    setShowVolume(false);
+                  } else {
+                    setShowVolume(true);
+                  }
+                }}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+
+          {/* Expandable volume slider on mobile */}
+          {showVolume && (
+            <div className="mt-2 flex items-center gap-2 px-1 animate-fade-in">
+              <VolumeX className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+              <Slider
+                value={[isMuted ? 0 : volume]}
+                onValueChange={(v) => { setVolume(v[0]); if (isMuted) setIsMuted(false); }}
+                max={100}
+                step={1}
+                className="flex-1"
+              />
+              <Volume2 className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+            </div>
+          )}
         </div>
-      </div>
+      ) : (
+        /* ─── Desktop: Full layout ─── */
+        <>
+          {/* Now Playing */}
+          <div className="p-5 flex items-center gap-4">
+            {currentVideoId ? (
+              <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 shadow-lg">
+                <img
+                  src={getYouTubeThumbnail(currentVideoId)}
+                  alt={currentVideoTitle || 'Now playing'}
+                  className="w-full h-full object-cover"
+                />
+                {isPlaying && playerReady && (
+                  <div className="absolute inset-0 bg-background/20 flex items-center justify-center">
+                    <Disc3 className="h-6 w-6 text-primary animate-spin" style={{ animationDuration: '3s' }} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="w-16 h-16 rounded-xl bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                <Music className="h-8 w-8 text-muted-foreground" />
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="text-base font-medium truncate">
+                  {currentVideoTitle || 'No song playing'}
+                </p>
+                {isPlaying && playerReady && (
+                  <span className="flex items-center gap-1 text-xs text-primary">
+                    <Radio className="h-3 w-3 animate-pulse" />
+                    Live
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {currentIdx >= 0 ? `Track ${currentIdx + 1} of ${playlist.length}` : 'Add songs to get started'}
+              </p>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="px-5 pb-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" className="h-10 w-10" onClick={handlePrev} disabled={playlist.length === 0}>
+                <SkipBack className="h-5 w-5" />
+              </Button>
+              <Button
+                variant="default"
+                size="icon"
+                className="h-12 w-12 rounded-full"
+                onClick={() => handlePlayPause()}
+                disabled={!currentVideoUrl}
+              >
+                {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-0.5" />}
+              </Button>
+              <Button variant="ghost" size="icon" className="h-10 w-10" onClick={handleNext} disabled={playlist.length === 0}>
+                <SkipForward className="h-5 w-5" />
+              </Button>
+            </div>
+
+            <div className="flex items-center gap-2 w-32">
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsMuted(!isMuted)}>
+                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </Button>
+              <Slider
+                value={[isMuted ? 0 : volume]}
+                onValueChange={(v) => { setVolume(v[0]); if (isMuted) setIsMuted(false); }}
+                max={100}
+                step={1}
+                className="flex-1"
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
