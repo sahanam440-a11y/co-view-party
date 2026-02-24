@@ -37,12 +37,14 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
   };
 
   const handleCreateRoom = async () => {
+    console.log('[LoveBirds] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
     }
 
     if (!sessionId) {
+      console.error('[LoveBirds] No sessionId');
       toast.error('Session not ready, please try again');
       return;
     }
@@ -52,8 +54,8 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
 
     try {
       const code = generateRoomCode();
-
-      const { error } = await supabase.from('rooms').insert({
+      console.log('[LoveBirds] Inserting with code:', code);
+      const { data, error, status } = await supabase.from('rooms').insert({
         code,
         name: `${name.trim()}'s Love Nest 💕`,
         host_id: sessionId,
@@ -61,17 +63,19 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
         playback_position: 0,
         room_type: 'lovebirds',
         max_participants: 2,
-      });
+      }).select();
+
+      console.log('[LoveBirds] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
 
       if (error) {
-        console.error('Love nest creation error:', error);
-        toast.error('Failed to create love nest. Please try again.');
+        console.error('[LoveBirds] Supabase error:', error.message, error.code, error.details);
+        toast.error(`Failed to create love nest: ${error.message}`);
         return;
       }
 
       navigate(`/room/${code}`);
-    } catch (err) {
-      console.error('Network error creating love nest:', err);
+    } catch (err: any) {
+      console.error('[LoveBirds] Catch error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');
     } finally {
       setIsCreating(false);

@@ -88,12 +88,17 @@ export const RoomCreationFlow = ({
   }, [codeTouched]);
 
   const handleCreateRoom = async () => {
+    console.log('[RoomCreation] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
     setNameTouched(true);
     const nameErr = validateName(name);
     setNameError(nameErr);
-    if (nameErr) return;
+    if (nameErr) {
+      console.log('[RoomCreation] Name validation failed:', nameErr);
+      return;
+    }
 
     if (!sessionId) {
+      console.error('[RoomCreation] No sessionId available');
       toast.error('Session not ready. Please wait a moment and try again.');
       return;
     }
@@ -103,23 +108,27 @@ export const RoomCreationFlow = ({
 
     try {
       const code = generateRoomCode();
-      const { error } = await supabase.from('rooms').insert({
+      console.log('[RoomCreation] Inserting room with code:', code);
+      const { data, error, status, statusText } = await supabase.from('rooms').insert({
         code,
         name: `${name.trim()}'s Room`,
         host_id: sessionId,
         playback_state: 'paused',
         playback_position: 0,
-      });
+      }).select();
+
+      console.log('[RoomCreation] Insert result - status:', status, statusText, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
 
       if (error) {
-        console.error('Room creation error:', error);
-        toast.error('Failed to create room. Please try again.');
+        console.error('[RoomCreation] Supabase error:', error.message, error.code, error.details, error.hint);
+        toast.error(`Failed to create room: ${error.message}`);
         return;
       }
 
+      console.log('[RoomCreation] Success, navigating to /room/' + code);
       navigate(`/room/${code}`);
-    } catch (err) {
-      console.error('Network error creating room:', err);
+    } catch (err: any) {
+      console.error('[RoomCreation] Catch block error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');
     } finally {
       setIsCreating(false);
@@ -127,26 +136,32 @@ export const RoomCreationFlow = ({
   };
 
   const handleJoinRoom = async () => {
+    console.log('[RoomJoin] Join clicked. name:', JSON.stringify(name), 'code:', roomCode, 'sessionId:', sessionId);
     setNameTouched(true);
     setCodeTouched(true);
     const nameErr = validateName(name);
     const codeErr = validateRoomCode(roomCode);
     setNameError(nameErr);
     setCodeError(codeErr);
-    if (nameErr || codeErr) return;
+    if (nameErr || codeErr) {
+      console.log('[RoomJoin] Validation failed - name:', nameErr, 'code:', codeErr);
+      return;
+    }
 
     setIsJoining(true);
     updateUserName(name.trim());
 
     try {
-      const { data, error } = await supabase
+      const { data, error, status } = await supabase
         .from('rooms')
         .select('code')
         .eq('code', roomCode.toUpperCase())
         .maybeSingle();
 
+      console.log('[RoomJoin] Lookup result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+
       if (error) {
-        console.error('Room lookup error:', error);
+        console.error('[RoomJoin] Supabase error:', error.message, error.code);
         toast.error('Failed to find room. Please try again.');
         return;
       }
@@ -157,8 +172,8 @@ export const RoomCreationFlow = ({
       }
 
       navigate(`/room/${roomCode.toUpperCase()}`);
-    } catch (err) {
-      console.error('Network error joining room:', err);
+    } catch (err: any) {
+      console.error('[RoomJoin] Catch block error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');
     } finally {
       setIsJoining(false);
