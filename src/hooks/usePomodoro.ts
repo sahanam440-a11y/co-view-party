@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { PomodoroMode } from '@/components/pomodoro/PomodoroTimer';
+import type { PlaylistKey } from '@/components/pomodoro/kpopPlaylists';
 
 interface PomodoroSession {
   id: string;
@@ -12,6 +13,9 @@ interface PomodoroSession {
   mode: PomodoroMode;
   started_at: string | null;
   cycles_completed: number;
+  current_playlist: PlaylistKey;
+  current_track_index: number;
+  music_playing: boolean;
 }
 
 export const usePomodoro = (roomId: string | undefined, sessionId: string, userName: string) => {
@@ -19,7 +23,7 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
   const [loading, setLoading] = useState(true);
   const [showCelebration, setShowCelebration] = useState(false);
 
-  // Fetch or create pomodoro session
+  // Fetch or create a SHARED room-level pomodoro session
   useEffect(() => {
     if (!roomId || !sessionId || !userName) {
       setLoading(false);
@@ -29,12 +33,13 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
     const fetchOrCreateSession = async () => {
       setLoading(true);
 
-      // Try to fetch existing session
+      // Look for ANY session in this room (shared, not per-user)
       const { data: existing } = await supabase
         .from('pomodoro_sessions')
         .select('*')
         .eq('room_id', roomId)
-        .eq('session_id', sessionId)
+        .order('created_at', { ascending: true })
+        .limit(1)
         .maybeSingle();
 
       if (existing) {
@@ -43,7 +48,7 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
         return;
       }
 
-      // Create new session
+      // Create shared session for the room
       const { data: newSession, error } = await supabase
         .from('pomodoro_sessions')
         .insert({
@@ -55,6 +60,9 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
           mode: 'idle',
           started_at: null,
           cycles_completed: 0,
+          current_playlist: 'kpop-piano',
+          current_track_index: 0,
+          music_playing: false,
         })
         .select()
         .single();
@@ -68,12 +76,12 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
     fetchOrCreateSession();
   }, [roomId, sessionId, userName]);
 
-  // Real-time subscription
+  // Real-time subscription - listen to ALL changes in this room (shared)
   useEffect(() => {
-    if (!roomId || !sessionId) return;
+    if (!roomId) return;
 
     const channel = supabase
-      .channel(`pomodoro-${roomId}-${sessionId}`)
+      .channel(`pomodoro-shared-${roomId}`)
       .on(
         'postgres_changes',
         {
@@ -85,9 +93,7 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
         (payload) => {
           if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
             const updated = payload.new as PomodoroSession;
-            if (updated.session_id === sessionId) {
-              setPomodoroSession(updated);
-            }
+            setPomodoroSession(updated);
           }
         }
       )
@@ -96,7 +102,7 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [roomId, sessionId]);
+  }, [roomId]);
 
   const updateMode = useCallback(
     async (mode: PomodoroMode, startedAt: Date | null) => {
@@ -162,6 +168,30 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
     [pomodoroSession?.id]
   );
 
+  const updateMusic = useCallback(
+    async (playlist: PlaylistKey, trackIndex: number, playing: boolean) => {
+      if (!pomodoroSession?.id) return;
+
+      const { error } = await supabase
+        .from('pomodoro_sessions')
+        .update({
+          current_playlist: playlist,
+          current_track_index: trackIndex,
+          music_playing: playing,
+        })
+        .eq('id', pomodoroSession.id);
+
+      if (!error) {
+        setPomodoroSession((prev) =>
+          prev
+            ? { ...prev, current_playlist: playlist, current_track_index: trackIndex, music_playing: playing }
+            : null
+        );
+      }
+    },
+    [pomodoroSession?.id]
+  );
+
   const closeCelebration = useCallback(() => {
     setShowCelebration(false);
   }, []);
@@ -173,6 +203,7 @@ export const usePomodoro = (roomId: string | undefined, sessionId: string, userN
     updateMode,
     completeCycle,
     updateSettings,
+    updateMusic,
     closeCelebration,
   };
 };

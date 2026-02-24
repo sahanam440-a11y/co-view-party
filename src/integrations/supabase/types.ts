@@ -229,10 +229,13 @@ export type Database = {
         Row: {
           break_duration: number
           created_at: string
+          current_playlist: string
+          current_track_index: number
           cycles_completed: number
           focus_duration: number
           id: string
           mode: string
+          music_playing: boolean
           room_id: string
           session_id: string
           started_at: string | null
@@ -242,10 +245,13 @@ export type Database = {
         Insert: {
           break_duration?: number
           created_at?: string
+          current_playlist?: string
+          current_track_index?: number
           cycles_completed?: number
           focus_duration?: number
           id?: string
           mode?: string
+          music_playing?: boolean
           room_id: string
           session_id: string
           started_at?: string | null
@@ -255,10 +261,13 @@ export type Database = {
         Update: {
           break_duration?: number
           created_at?: string
+          current_playlist?: string
+          current_track_index?: number
           cycles_completed?: number
           focus_duration?: number
           id?: string
           mode?: string
+          music_playing?: boolean
           room_id?: string
           session_id?: string
           started_at?: string | null
