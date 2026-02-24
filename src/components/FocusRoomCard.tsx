@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Brain, ArrowRight, Timer } from 'lucide-react';
+ import { Brain, ArrowRight, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface FocusRoomCardProps {
   sessionId: string;
@@ -20,6 +22,7 @@ export const FocusRoomCard = ({
   updateUserName,
 }: FocusRoomCardProps) => {
   const navigate = useNavigate();
+  const [isCreating, setIsCreating] = useState(false);
   const [name, setName] = useState(userName);
 
   const handleNameChange = (value: string) => {
@@ -27,7 +30,7 @@ export const FocusRoomCard = ({
     onNameChange(value);
   };
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
@@ -37,16 +40,31 @@ export const FocusRoomCard = ({
       return;
     }
 
+    setIsCreating(true);
     updateUserName(name.trim());
-    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    navigate(`/room/${slug}-focus`, {
-      state: {
-        createRoom: true,
-        hostId: sessionId,
-        roomName: `${name.trim()}'s Focus Room`,
-        roomType: 'pomodoro',
-      },
-    });
+
+    try {
+      const code = await generateUniqueRoomCode();
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Focus Room`,
+        host_id: sessionId,
+        room_type: 'pomodoro',
+        playback_state: 'paused',
+        playback_position: 0,
+      }).select();
+
+      if (error) {
+        toast.error(`Failed to create focus room: ${error.message}`);
+        return;
+      }
+
+      navigate(`/room/${code}`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Network error. Please check your connection.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -112,10 +130,17 @@ export const FocusRoomCard = ({
 
           <Button
             onClick={handleCreate}
+            disabled={isCreating}
              className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0"
           >
-            Create Focus Room
-            <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+            {isCreating ? (
+              'Creating...'
+            ) : (
+              <>
+                Create Focus Room
+                <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+              </>
+            )}
           </Button>
         </div>
       </div>

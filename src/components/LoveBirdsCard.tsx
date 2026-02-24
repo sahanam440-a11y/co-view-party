@@ -4,7 +4,9 @@ import { Heart, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface LoveBirdsCardProps {
   sessionId: string;
@@ -17,6 +19,8 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
   const navigate = useNavigate();
   const [name, setName] = useState(userName);
   const [roomCode, setRoomCode] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
+  const [isJoining, setIsJoining] = useState(false);
   const [mode, setMode] = useState<'select' | 'create' | 'join'>('select');
 
   const handleNameChange = (value: string) => {
@@ -24,7 +28,7 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     onNameChange(value);
   };
 
-  const handleCreateRoom = () => {
+  const handleCreateRoom = async () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
@@ -34,33 +38,85 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       return;
     }
 
+    setIsCreating(true);
     updateUserName(name.trim());
-    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    navigate(`/room/${slug}-love`, {
-      state: {
-        createRoom: true,
-        hostId: sessionId,
-        roomName: `${name.trim()}'s Love Nest 💕`,
-        roomType: 'lovebirds',
-        maxParticipants: 2,
-      },
-    });
+
+    try {
+      const code = await generateUniqueRoomCode();
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Love Nest 💕`,
+        host_id: sessionId,
+        playback_state: 'paused',
+        playback_position: 0,
+        room_type: 'lovebirds',
+        max_participants: 2,
+      }).select();
+
+      if (error) {
+        toast.error(`Failed to create love nest: ${error.message}`);
+        return;
+      }
+
+      navigate(`/room/${code}`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Network error. Please check your connection.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
-  const handleJoinRoom = () => {
+  const handleJoinRoom = async () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
     }
 
     if (!roomCode.trim()) {
-      toast.error("Enter your partner's name");
+      toast.error('Please enter a room code');
       return;
     }
 
+    setIsJoining(true);
     updateUserName(name.trim());
-    const slug = roomCode.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    navigate(`/room/${slug}-love`);
+
+    try {
+      const { data: room, error } = await supabase
+        .from('rooms')
+        .select('code, room_type, max_participants')
+        .eq('code', roomCode.toUpperCase())
+        .maybeSingle();
+
+      if (error) {
+        console.error('Room lookup error:', error);
+        toast.error('Failed to find room. Please try again.');
+        return;
+      }
+
+      if (!room) {
+        toast.error('Room not found');
+        return;
+      }
+
+      if (room.room_type === 'lovebirds' && room.max_participants) {
+        const { count } = await supabase
+          .from('room_participants')
+          .select('*', { count: 'exact', head: true })
+          .eq('room_id', roomCode.toUpperCase());
+
+        if (count && count >= room.max_participants) {
+          toast.error('This love nest is already full! 💔');
+          return;
+        }
+      }
+
+      navigate(`/room/${roomCode.toUpperCase()}`);
+    } catch (err) {
+      console.error('Network error joining room:', err);
+      toast.error('Network error. Please check your connection and try again.');
+    } finally {
+      setIsJoining(false);
+    }
   };
 
   return (
@@ -153,8 +209,9 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
               <Button
                 onClick={handleCreateRoom}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl group/btn"
+                disabled={isCreating}
               >
-                Create Love Nest
+                {isCreating ? 'Creating...' : 'Create Love Nest'}
                 <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
               <Button
@@ -180,21 +237,22 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-2 block text-muted-foreground">Partner's Name</label>
+              <label className="text-sm font-medium mb-2 block text-muted-foreground">Room Code</label>
               <Input
                 value={roomCode}
-                onChange={(e) => setRoomCode(e.target.value)}
-                placeholder="Enter their name"
-                maxLength={20}
-                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 transition-colors"
+                onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+                placeholder="Enter partner's code"
+                maxLength={6}
+                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 font-mono tracking-widest transition-colors"
               />
             </div>
             <div className="flex gap-2">
               <Button
                 onClick={handleJoinRoom}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl"
+                disabled={isJoining}
               >
-                Join Partner
+                {isJoining ? 'Joining...' : 'Join Partner'}
                 <Heart className="h-4 w-4 ml-2" fill="currentColor" />
               </Button>
               <Button

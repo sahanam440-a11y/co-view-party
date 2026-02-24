@@ -1,4 +1,1 @@
 project_id = "xgoaynqmxuerndajkxcv"
-
-[functions.room-api]
-verify_jwt = false

@@ -4,7 +4,9 @@ import { Music, ArrowRight, Headphones } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface MusicRoomCardProps {
   sessionId: string;
@@ -20,6 +22,7 @@ export const MusicRoomCard = ({
   updateUserName,
 }: MusicRoomCardProps) => {
   const navigate = useNavigate();
+  const [isCreating, setIsCreating] = useState(false);
   const [name, setName] = useState(userName);
 
   const handleNameChange = (value: string) => {
@@ -27,7 +30,7 @@ export const MusicRoomCard = ({
     onNameChange(value);
   };
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
@@ -37,16 +40,30 @@ export const MusicRoomCard = ({
       return;
     }
 
+    setIsCreating(true);
     updateUserName(name.trim());
-    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    navigate(`/room/${slug}-music`, {
-      state: {
-        createRoom: true,
-        hostId: sessionId,
-        roomName: `${name.trim()}'s Music Room`,
-        roomType: 'music',
-      },
-    });
+
+    try {
+      const code = await generateUniqueRoomCode();
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Music Room`,
+        host_id: sessionId,
+        room_type: 'music',
+        playback_state: 'paused',
+        playback_position: 0,
+      }).select();
+
+      if (error) {
+        toast.error(`Failed to create music room: ${error.message}`);
+        return;
+      }
+      navigate(`/room/${code}`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Network error. Please check your connection.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -106,10 +123,17 @@ export const MusicRoomCard = ({
 
           <Button
             onClick={handleCreate}
+            disabled={isCreating}
             className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0"
           >
-            Create Music Room
-            <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+            {isCreating ? (
+              'Creating...'
+            ) : (
+              <>
+                Create Music Room
+                <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+              </>
+            )}
           </Button>
         </div>
       </div>
