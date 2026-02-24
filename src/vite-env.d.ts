@@ -6,6 +6,9 @@ interface YTPlayerEvent {
     playVideo(): void;
     pauseVideo(): void;
     stopVideo(): void;
+     seekTo(seconds: number, allowSeekAhead?: boolean): void;
+     getCurrentTime(): number;
+     getDuration(): number;
     mute(): void;
     unMute(): void;
     setVolume(volume: number): void;
@@ -19,6 +22,9 @@ interface YTPlayer {
   playVideo(): void;
   pauseVideo(): void;
   stopVideo(): void;
+   seekTo(seconds: number, allowSeekAhead?: boolean): void;
+   getCurrentTime(): number;
+   getDuration(): number;
   mute(): void;
   unMute(): void;
   setVolume(volume: number): void;

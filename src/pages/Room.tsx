@@ -1,10 +1,11 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
+import { MusicRoomPlayer } from '@/components/music/MusicRoomPlayer';
 
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
@@ -18,6 +19,8 @@ import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
 import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
 import { CycleCompletionToast } from '@/components/pomodoro/CycleCompletionToast';
+ import { SleepMusicPlayer } from '@/components/sleep/SleepMusicPlayer';
+ import { SleepRoomBackground } from '@/components/sleep/SleepRoomBackground';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { usePomodoro } from '@/hooks/usePomodoro';
@@ -27,10 +30,50 @@ import type { Database } from '@/integrations/supabase/types';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
+/** Inline name entry form shown when a user opens a room link without a stored name */
+const JoinNameForm = ({ code, onJoin }: { code: string; onJoin: (name: string) => void }) => {
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || trimmed.length < 2) {
+      setErr('Name must be at least 2 characters');
+      return;
+    }
+    onJoin(trimmed);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <div>
+        <label className="text-sm font-medium mb-1.5 block text-muted-foreground">Your Name</label>
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => { setName(e.target.value); setErr(''); }}
+          placeholder="Enter your name"
+          maxLength={30}
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        {err && <p className="text-destructive text-xs mt-1">{err}</p>}
+      </div>
+      <button
+        type="submit"
+        className="w-full inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground h-10 px-4 py-2 text-sm font-medium hover:bg-primary/90 transition-colors"
+      >
+        <LogIn className="h-4 w-4 mr-2" />
+        Join Room
+      </button>
+    </form>
+  );
+};
+
 const Room = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
-  const { sessionId, userName, userColor } = useSession();
+  const { sessionId, userName, userColor, updateUserName } = useSession();
   const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
@@ -44,6 +87,7 @@ const Room = () => {
     loading,
     error,
     sessionId: roomSessionId,
+    onlineSessionIds,
     updatePlayback,
     sendMessage,
     deleteMessage,
@@ -58,6 +102,7 @@ const Room = () => {
     updateMode,
     completeCycle,
     updateSettings,
+    updateMusic,
     closeCelebration,
   } = usePomodoro(room?.id, sessionId, userName);
   const handleCopyCode = async () => {
@@ -121,9 +166,24 @@ const Room = () => {
   });
 
   if (!userName) {
-    // Redirect to home if no username
-    navigate('/');
-    return null;
+    // Show a name entry form instead of redirecting away
+    return (
+      <div className="min-h-screen relative overflow-hidden">
+        <RoomBackground />
+        <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
+          <div className="w-full max-w-sm bg-card/60 backdrop-blur-md border border-border/50 rounded-2xl p-6 space-y-4 animate-fade-in">
+            <div className="text-center space-y-2">
+              <LogIn className="h-8 w-8 mx-auto text-primary" />
+              <h2 className="text-xl font-semibold">Join Room</h2>
+              <p className="text-sm text-muted-foreground">Enter your name to join room <span className="font-mono font-semibold text-foreground">{code}</span></p>
+            </div>
+            <JoinNameForm code={code || ''} onJoin={(name) => {
+              updateUserName(name);
+            }} />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (loading) {
@@ -141,10 +201,14 @@ const Room = () => {
     return (
       <div className="min-h-screen relative overflow-hidden">
         <RoomBackground />
-        <div className="relative z-10 flex items-center justify-center min-h-screen">
-          <div className="text-center bg-card/40 backdrop-blur-md border border-border/50 p-8">
-            <p className="text-destructive text-lg mb-4">{error}</p>
-            <Button onClick={() => navigate('/')}>Go Home</Button>
+        <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
+          <div className="text-center bg-card/60 backdrop-blur-md border border-border/50 rounded-2xl p-8 max-w-sm w-full space-y-4">
+            <p className="text-destructive text-lg font-medium">{error}</p>
+            <p className="text-sm text-muted-foreground">The room code may be incorrect or the room may have expired.</p>
+            <div className="flex flex-col gap-2">
+              <Button onClick={() => navigate('/')}>Go Home</Button>
+              <Button variant="outline" onClick={() => { window.location.reload(); }}>Try Again</Button>
+            </div>
           </div>
         </div>
       </div>
@@ -153,6 +217,8 @@ const Room = () => {
 
   const isLovebirdsRoom = room?.room_type === 'lovebirds';
   const isPomodoroRoom = room?.room_type === 'pomodoro';
+  const isSleepRoom = room?.room_type === 'sleep';
+  const isMusicRoom = room?.room_type === 'music';
   const pomodoroMode = pomodoroSession?.mode || 'idle';
   const isIOS =
     typeof navigator !== 'undefined' &&
@@ -161,18 +227,21 @@ const Room = () => {
 
   return (
     <div className="min-h-screen relative flex flex-col">
-      {/* Lightweight Room Background */}
-      {!isPomodoroRoom && <RoomBackground />}
+       {/* Lightweight Room Background */}
+       {!isPomodoroRoom && !isSleepRoom && !isMusicRoom && <RoomBackground />}
       {isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
       
       {/* Focus Mode Background for Pomodoro rooms */}
       {isPomodoroRoom && <FocusModeBackground mode={pomodoroMode} />}
       
+       {/* Sleep Room Background */}
+       {isSleepRoom && <SleepRoomBackground />}
+       
       {/* Romantic Ambiance Effects for Lovebirds rooms */}
       {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
       {/* Simplified mountain silhouette - hidden during focus mode */}
-      {pomodoroMode !== 'focus' && (
+       {pomodoroMode !== 'focus' && !isSleepRoom && !isMusicRoom && (
         <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
           <RoomMountains />
         </div>
@@ -204,10 +273,12 @@ const Room = () => {
                 onThemeChange={setAmbianceTheme} 
               />
             )}
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
-            </Button>
+            {code !== 'PRANABHAY' && (
+              <Button variant="outline" size="sm" onClick={handleShare}>
+                <Share2 className="h-4 w-4 mr-2" />
+                Share
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -223,7 +294,87 @@ const Room = () => {
 
       {/* Main Content - YouTube-style layout on desktop */}
       <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
-        {isMobile ? (
+         {isMusicRoom ? (
+           /* Music Room: Audio-only with playlist queue */
+           <div className="max-w-2xl mx-auto flex flex-col gap-4 md:gap-6">
+             {/* Header - compact on mobile */}
+             <div className="text-center py-3 md:py-6">
+               <div className="text-4xl md:text-5xl mb-2 md:mb-3">🎵</div>
+               <h2 className="text-xl md:text-2xl font-semibold text-foreground mb-1">Music Room</h2>
+               <p className="text-sm text-muted-foreground">Listen to YouTube songs together — audio only</p>
+             </div>
+
+             {/* Audio Player - sticky on mobile for persistent controls */}
+             <div className={isMobile ? 'sticky top-[52px] z-20 -mx-4 px-4 pb-2 bg-background/95 backdrop-blur-sm' : ''}>
+               <MusicRoomPlayer
+                 playlist={playlist}
+                 currentVideoUrl={room?.current_video_url || null}
+                 currentVideoTitle={room?.current_video_title || null}
+                 playbackState={room?.playback_state || 'paused'}
+                 lastSyncAt={room?.last_sync_at || null}
+                 isHost={isHost}
+                 onPlaybackChange={handlePlaybackChange}
+                 onPlayVideo={handlePlayVideo}
+               />
+             </div>
+
+             {/* Playlist Queue */}
+             <div className="min-h-[180px] md:min-h-[200px]">
+               <Playlist
+                 items={playlist}
+                 currentVideoUrl={room?.current_video_url || null}
+                 isHost={isHost}
+                 onAdd={addToPlaylist}
+                 onRemove={removeFromPlaylist}
+                 onPlay={handlePlayVideo}
+               />
+             </div>
+
+             {/* Participants */}
+              <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
+
+             {/* Voice Chat */}
+             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+
+             {/* Chat */}
+             <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
+             </div>
+           </div>
+         ) : isSleepRoom ? (
+           /* Sleep Room: Audio-only centered layout */
+           <div className="max-w-2xl mx-auto flex flex-col gap-6">
+             {/* Sleep Room Header */}
+             <div className="text-center py-8">
+               <div className="text-6xl mb-4">🌙</div>
+               <h2 className="text-2xl font-semibold text-foreground mb-2">Sleep Together</h2>
+               <p className="text-muted-foreground">Listen to relaxing music together while falling asleep</p>
+             </div>
+ 
+             {/* Music Player - Main focus */}
+             <SleepMusicPlayer
+               roomId={room?.id || ''}
+               isHost={isHost}
+               currentVideoUrl={room?.current_video_url || null}
+               currentVideoTitle={room?.current_video_title || null}
+               playbackState={room?.playback_state || 'paused'}
+               playbackPosition={room?.playback_position || 0}
+               lastSyncAt={room?.last_sync_at || null}
+               onPlaybackChange={handlePlaybackChange}
+             />
+ 
+             {/* Participants */}
+              <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
+ 
+             {/* Voice Chat for talking before sleep */}
+             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+ 
+             {/* Chat */}
+             <div className="h-[300px]">
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
+             </div>
+           </div>
+         ) : isMobile ? (
           /* Mobile: Stacked layout with sticky video */
           <div className="flex flex-col gap-4">
             {/* Pomodoro Timer for Focus rooms */}
@@ -239,7 +390,13 @@ const Room = () => {
                   onCycleComplete={completeCycle}
                   onSettingsChange={updateSettings}
                 />
-                <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
+                <KpopMusicPlayer
+                  isActive
+                  currentPlaylist={pomodoroSession.current_playlist}
+                  currentTrackIndex={pomodoroSession.current_track_index}
+                  musicPlaying={pomodoroSession.music_playing}
+                  onMusicStateChange={updateMusic}
+                />
               </>
             )}
 
@@ -260,7 +417,7 @@ const Room = () => {
             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
             {/* Participants */}
-            <ParticipantsList participants={participants} currentSessionId={sessionId} />
+            <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
             {/* Playlist */}
             <Playlist
@@ -316,7 +473,13 @@ const Room = () => {
                     onCycleComplete={completeCycle}
                     onSettingsChange={updateSettings}
                   />
-                  <KpopMusicPlayer isActive={pomodoroMode !== 'idle'} />
+                  <KpopMusicPlayer
+                    isActive
+                    currentPlaylist={pomodoroSession.current_playlist}
+                    currentTrackIndex={pomodoroSession.current_track_index}
+                    musicPlaying={pomodoroSession.music_playing}
+                    onMusicStateChange={updateMusic}
+                  />
                 </>
               )}
 
@@ -327,7 +490,7 @@ const Room = () => {
               <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
               {/* Participants */}
-              <ParticipantsList participants={participants} currentSessionId={sessionId} />
+              <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
