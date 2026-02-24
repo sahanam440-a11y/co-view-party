@@ -7,7 +7,7 @@ import { ActionCard } from '@/components/ActionCard';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { generateUniqueRoomCode } from '@/lib/roomCode';
+
 
 interface RoomCreationFlowProps {
   sessionId: string;
@@ -28,8 +28,9 @@ const validateName = (name: string): string | null => {
 const validateRoomCode = (code: string): string | null => {
   const trimmed = code.trim();
   if (!trimmed) return 'Please enter a room code';
-  if (trimmed.length !== 6) return 'Room code must be exactly 6 characters';
-  if (!/^[A-Z0-9]+$/.test(trimmed.toUpperCase())) return 'Room code can only contain letters and numbers';
+  if (trimmed.length < 3) return 'Room code must be at least 3 characters';
+  if (trimmed.length > 20) return 'Room code must be 20 characters or less';
+  if (!/^[a-zA-Z0-9_-]+$/.test(trimmed)) return 'Only letters, numbers, hyphens, and underscores allowed';
   return null;
 };
 
@@ -56,12 +57,15 @@ export const RoomCreationFlow = ({
   const navigate = useNavigate();
   const [name, setName] = useState(userName);
   const [roomCode, setRoomCode] = useState('');
+  const [customCode, setCustomCode] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
+  const [customCodeError, setCustomCodeError] = useState<string | null>(null);
   const [nameTouched, setNameTouched] = useState(false);
   const [codeTouched, setCodeTouched] = useState(false);
+  const [customCodeTouched, setCustomCodeTouched] = useState(false);
 
   const handleNameChange = useCallback((value: string) => {
     setName(value);
@@ -72,25 +76,29 @@ export const RoomCreationFlow = ({
   }, [onNameChange, nameTouched]);
 
   const handleCodeChange = useCallback((value: string) => {
-    const upper = value.toUpperCase();
-    setRoomCode(upper);
+    setRoomCode(value);
     if (codeTouched) {
-      setCodeError(validateRoomCode(upper));
+      setCodeError(validateRoomCode(value));
     }
   }, [codeTouched]);
 
-  const handleCreateRoom = async () => {
-    console.log('[RoomCreation] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
-    setNameTouched(true);
-    const nameErr = validateName(name);
-    setNameError(nameErr);
-    if (nameErr) {
-      console.log('[RoomCreation] Name validation failed:', nameErr);
-      return;
+  const handleCustomCodeChange = useCallback((value: string) => {
+    setCustomCode(value);
+    if (customCodeTouched) {
+      setCustomCodeError(validateRoomCode(value));
     }
+  }, [customCodeTouched]);
+
+  const handleCreateRoom = async () => {
+    setNameTouched(true);
+    setCustomCodeTouched(true);
+    const nameErr = validateName(name);
+    const codeErr = validateRoomCode(customCode);
+    setNameError(nameErr);
+    setCustomCodeError(codeErr);
+    if (nameErr || codeErr) return;
 
     if (!sessionId) {
-      console.error('[RoomCreation] No sessionId available');
       toast.error('Session not ready. Please wait a moment and try again.');
       return;
     }
@@ -99,9 +107,22 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      const code = await generateUniqueRoomCode();
+      const code = customCode.trim();
 
-      const { data, error } = await supabase.from('rooms').insert({
+      // Check if code already exists
+      const { data: existing } = await supabase
+        .from('rooms')
+        .select('id')
+        .eq('code', code)
+        .maybeSingle();
+
+      if (existing) {
+        setCustomCodeError('This room code is already taken. Try a different one.');
+        setIsCreating(false);
+        return;
+      }
+
+      const { error } = await supabase.from('rooms').insert({
         code,
         name: `${name.trim()}'s Room`,
         host_id: sessionId,
@@ -110,12 +131,10 @@ export const RoomCreationFlow = ({
       }).select();
 
       if (error) {
-        console.error('[RoomCreation] Supabase error:', error.message, error.code);
         toast.error(`Failed to create room: ${error.message}`);
         return;
       }
 
-      console.log('[RoomCreation] Success, navigating to /room/' + code);
       navigate(`/room/${code}`);
     } catch (err: any) {
       console.error('[RoomCreation] Error:', err?.message);
@@ -126,32 +145,25 @@ export const RoomCreationFlow = ({
   };
 
   const handleJoinRoom = async () => {
-    console.log('[RoomJoin] Join clicked. name:', JSON.stringify(name), 'code:', roomCode, 'sessionId:', sessionId);
     setNameTouched(true);
     setCodeTouched(true);
     const nameErr = validateName(name);
     const codeErr = validateRoomCode(roomCode);
     setNameError(nameErr);
     setCodeError(codeErr);
-    if (nameErr || codeErr) {
-      console.log('[RoomJoin] Validation failed - name:', nameErr, 'code:', codeErr);
-      return;
-    }
+    if (nameErr || codeErr) return;
 
     setIsJoining(true);
     updateUserName(name.trim());
 
     try {
-      const { data, error, status } = await supabase
+      const { data, error } = await supabase
         .from('rooms')
         .select('code')
-        .eq('code', roomCode.toUpperCase())
+        .eq('code', roomCode.trim())
         .maybeSingle();
 
-      console.log('[RoomJoin] Lookup result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
-
       if (error) {
-        console.error('[RoomJoin] Supabase error:', error.message, error.code);
         toast.error('Failed to find room. Please try again.');
         return;
       }
@@ -161,16 +173,15 @@ export const RoomCreationFlow = ({
         return;
       }
 
-      navigate(`/room/${roomCode.toUpperCase()}`);
+      navigate(`/room/${data.code}`);
     } catch (err: any) {
-      console.error('[RoomJoin] Catch block error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');
     } finally {
       setIsJoining(false);
     }
   };
 
-  return (
+   return (
     <>
       {/* Create Room */}
       <ActionCard title="Create a Room" variant="primary" delay={400}>
@@ -198,6 +209,27 @@ export const RoomCreationFlow = ({
             <div id="create-name-error">
               <FieldError error={nameTouched ? nameError : null} />
             </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1.5 block text-muted-foreground">
+              Custom Room Code
+            </label>
+            <Input
+              value={customCode}
+              onChange={(e) => handleCustomCodeChange(e.target.value)}
+              onBlur={() => {
+                setCustomCodeTouched(true);
+                setCustomCodeError(validateRoomCode(customCode));
+              }}
+              placeholder="e.g. my-room, study-group"
+              maxLength={20}
+              aria-invalid={!!customCodeError}
+              className={cn(
+                'transition-all duration-300 focus:shadow-md font-mono',
+                customCodeError && customCodeTouched && 'border-destructive/60 focus-visible:border-destructive'
+              )}
+            />
+            <FieldError error={customCodeTouched ? customCodeError : null} />
           </div>
           <Button
             onClick={handleCreateRoom}
@@ -254,11 +286,11 @@ export const RoomCreationFlow = ({
                 setCodeTouched(true);
                 setCodeError(validateRoomCode(roomCode));
               }}
-              placeholder="Enter 6-digit code"
-              maxLength={6}
+              placeholder="e.g. my-room, study-group"
+              maxLength={20}
               aria-invalid={!!codeError}
               className={cn(
-                'transition-all duration-300 focus:shadow-md font-mono tracking-widest',
+                'transition-all duration-300 focus:shadow-md font-mono',
                 codeError && codeTouched && 'border-destructive/60 focus-visible:border-destructive'
               )}
             />
