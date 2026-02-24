@@ -236,27 +236,30 @@ const Room = () => {
       <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
          {isMusicRoom ? (
            /* Music Room: Audio-only with playlist queue */
-           <div className="max-w-2xl mx-auto flex flex-col gap-6">
-             <div className="text-center py-6">
-               <div className="text-5xl mb-3">🎵</div>
-               <h2 className="text-2xl font-semibold text-foreground mb-2">Music Room</h2>
-               <p className="text-muted-foreground">Search & play YouTube songs together — audio only</p>
+           <div className="max-w-2xl mx-auto flex flex-col gap-4 md:gap-6">
+             {/* Header - compact on mobile */}
+             <div className="text-center py-3 md:py-6">
+               <div className="text-4xl md:text-5xl mb-2 md:mb-3">🎵</div>
+               <h2 className="text-xl md:text-2xl font-semibold text-foreground mb-1">Music Room</h2>
+               <p className="text-sm text-muted-foreground">Listen to YouTube songs together — audio only</p>
              </div>
 
-             {/* Audio Player */}
-             <MusicRoomPlayer
-               playlist={playlist}
-               currentVideoUrl={room?.current_video_url || null}
-               currentVideoTitle={room?.current_video_title || null}
-               playbackState={room?.playback_state || 'paused'}
-               lastSyncAt={room?.last_sync_at || null}
-               isHost={isHost}
-               onPlaybackChange={handlePlaybackChange}
-               onPlayVideo={handlePlayVideo}
-             />
+             {/* Audio Player - sticky on mobile for persistent controls */}
+             <div className={isMobile ? 'sticky top-[52px] z-20 -mx-4 px-4 pb-2 bg-background/95 backdrop-blur-sm' : ''}>
+               <MusicRoomPlayer
+                 playlist={playlist}
+                 currentVideoUrl={room?.current_video_url || null}
+                 currentVideoTitle={room?.current_video_title || null}
+                 playbackState={room?.playback_state || 'paused'}
+                 lastSyncAt={room?.last_sync_at || null}
+                 isHost={isHost}
+                 onPlaybackChange={handlePlaybackChange}
+                 onPlayVideo={handlePlayVideo}
+               />
+             </div>
 
              {/* Playlist Queue */}
-             <div className="min-h-[200px]">
+             <div className="min-h-[180px] md:min-h-[200px]">
                <Playlist
                  items={playlist}
                  currentVideoUrl={room?.current_video_url || null}
@@ -274,7 +277,7 @@ const Room = () => {
              <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
              {/* Chat */}
-             <div className="h-[350px]">
+             <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
              </div>
            </div>
