@@ -47,6 +47,7 @@ const Room = () => {
     loading,
     error,
     sessionId: roomSessionId,
+    onlineSessionIds,
     updatePlayback,
     sendMessage,
     deleteMessage,
@@ -271,7 +272,7 @@ const Room = () => {
              </div>
 
              {/* Participants */}
-             <ParticipantsList participants={participants} currentSessionId={sessionId} />
+              <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
              {/* Voice Chat */}
              <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
@@ -304,7 +305,7 @@ const Room = () => {
              />
  
              {/* Participants */}
-             <ParticipantsList participants={participants} currentSessionId={sessionId} />
+              <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
  
              {/* Voice Chat for talking before sleep */}
              <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
@@ -357,7 +358,7 @@ const Room = () => {
             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
             {/* Participants */}
-            <ParticipantsList participants={participants} currentSessionId={sessionId} />
+            <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
             {/* Playlist */}
             <Playlist
@@ -430,7 +431,7 @@ const Room = () => {
               <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
               {/* Participants */}
-              <ParticipantsList participants={participants} currentSessionId={sessionId} />
+              <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
