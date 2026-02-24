@@ -1,132 +1,32 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Users, Zap, Play, ArrowRight, Download, Share, CheckCircle } from 'lucide-react';
+import { Users, Zap, Play, Download, Share, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
 import { MountainSilhouette } from '@/components/MountainSilhouette';
 import { FeatureCard } from '@/components/FeatureCard';
-import { ActionCard } from '@/components/ActionCard';
+import { RoomCreationFlow } from '@/components/RoomCreationFlow';
 import { LoveBirdsCard } from '@/components/LoveBirdsCard';
 import { FocusRoomCard } from '@/components/FocusRoomCard';
- import { SleepTogetherCard } from '@/components/SleepTogetherCard';
- import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
+import { SleepTogetherCard } from '@/components/SleepTogetherCard';
+import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
-const generateRoomCode = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-};
-
 const Index = () => {
-  const navigate = useNavigate();
   const { sessionId, userName, updateUserName } = useSession();
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [name, setName] = useState(userName);
-  const [roomCode, setRoomCode] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
 
   const handleInstallClick = async () => {
     if (isIOS) {
-      toast.info('Tap the Share button, then "Add to Home Screen"', {
-        duration: 5000,
-      });
+      toast.info('Tap the Share button, then "Add to Home Screen"', { duration: 5000 });
       return;
     }
-    
     const installed = await promptInstall();
     if (installed) {
       toast.success('App installed successfully!');
-    }
-  };
-
-  const handleCreateRoom = async () => {
-    if (!name.trim()) {
-      toast.error('Please enter your name');
-      return;
-    }
-
-    if (!sessionId) {
-      toast.error('Session not ready, please try again');
-      return;
-    }
-
-    setIsCreating(true);
-    updateUserName(name.trim());
-
-    try {
-      const code = generateRoomCode();
-      
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Room`,
-        host_id: sessionId,
-        playback_state: 'paused',
-        playback_position: 0,
-      });
-
-      if (error) {
-        console.error('Room creation error:', error);
-        toast.error('Failed to create room. Please try again.');
-        return;
-      }
-
-      navigate(`/room/${code}`);
-    } catch (err) {
-      console.error('Network error creating room:', err);
-      toast.error('Network error. Please check your connection and try again.');
-    } finally {
-      setIsCreating(false);
-    }
-  };
-
-  const handleJoinRoom = async () => {
-    if (!name.trim()) {
-      toast.error('Please enter your name');
-      return;
-    }
-
-    if (!roomCode.trim()) {
-      toast.error('Please enter a room code');
-      return;
-    }
-
-    setIsJoining(true);
-    updateUserName(name.trim());
-
-    try {
-      const { data, error } = await supabase
-        .from('rooms')
-        .select('code')
-        .eq('code', roomCode.toUpperCase())
-        .maybeSingle();
-
-      if (error) {
-        console.error('Room lookup error:', error);
-        toast.error('Failed to find room. Please try again.');
-        return;
-      }
-
-      if (!data) {
-        toast.error('Room not found');
-        return;
-      }
-
-      navigate(`/room/${roomCode.toUpperCase()}`);
-    } catch (err) {
-      console.error('Network error joining room:', err);
-      toast.error('Network error. Please check your connection and try again.');
-    } finally {
-      setIsJoining(false);
     }
   };
 
@@ -171,62 +71,12 @@ const Index = () => {
 
         {/* Action Cards */}
         <div className="max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Create Room */}
-          <ActionCard title="Create a Room" variant="primary" delay={400}>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-2 block">Your Name</label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
-                  className="transition-all duration-300 focus:shadow-md"
-                />
-              </div>
-              <Button 
-                onClick={handleCreateRoom} 
-                className="w-full group transition-all duration-300 hover:shadow-lg"
-                disabled={isCreating}
-              >
-                {isCreating ? 'Creating...' : 'Create Room'}
-                <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </div>
-          </ActionCard>
-
-          {/* Join Room */}
-          <ActionCard title="Join a Room" variant="secondary" delay={500}>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-2 block">Your Name</label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
-                  className="transition-all duration-300 focus:shadow-md"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-2 block">Room Code</label>
-                <Input
-                  value={roomCode}
-                  onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                  placeholder="Enter 6-digit code"
-                  maxLength={6}
-                  className="transition-all duration-300 focus:shadow-md font-mono tracking-widest"
-                />
-              </div>
-              <Button 
-                onClick={handleJoinRoom} 
-                variant="secondary" 
-                className="w-full group transition-all duration-300 hover:shadow-lg"
-                disabled={isJoining}
-              >
-                {isJoining ? 'Joining...' : 'Join Room'}
-                <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </div>
-          </ActionCard>
+          <RoomCreationFlow
+            sessionId={sessionId}
+            userName={name}
+            onNameChange={setName}
+            updateUserName={updateUserName}
+          />
 
           {/* Love Birds Library */}
           <LoveBirdsCard 
