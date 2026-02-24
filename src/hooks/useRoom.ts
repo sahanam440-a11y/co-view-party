@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
@@ -8,14 +8,6 @@ type Participant = Database['public']['Tables']['room_participants']['Row'];
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
 
-// Presence state tracked via Supabase Presence channel
-export interface PresenceState {
-  sessionId: string;
-  userName: string;
-  isHost: boolean;
-  onlineAt: string;
-}
-
 export const useRoom = (roomCode: string, sessionId: string, userName: string, userColor: string) => {
   const [room, setRoom] = useState<Room | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -24,47 +16,31 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const [isHost, setIsHost] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // Real-time presence from Supabase Presence channel (instant, no DB polling needed)
-  const [onlineSessionIds, setOnlineSessionIds] = useState<Set<string>>(new Set());
-  const heartbeatIntervalRef = useRef<number | null>(null);
-  const cleanupIntervalRef = useRef<number | null>(null);
-  const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  // Track participant changes for notifications
+  const [prevParticipantIds, setPrevParticipantIds] = useState<Set<string>>(new Set());
 
-  // Fetch room data with retry for newly created rooms
+  // Fetch room data
   const fetchRoom = useCallback(async () => {
     if (!roomCode) return;
     
-    // Retry up to 3 times with delay — the room row may still be propagating
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const { data, error } = await supabase
-        .from('rooms')
-        .select('*')
-        .eq('code', roomCode)
-        .maybeSingle();
+    const { data, error } = await supabase
+      .from('rooms')
+      .select('*')
+      .eq('code', roomCode)
+      .maybeSingle();
 
-      if (error) {
-        console.error('[useRoom] fetchRoom error:', error.message);
-        if (attempt < 2) {
-          await new Promise(r => setTimeout(r, 800));
-          continue;
-        }
-        setError('Failed to fetch room. Please try again.');
-        return;
-      }
-
-      if (!data) {
-        if (attempt < 2) {
-          await new Promise(r => setTimeout(r, 800));
-          continue;
-        }
-        setError('Room not found. The code may be incorrect or the room has expired.');
-        return;
-      }
-
-      setRoom(data);
-      setIsHost(data.host_id === sessionId);
+    if (error) {
+      setError('Failed to fetch room');
       return;
     }
+
+    if (!data) {
+      setError('Room not found');
+      return;
+    }
+
+    setRoom(data);
+    setIsHost(data.host_id === sessionId);
   }, [roomCode, sessionId]);
 
   // Fetch participants
@@ -119,13 +95,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .eq('session_id', sessionId)
       .maybeSingle();
 
-    if (existing) {
-      // Already in the room — refresh last_seen_at so we show as online immediately
-      await supabase
-        .from('room_participants')
-        .update({ last_seen_at: new Date().toISOString(), user_name: userName })
-        .eq('id', existing.id);
-    } else {
+    if (!existing) {
       // Check participant limit for lovebirds rooms
       if (room.max_participants) {
         const { count } = await supabase
@@ -145,13 +115,9 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         user_color: userColor,
         session_id: sessionId,
         is_host: room.host_id === sessionId,
-        last_seen_at: new Date().toISOString(),
       });
     }
-
-    // Immediately refetch participants so the UI shows everyone right away
-    await fetchParticipants();
-  }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants, fetchParticipants]);
+  }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants]);
 
   // Update playback state - allow all participants to control
   const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {
@@ -194,13 +160,14 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .from('chat_messages')
       .delete()
       .eq('id', messageId)
-      .eq('session_id', sessionId);
+      .eq('session_id', sessionId); // Only allow deleting own messages
 
     if (error) {
       console.error('Failed to delete message:', error);
       return;
     }
 
+    // Optimistic local update (remove from local state immediately)
     setMessages((prev) => prev.filter((msg) => msg.id !== messageId));
   }, [room?.id, sessionId]);
 
@@ -231,7 +198,10 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       return;
     }
 
+    // Optimistic local update (realtime DELETE events can be inconsistent depending on replication settings)
     setPlaylist((prev) => prev.filter((p) => p.id !== itemId));
+
+    // Ensure we re-sync ordering/positions
     fetchPlaylist();
   }, [room?.id, fetchPlaylist]);
 
@@ -251,70 +221,11 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       fetchParticipants();
       fetchPlaylist();
       fetchMessages();
+      if (userName) joinRoom();
     }
-  }, [room?.id, fetchParticipants, fetchPlaylist, fetchMessages]);
+  }, [room?.id, fetchParticipants, fetchPlaylist, fetchMessages, joinRoom, userName]);
 
-  // Join room when userName becomes available (separate effect to avoid re-fetching data)
-  useEffect(() => {
-    if (room?.id && userName && sessionId) {
-      joinRoom();
-    }
-  }, [room?.id, userName, sessionId, joinRoom]);
-
-  // ── Supabase Presence Channel ──
-  // This gives instant online/offline status for all users in the room
-  // without relying on DB heartbeat polling alone.
-  useEffect(() => {
-    if (!room?.id || !sessionId || !userName) return;
-
-    const channel = supabase.channel(`presence-${room.id}`, {
-      config: { presence: { key: sessionId } },
-    });
-
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        const ids = new Set<string>();
-        Object.keys(state).forEach((key) => {
-          ids.add(key);
-        });
-        setOnlineSessionIds(ids);
-      })
-      .on('presence', { event: 'join' }, ({ key, newPresences }) => {
-        setOnlineSessionIds((prev) => {
-          const next = new Set(prev);
-          next.add(key);
-          return next;
-        });
-      })
-      .on('presence', { event: 'leave' }, ({ key }) => {
-        setOnlineSessionIds((prev) => {
-          const next = new Set(prev);
-          next.delete(key);
-          return next;
-        });
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await channel.track({
-            sessionId,
-            userName,
-            isHost: room.host_id === sessionId,
-            onlineAt: new Date().toISOString(),
-          } as PresenceState);
-        }
-      });
-
-    presenceChannelRef.current = channel;
-
-    return () => {
-      channel.untrack();
-      supabase.removeChannel(channel);
-      presenceChannelRef.current = null;
-    };
-  }, [room?.id, sessionId, userName, room?.host_id]);
-
-  // Real-time subscriptions (DB changes)
+  // Real-time subscriptions
   useEffect(() => {
     if (!room?.id) return;
 
@@ -327,32 +238,22 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
         const newParticipant = payload.new as Participant;
+        // Don't show toast for own join
         if (newParticipant.session_id !== sessionId) {
-          const label = newParticipant.is_host
-            ? `👑 Host ${newParticipant.user_name} joined the room`
-            : `${newParticipant.user_name} joined the room`;
-          toast.success(label, {
+          toast.success(`${newParticipant.user_name} joined the room`, {
             duration: 3000,
-            icon: newParticipant.is_host ? '👑' : '👋',
+            icon: '👋',
           });
         }
-        setParticipants(prev => {
-          // Avoid duplicates
-          if (prev.some(p => p.id === newParticipant.id)) return prev;
-          return [...prev, newParticipant];
-        });
+        setParticipants(prev => [...prev, newParticipant]);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
         const leftParticipant = payload.old as Participant;
-        const name = leftParticipant.user_name || 'Someone';
-        if (leftParticipant.session_id && leftParticipant.session_id !== sessionId) {
-          const isHostLeaving = leftParticipant.is_host;
-          toast(isHostLeaving ? `👑 Host ${name} left the room` : `${name} left the room`, {
-            duration: isHostLeaving ? 5000 : 3000,
-            icon: isHostLeaving ? '👑' : '👋',
-            description: isHostLeaving
-              ? 'The host has disconnected'
-              : 'Playback continues uninterrupted',
+        // Don't show toast for own leave
+        if (leftParticipant.session_id !== sessionId) {
+          toast.info(`${leftParticipant.user_name} left the room`, {
+            duration: 3000,
+            icon: '👋',
           });
         }
         setParticipants(prev => prev.filter(p => p.id !== leftParticipant.id));
@@ -368,6 +269,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         setMessages(prev => [...prev, payload.new as ChatMessage]);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
+        // Handle message hard delete - remove from local state
         setMessages(prev => prev.filter(msg => msg.id !== (payload.old as ChatMessage).id));
       })
       .subscribe();
@@ -376,90 +278,6 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       supabase.removeChannel(roomChannel);
     };
   }, [room?.id, fetchPlaylist, sessionId]);
-
-  // Heartbeat: update last_seen_at every 10 seconds
-  // Also refetch participants periodically to keep the list accurate
-  useEffect(() => {
-    if (!room?.id || !sessionId) return;
-
-    const sendHeartbeat = async () => {
-      await supabase
-        .from('room_participants')
-        .update({ last_seen_at: new Date().toISOString() })
-        .eq('room_id', room.id)
-        .eq('session_id', sessionId);
-    };
-
-    sendHeartbeat();
-
-    heartbeatIntervalRef.current = window.setInterval(sendHeartbeat, 10_000);
-
-    // Periodic refetch as fallback for any missed realtime events
-    const refetchInterval = window.setInterval(() => {
-      fetchParticipants();
-    }, 15_000);
-
-    return () => {
-      if (heartbeatIntervalRef.current) {
-        window.clearInterval(heartbeatIntervalRef.current);
-        heartbeatIntervalRef.current = null;
-      }
-      window.clearInterval(refetchInterval);
-    };
-  }, [room?.id, sessionId, fetchParticipants]);
-
-  // Cleanup stale participants every 15 seconds (removes anyone not seen in 30s)
-  useEffect(() => {
-    if (!room?.id) return;
-
-    const cleanupStale = async () => {
-      await supabase.rpc('cleanup_stale_participants', { p_room_id: room.id });
-    };
-
-    cleanupStale();
-
-    cleanupIntervalRef.current = window.setInterval(cleanupStale, 15_000);
-
-    return () => {
-      if (cleanupIntervalRef.current) {
-        window.clearInterval(cleanupIntervalRef.current);
-        cleanupIntervalRef.current = null;
-      }
-    };
-  }, [room?.id]);
-
-  // Remove own participant row on tab close / navigation away
-  useEffect(() => {
-    if (!room?.id || !sessionId) return;
-
-    const handleBeforeUnload = () => {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/room_participants?room_id=eq.${room.id}&session_id=eq.${sessionId}`;
-      const headers = {
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      };
-
-      fetch(url, {
-        method: 'DELETE',
-        headers,
-        keepalive: true,
-      }).catch(() => {});
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      supabase
-        .from('room_participants')
-        .delete()
-        .eq('room_id', room.id)
-        .eq('session_id', sessionId)
-        .then(() => {});
-    };
-  }, [room?.id, sessionId]);
 
   return {
     room,
@@ -470,7 +288,6 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     loading,
     error,
     sessionId,
-    onlineSessionIds,
     updatePlayback,
     sendMessage,
     deleteMessage,

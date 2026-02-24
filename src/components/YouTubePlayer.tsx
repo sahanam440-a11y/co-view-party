@@ -97,8 +97,6 @@ export const YouTubePlayer = ({
   const playerRef = useRef<YTPlayer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const isDocumentHiddenRef = useRef<boolean>(typeof document !== 'undefined' ? document.hidden : false);
-  const wasPlayingWhenHiddenRef = useRef(false);
   const isIOS =
     typeof navigator !== 'undefined' &&
     (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -206,47 +204,15 @@ export const YouTubePlayer = ({
             const player = playerRef.current;
             if (!player || isSeekingRef.current || isSyncingRef.current) return;
 
-            // Mobile OSes (especially iOS) may force-pause the iframe when the page is backgrounded/locked.
-            // If we broadcast that pause, it stops playback for *everyone* in the room.
-            // So, ignore state changes while hidden (except ENDED so playlists can continue on platforms
-            // that do allow background playback).
-            if (isDocumentHiddenRef.current) {
-              if (event.data === window.YT.PlayerState.ENDED) {
-                onNextVideo();
-              }
-              return;
-            }
-
-            // Always allow playlist progression.
-            if (event.data === window.YT.PlayerState.ENDED) {
-              onNextVideo();
-              return;
-            }
-
-            // CRITICAL: when a new participant joins, their player often fires PAUSED/PLAYING at time=0
-            // (autoplay restrictions / initialization). Never broadcast those until we've applied the
-            // first server sync, otherwise it pauses + restarts the video for everyone.
-            if (!initialSyncDoneRef.current) return;
-
             const currentTime = player.getCurrentTime();
-
-            // Avoid spamming the backend for duplicate state transitions.
-            if (
-              (event.data === window.YT.PlayerState.PLAYING && playbackState === 'playing') ||
-              (event.data === window.YT.PlayerState.PAUSED && playbackState === 'paused')
-            ) {
-              return;
-            }
-
-            const now = Date.now();
-            if (now - lastSyncRef.current < 350) return;
-            lastSyncRef.current = now;
-
+            
             // Broadcast state changes to all participants
             if (event.data === window.YT.PlayerState.PLAYING) {
               onPlaybackChange('playing', currentTime);
             } else if (event.data === window.YT.PlayerState.PAUSED) {
               onPlaybackChange('paused', currentTime);
+            } else if (event.data === window.YT.PlayerState.ENDED) {
+              onNextVideo();
             }
           },
           onError: (event: { data: number }) => {
@@ -323,31 +289,15 @@ export const YouTubePlayer = ({
         lastSyncedStateRef.current = playbackState;
         lastSyncTimeRef.current = now;
       }
-
-      const suppressStateBroadcast = () => {
-        // If we're already suppressing (e.g. due to a seek), don't fight the other timer.
-        if (isSyncingRef.current) return;
-        isSyncingRef.current = true;
-        window.setTimeout(() => {
-          isSyncingRef.current = false;
-        }, 250);
-      };
       
       if (playbackState === 'playing') {
         if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
-          suppressStateBroadcast();
           player.playVideo();
         }
       } else {
         if (currentPlayerState === window.YT.PlayerState.PLAYING) {
-          suppressStateBroadcast();
           player.pauseVideo();
         }
-      }
-
-      // Mark initial sync complete once we've applied the first server state.
-      if (!initialSyncDoneRef.current) {
-        initialSyncDoneRef.current = true;
       }
     } catch {
       // ignore
@@ -407,28 +357,17 @@ export const YouTubePlayer = ({
     const player = playerRef.current;
     if (!player || typeof player.getPlayerState !== 'function') return;
 
-    // Treat this as an explicit user action: update the room state directly,
-    // and suppress the immediate onStateChange echo.
-    isSyncingRef.current = true;
-    window.setTimeout(() => {
-      isSyncingRef.current = false;
-    }, 250);
-
     try {
       const state = player.getPlayerState();
-      const t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
-
       if (state === window.YT.PlayerState.PLAYING) {
         player.pauseVideo();
-        onPlaybackChange('paused', t);
       } else {
         player.playVideo();
-        onPlaybackChange('playing', t);
       }
     } catch {
       // ignore
     }
-  }, [onPlaybackChange]);
+  }, []);
 
   const handleSeek = useCallback((values: number[]) => {
     const player = playerRef.current;
@@ -498,27 +437,11 @@ export const YouTubePlayer = ({
         if (player && typeof player.playVideo === 'function') {
           player.playVideo();
         }
-
-        // Ensure the room state updates even if the platform doesn't fire PLAYING/PAUSED reliably
-        // while the document is hidden.
-        try {
-          const t = player?.getCurrentTime?.() ?? 0;
-          onPlaybackChange('playing', t);
-        } catch {
-          onPlaybackChange('playing', 0);
-        }
       }],
       ['pause', () => {
         const player = playerRef.current;
         if (player && typeof player.pauseVideo === 'function') {
           player.pauseVideo();
-        }
-
-        try {
-          const t = player?.getCurrentTime?.() ?? 0;
-          onPlaybackChange('paused', t);
-        } catch {
-          onPlaybackChange('paused', 0);
         }
       }],
       ['seekbackward', (details) => {
@@ -566,23 +489,8 @@ export const YouTubePlayer = ({
   // Handle visibility change - try to resume playback when app is backgrounded
   useEffect(() => {
     const handleVisibilityChange = () => {
-      isDocumentHiddenRef.current = document.hidden;
-
-      if (document.hidden) {
-        wasPlayingWhenHiddenRef.current = playbackState === 'playing';
-      }
-
       if (document.hidden && playbackState === 'playing' && playerRef.current) {
         // When going to background, ensure player keeps playing
-        setTimeout(() => {
-          try {
-            playerRef.current?.playVideo?.();
-          } catch {
-            // ignore
-          }
-        }, 100);
-      } else if (!document.hidden && wasPlayingWhenHiddenRef.current && playbackState === 'playing' && playerRef.current) {
-        // When coming back, try to resume if we were playing before.
         setTimeout(() => {
           try {
             playerRef.current?.playVideo?.();
@@ -593,8 +501,6 @@ export const YouTubePlayer = ({
       }
     };
 
-    // Initialize the ref on mount
-    handleVisibilityChange();
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);

@@ -229,13 +229,10 @@ export type Database = {
         Row: {
           break_duration: number
           created_at: string
-          current_playlist: string
-          current_track_index: number
           cycles_completed: number
           focus_duration: number
           id: string
           mode: string
-          music_playing: boolean
           room_id: string
           session_id: string
           started_at: string | null
@@ -245,13 +242,10 @@ export type Database = {
         Insert: {
           break_duration?: number
           created_at?: string
-          current_playlist?: string
-          current_track_index?: number
           cycles_completed?: number
           focus_duration?: number
           id?: string
           mode?: string
-          music_playing?: boolean
           room_id: string
           session_id: string
           started_at?: string | null
@@ -261,13 +255,10 @@ export type Database = {
         Update: {
           break_duration?: number
           created_at?: string
-          current_playlist?: string
-          current_track_index?: number
           cycles_completed?: number
           focus_duration?: number
           id?: string
           mode?: string
-          music_playing?: boolean
           room_id?: string
           session_id?: string
           started_at?: string | null
@@ -289,7 +280,6 @@ export type Database = {
           id: string
           is_host: boolean
           joined_at: string
-          last_seen_at: string
           room_id: string
           session_id: string
           user_color: string
@@ -299,7 +289,6 @@ export type Database = {
           id?: string
           is_host?: boolean
           joined_at?: string
-          last_seen_at?: string
           room_id: string
           session_id: string
           user_color?: string
@@ -309,7 +298,6 @@ export type Database = {
           id?: string
           is_host?: boolean
           joined_at?: string
-          last_seen_at?: string
           room_id?: string
           session_id?: string
           user_color?: string
@@ -378,10 +366,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cleanup_stale_participants: {
-        Args: { p_room_id: string }
-        Returns: undefined
-      }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never

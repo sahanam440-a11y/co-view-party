@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface FocusRoomCardProps {
   sessionId: string;
@@ -14,6 +13,15 @@ interface FocusRoomCardProps {
   onNameChange: (name: string) => void;
   updateUserName: (name: string) => void;
 }
+
+const generateRoomCode = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+};
 
 export const FocusRoomCard = ({
   sessionId,
@@ -35,36 +43,28 @@ export const FocusRoomCard = ({
       toast.error('Please enter your name');
       return;
     }
-    if (!sessionId) {
-      toast.error('Session not ready, please try again');
-      return;
-    }
 
     setIsCreating(true);
     updateUserName(name.trim());
 
-    try {
-      const code = await generateUniqueRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Focus Room`,
-        host_id: sessionId,
-        room_type: 'pomodoro',
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
+    const code = generateRoomCode();
 
-      if (error) {
-        toast.error(`Failed to create focus room: ${error.message}`);
-        return;
-      }
+    const { error } = await supabase.from('rooms').insert({
+      code,
+      name: `${name.trim()}'s Focus Room`,
+      host_id: sessionId,
+      room_type: 'pomodoro',
+      playback_state: 'paused',
+      playback_position: 0,
+    });
 
-      navigate(`/room/${code}`);
-    } catch (err: any) {
-      toast.error(err?.message || 'Network error. Please check your connection.');
-    } finally {
+    if (error) {
+      toast.error('Failed to create focus room');
       setIsCreating(false);
+      return;
     }
+
+    navigate(`/room/${code}`);
   };
 
   return (

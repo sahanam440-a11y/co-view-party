@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface LoveBirdsCardProps {
   sessionId: string;
@@ -14,6 +13,15 @@ interface LoveBirdsCardProps {
   onNameChange: (name: string) => void;
   updateUserName: (name: string) => void;
 }
+
+const generateRoomCode = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+};
 
 export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserName }: LoveBirdsCardProps) => {
   const navigate = useNavigate();
@@ -33,37 +41,29 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       toast.error('Please enter your name');
       return;
     }
-    if (!sessionId) {
-      toast.error('Session not ready, please try again');
-      return;
-    }
 
     setIsCreating(true);
     updateUserName(name.trim());
 
-    try {
-      const code = await generateUniqueRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Love Nest 💕`,
-        host_id: sessionId,
-        playback_state: 'paused',
-        playback_position: 0,
-        room_type: 'lovebirds',
-        max_participants: 2,
-      }).select();
+    const code = generateRoomCode();
 
-      if (error) {
-        toast.error(`Failed to create love nest: ${error.message}`);
-        return;
-      }
+    const { error } = await supabase.from('rooms').insert({
+      code,
+      name: `${name.trim()}'s Love Nest 💕`,
+      host_id: sessionId,
+      playback_state: 'paused',
+      playback_position: 0,
+      room_type: 'lovebirds',
+      max_participants: 2,
+    });
 
-      navigate(`/room/${code}`);
-    } catch (err: any) {
-      toast.error(err?.message || 'Network error. Please check your connection.');
-    } finally {
+    if (error) {
+      toast.error('Failed to create love nest');
       setIsCreating(false);
+      return;
     }
+
+    navigate(`/room/${code}`);
   };
 
   const handleJoinRoom = async () => {
@@ -80,43 +80,32 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     setIsJoining(true);
     updateUserName(name.trim());
 
-    try {
-      const { data: room, error } = await supabase
-        .from('rooms')
-        .select('code, room_type, max_participants')
-        .eq('code', roomCode.toUpperCase())
-        .maybeSingle();
+    const { data: room } = await supabase
+      .from('rooms')
+      .select('code, room_type, max_participants')
+      .eq('code', roomCode.toUpperCase())
+      .maybeSingle();
 
-      if (error) {
-        console.error('Room lookup error:', error);
-        toast.error('Failed to find room. Please try again.');
-        return;
-      }
-
-      if (!room) {
-        toast.error('Room not found');
-        return;
-      }
-
-      if (room.room_type === 'lovebirds' && room.max_participants) {
-        const { count } = await supabase
-          .from('room_participants')
-          .select('*', { count: 'exact', head: true })
-          .eq('room_id', roomCode.toUpperCase());
-
-        if (count && count >= room.max_participants) {
-          toast.error('This love nest is already full! 💔');
-          return;
-        }
-      }
-
-      navigate(`/room/${roomCode.toUpperCase()}`);
-    } catch (err) {
-      console.error('Network error joining room:', err);
-      toast.error('Network error. Please check your connection and try again.');
-    } finally {
+    if (!room) {
+      toast.error('Room not found');
       setIsJoining(false);
+      return;
     }
+
+    if (room.room_type === 'lovebirds' && room.max_participants) {
+      const { count } = await supabase
+        .from('room_participants')
+        .select('*', { count: 'exact', head: true })
+        .eq('room_id', roomCode.toUpperCase());
+
+      if (count && count >= room.max_participants) {
+        toast.error('This love nest is already full! 💔');
+        setIsJoining(false);
+        return;
+      }
+    }
+
+    navigate(`/room/${roomCode.toUpperCase()}`);
   };
 
   return (

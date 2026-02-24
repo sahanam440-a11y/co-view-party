@@ -22,51 +22,41 @@
    const [password, setPassword] = useState('');
    const [isEntering, setIsEntering] = useState(false);
  
-    const handleEnterMansion = async () => {
-      if (!userName.trim()) {
-        toast.error('Please enter your name');
-        return;
-      }
-  
-      if (!password.trim()) {
-        toast.error('Please enter the password');
-        return;
-      }
-  
-      setIsEntering(true);
-      updateUserName(userName.trim());
-  
-      try {
-        const { data: room, error } = await supabase
-          .from('rooms')
-          .select('code, room_password')
-          .eq('code', 'PRANABHAY')
-          .maybeSingle();
-  
-        if (error) {
-          console.error('Mansion lookup error:', error);
-          toast.error('Failed to connect. Please try again.');
-          return;
-        }
-
-        if (!room) {
-          toast.error('Mansion not found');
-          return;
-        }
-  
-        if (room.room_password !== password.toUpperCase()) {
-          toast.error('Incorrect password');
-          return;
-        }
-  
-        navigate('/room/PRANABHAY');
-      } catch (err) {
-        console.error('Network error entering mansion:', err);
-        toast.error('Network error. Please check your connection and try again.');
-      } finally {
-        setIsEntering(false);
-      }
-    };
+   const handleEnterMansion = async () => {
+     if (!userName.trim()) {
+       toast.error('Please enter your name');
+       return;
+     }
+ 
+     if (!password.trim()) {
+       toast.error('Please enter the password');
+       return;
+     }
+ 
+     setIsEntering(true);
+     updateUserName(userName.trim());
+ 
+     // Check password
+     const { data: room } = await supabase
+       .from('rooms')
+       .select('code, room_password')
+       .eq('code', 'PRANABHAY')
+       .maybeSingle();
+ 
+     if (!room) {
+       toast.error('Mansion not found');
+       setIsEntering(false);
+       return;
+     }
+ 
+     if (room.room_password !== password.toUpperCase()) {
+       toast.error('Incorrect password');
+       setIsEntering(false);
+       return;
+     }
+ 
+     navigate('/room/PRANABHAY');
+   };
  
    return (
      <div

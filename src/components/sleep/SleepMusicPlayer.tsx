@@ -206,11 +206,6 @@ const getYouTubeThumbnail = (videoId: string) =>
         setTimeout(() => {
           playerRef.current?.playVideo?.();
         }, 100);
-      } else if (!document.hidden && isPlaying && playerRef.current) {
-        // When returning to the app, try to resume if we should still be playing
-        setTimeout(() => {
-          playerRef.current?.playVideo?.();
-        }, 100);
       }
     };
 
