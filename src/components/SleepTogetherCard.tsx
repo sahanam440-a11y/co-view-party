@@ -39,23 +39,25 @@
    };
  
     const handleCreate = async () => {
+      console.log('[SleepRoom] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
       if (!name.trim()) {
         toast.error('Please enter your name');
         return;
       }
-  
+
       if (!sessionId) {
+        console.error('[SleepRoom] No sessionId');
         toast.error('Session not ready, please try again');
         return;
       }
 
       setIsCreating(true);
       updateUserName(name.trim());
-  
+
       try {
         const code = generateRoomCode();
-  
-        const { error } = await supabase.from('rooms').insert({
+        console.log('[SleepRoom] Inserting with code:', code);
+        const { data, error, status } = await supabase.from('rooms').insert({
           code,
           name: `${name.trim()}'s Sleep Room`,
           host_id: sessionId,
@@ -63,17 +65,19 @@
           playback_state: 'paused',
           playback_position: 0,
           max_participants: 2,
-        });
-  
+        }).select();
+
+        console.log('[SleepRoom] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+
         if (error) {
-          console.error('Sleep room creation error:', error);
-          toast.error('Failed to create sleep room. Please try again.');
+          console.error('[SleepRoom] Supabase error:', error.message, error.code, error.details);
+          toast.error(`Failed to create sleep room: ${error.message}`);
           return;
         }
-  
+
         navigate(`/room/${code}`);
-      } catch (err) {
-        console.error('Network error creating sleep room:', err);
+      } catch (err: any) {
+        console.error('[SleepRoom] Catch error:', err?.message, err);
         toast.error('Network error. Please check your connection and try again.');
       } finally {
         setIsCreating(false);
