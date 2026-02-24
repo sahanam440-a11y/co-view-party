@@ -30,11 +30,68 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const cleanupIntervalRef = useRef<number | null>(null);
   const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
-  // Fetch room data with retry for newly created rooms
+  // Auto-create room if navigated with createRoom state (local-first approach)
+  const createRoomIfNeeded = useCallback(async () => {
+    if (!roomCode) return;
+    
+    // Check for creation params passed via navigation state
+    const navState = window.history.state?.usr as {
+      createRoom?: boolean;
+      hostId?: string;
+      roomName?: string;
+      roomType?: string;
+      maxParticipants?: number;
+    } | undefined;
+    
+    if (navState?.createRoom && navState.hostId && navState.roomName) {
+      console.log('[useRoom] Auto-creating room from navigation state:', roomCode);
+      const { data: existingRoom } = await supabase
+        .from('rooms')
+        .select('*')
+        .eq('code', roomCode)
+        .maybeSingle();
+      
+      if (existingRoom) {
+        setRoom(existingRoom);
+        setIsHost(existingRoom.host_id === sessionId);
+        return;
+      }
+
+      // Create the room now
+      const { data: newRoom, error: createError } = await supabase
+        .from('rooms')
+        .insert({
+          code: roomCode,
+          name: navState.roomName,
+          host_id: navState.hostId,
+          playback_state: 'paused',
+          playback_position: 0,
+          room_type: navState.roomType || 'standard',
+          max_participants: navState.maxParticipants || null,
+        })
+        .select()
+        .single();
+
+      if (createError) {
+        console.error('[useRoom] Failed to create room:', createError.message);
+        setError('Failed to create room. Please try again.');
+        return;
+      }
+
+      if (newRoom) {
+        setRoom(newRoom);
+        setIsHost(true);
+        // Clear the navigation state so refresh doesn't re-create
+        window.history.replaceState({}, '');
+        return;
+      }
+    }
+  }, [roomCode, sessionId]);
+
+  // Fetch room data with retry for existing rooms
   const fetchRoom = useCallback(async () => {
     if (!roomCode) return;
     
-    // Retry up to 3 times with delay — the room row may still be propagating
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data, error } = await supabase
         .from('rooms')
@@ -239,11 +296,13 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   useEffect(() => {
     const init = async () => {
       setLoading(true);
-      await fetchRoom();
+      // Try auto-creating from navigation state first, then fetch
+      await createRoomIfNeeded();
+      if (!room) await fetchRoom();
       setLoading(false);
     };
     init();
-  }, [fetchRoom]);
+  }, [fetchRoom, createRoomIfNeeded]);
 
   // Fetch data when room is loaded
   useEffect(() => {

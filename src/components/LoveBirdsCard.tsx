@@ -4,7 +4,6 @@ import { Heart, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateRoomCode } from '@/lib/roomCode';
 
@@ -19,8 +18,6 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
   const navigate = useNavigate();
   const [name, setName] = useState(userName);
   const [roomCode, setRoomCode] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
   const [mode, setMode] = useState<'select' | 'create' | 'join'>('select');
 
   const handleNameChange = (value: string) => {
@@ -28,7 +25,7 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     onNameChange(value);
   };
 
-  const handleCreateRoom = async () => {
+  const handleCreateRoom = () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
@@ -38,35 +35,20 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       return;
     }
 
-    setIsCreating(true);
     updateUserName(name.trim());
-
-    try {
-      const code = generateRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Love Nest 💕`,
-        host_id: sessionId,
-        playback_state: 'paused',
-        playback_position: 0,
-        room_type: 'lovebirds',
-        max_participants: 2,
-      }).select();
-
-      if (error) {
-        toast.error(`Failed to create love nest: ${error.message}`);
-        return;
-      }
-
-      navigate(`/room/${code}`);
-    } catch (err: any) {
-      toast.error(err?.message || 'Network error. Please check your connection.');
-    } finally {
-      setIsCreating(false);
-    }
+    const code = generateRoomCode();
+    navigate(`/room/${code}`, {
+      state: {
+        createRoom: true,
+        hostId: sessionId,
+        roomName: `${name.trim()}'s Love Nest 💕`,
+        roomType: 'lovebirds',
+        maxParticipants: 2,
+      },
+    });
   };
 
-  const handleJoinRoom = async () => {
+  const handleJoinRoom = () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
@@ -77,46 +59,8 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       return;
     }
 
-    setIsJoining(true);
     updateUserName(name.trim());
-
-    try {
-      const { data: room, error } = await supabase
-        .from('rooms')
-        .select('code, room_type, max_participants')
-        .eq('code', roomCode.toUpperCase())
-        .maybeSingle();
-
-      if (error) {
-        console.error('Room lookup error:', error);
-        toast.error('Failed to find room. Please try again.');
-        return;
-      }
-
-      if (!room) {
-        toast.error('Room not found');
-        return;
-      }
-
-      if (room.room_type === 'lovebirds' && room.max_participants) {
-        const { count } = await supabase
-          .from('room_participants')
-          .select('*', { count: 'exact', head: true })
-          .eq('room_id', roomCode.toUpperCase());
-
-        if (count && count >= room.max_participants) {
-          toast.error('This love nest is already full! 💔');
-          return;
-        }
-      }
-
-      navigate(`/room/${roomCode.toUpperCase()}`);
-    } catch (err) {
-      console.error('Network error joining room:', err);
-      toast.error('Network error. Please check your connection and try again.');
-    } finally {
-      setIsJoining(false);
-    }
+    navigate(`/room/${roomCode.toUpperCase()}`);
   };
 
   return (
@@ -209,9 +153,8 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
               <Button
                 onClick={handleCreateRoom}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl group/btn"
-                disabled={isCreating}
               >
-                {isCreating ? 'Creating...' : 'Create Love Nest'}
+                Create Love Nest
                 <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
               <Button
@@ -250,9 +193,8 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
               <Button
                 onClick={handleJoinRoom}
                 className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl"
-                disabled={isJoining}
               >
-                {isJoining ? 'Joining...' : 'Join Partner'}
+                Join Partner
                 <Heart className="h-4 w-4 ml-2" fill="currentColor" />
               </Button>
               <Button

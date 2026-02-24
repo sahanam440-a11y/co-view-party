@@ -4,7 +4,6 @@
  import { Button } from '@/components/ui/button';
  import { Input } from '@/components/ui/input';
  import { cn } from '@/lib/utils';
- import { supabase } from '@/integrations/supabase/client';
  import { toast } from 'sonner';
  import { generateRoomCode } from '@/lib/roomCode';
  
@@ -22,7 +21,6 @@
    updateUserName,
  }: SleepTogetherCardProps) => {
    const navigate = useNavigate();
-   const [isCreating, setIsCreating] = useState(false);
    const [name, setName] = useState(userName);
  
    const handleNameChange = (value: string) => {
@@ -30,43 +28,28 @@
      onNameChange(value);
    };
  
-    const handleCreate = async () => {
-      if (!name.trim()) {
-        toast.error('Please enter your name');
-        return;
-      }
-      if (!sessionId) {
-        toast.error('Session not ready, please try again');
-        return;
-      }
+  const handleCreate = () => {
+    if (!name.trim()) {
+      toast.error('Please enter your name');
+      return;
+    }
+    if (!sessionId) {
+      toast.error('Session not ready, please try again');
+      return;
+    }
 
-      setIsCreating(true);
-      updateUserName(name.trim());
-
-      try {
-        const code = generateRoomCode();
-        const { error } = await supabase.from('rooms').insert({
-          code,
-          name: `${name.trim()}'s Sleep Room`,
-          host_id: sessionId,
-          room_type: 'sleep',
-          playback_state: 'paused',
-          playback_position: 0,
-          max_participants: 2,
-        }).select();
-
-        if (error) {
-          toast.error(`Failed to create sleep room: ${error.message}`);
-          return;
-        }
-
-        navigate(`/room/${code}`);
-      } catch (err: any) {
-        toast.error(err?.message || 'Network error. Please check your connection.');
-      } finally {
-        setIsCreating(false);
-      }
-    };
+    updateUserName(name.trim());
+    const code = generateRoomCode();
+    navigate(`/room/${code}`, {
+      state: {
+        createRoom: true,
+        hostId: sessionId,
+        roomName: `${name.trim()}'s Sleep Room`,
+        roomType: 'sleep',
+        maxParticipants: 2,
+      },
+    });
+  };
  
    return (
      <div
@@ -145,18 +128,11 @@
  
            <Button
              onClick={handleCreate}
-             disabled={isCreating}
              className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white border-0"
            >
-             {isCreating ? (
-               'Creating...'
-             ) : (
-               <>
-                 <Moon className="h-4 w-4 mr-2" />
-                 Create Sleep Room
-                 <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-               </>
-             )}
+             <Moon className="h-4 w-4 mr-2" />
+             Create Sleep Room
+             <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
            </Button>
          </div>
        </div>
