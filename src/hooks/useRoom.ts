@@ -30,28 +30,41 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const cleanupIntervalRef = useRef<number | null>(null);
   const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
-  // Fetch room data
+  // Fetch room data with retry for newly created rooms
   const fetchRoom = useCallback(async () => {
     if (!roomCode) return;
     
-    const { data, error } = await supabase
-      .from('rooms')
-      .select('*')
-      .eq('code', roomCode)
-      .maybeSingle();
+    // Retry up to 3 times with delay — the room row may still be propagating
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, error } = await supabase
+        .from('rooms')
+        .select('*')
+        .eq('code', roomCode)
+        .maybeSingle();
 
-    if (error) {
-      setError('Failed to fetch room');
+      if (error) {
+        console.error('[useRoom] fetchRoom error:', error.message);
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 800));
+          continue;
+        }
+        setError('Failed to fetch room. Please try again.');
+        return;
+      }
+
+      if (!data) {
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 800));
+          continue;
+        }
+        setError('Room not found. The code may be incorrect or the room has expired.');
+        return;
+      }
+
+      setRoom(data);
+      setIsHost(data.host_id === sessionId);
       return;
     }
-
-    if (!data) {
-      setError('Room not found');
-      return;
-    }
-
-    setRoom(data);
-    setIsHost(data.host_id === sessionId);
   }, [roomCode, sessionId]);
 
   // Fetch participants
@@ -238,9 +251,15 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       fetchParticipants();
       fetchPlaylist();
       fetchMessages();
-      if (userName) joinRoom();
     }
-  }, [room?.id, fetchParticipants, fetchPlaylist, fetchMessages, joinRoom, userName]);
+  }, [room?.id, fetchParticipants, fetchPlaylist, fetchMessages]);
+
+  // Join room when userName becomes available (separate effect to avoid re-fetching data)
+  useEffect(() => {
+    if (room?.id && userName && sessionId) {
+      joinRoom();
+    }
+  }, [room?.id, userName, sessionId, joinRoom]);
 
   // ── Supabase Presence Channel ──
   // This gives instant online/offline status for all users in the room

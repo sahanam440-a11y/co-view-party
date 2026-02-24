@@ -55,26 +55,31 @@ export const FocusRoomCard = ({
     updateUserName(name.trim());
 
     try {
-      const code = generateRoomCode();
-      console.log('[FocusRoom] Inserting with code:', code);
-      const { data, error, status } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Focus Room`,
-        host_id: sessionId,
-        room_type: 'pomodoro',
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const code = generateRoomCode();
+        console.log('[FocusRoom] Attempt', attempt + 1, 'inserting with code:', code);
+        const { data, error, status } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Focus Room`,
+          host_id: sessionId,
+          room_type: 'pomodoro',
+          playback_state: 'paused',
+          playback_position: 0,
+        }).select();
 
-      console.log('[FocusRoom] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+        console.log('[FocusRoom] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
 
-      if (error) {
-        console.error('[FocusRoom] Supabase error:', error.message, error.code, error.details);
-        toast.error(`Failed to create focus room: ${error.message}`);
+        if (error) {
+          if (error.code === '23505' && attempt < 2) continue;
+          console.error('[FocusRoom] Supabase error:', error.message, error.code, error.details);
+          toast.error(`Failed to create focus room: ${error.message}`);
+          return;
+        }
+
+        navigate(`/room/${code}`);
         return;
       }
-
-      navigate(`/room/${code}`);
+      toast.error('Failed to create room. Please try again.');
     } catch (err: any) {
       console.error('[FocusRoom] Catch error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');

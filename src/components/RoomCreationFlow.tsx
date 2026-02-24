@@ -107,26 +107,36 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      const code = generateRoomCode();
-      console.log('[RoomCreation] Inserting room with code:', code);
-      const { data, error, status, statusText } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Room`,
-        host_id: sessionId,
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
+      // Retry up to 3 times in case of code collision
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const code = generateRoomCode();
+        console.log('[RoomCreation] Attempt', attempt + 1, 'inserting room with code:', code);
+        const { data, error, status, statusText } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Room`,
+          host_id: sessionId,
+          playback_state: 'paused',
+          playback_position: 0,
+        }).select();
 
-      console.log('[RoomCreation] Insert result - status:', status, statusText, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+        console.log('[RoomCreation] Insert result - status:', status, statusText, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
 
-      if (error) {
-        console.error('[RoomCreation] Supabase error:', error.message, error.code, error.details, error.hint);
-        toast.error(`Failed to create room: ${error.message}`);
+        if (error) {
+          // Duplicate code — retry with a new code
+          if (error.code === '23505' && attempt < 2) {
+            console.warn('[RoomCreation] Code collision, retrying...');
+            continue;
+          }
+          console.error('[RoomCreation] Supabase error:', error.message, error.code, error.details, error.hint);
+          toast.error(`Failed to create room: ${error.message}`);
+          return;
+        }
+
+        console.log('[RoomCreation] Success, navigating to /room/' + code);
+        navigate(`/room/${code}`);
         return;
       }
-
-      console.log('[RoomCreation] Success, navigating to /room/' + code);
-      navigate(`/room/${code}`);
+      toast.error('Failed to create room after multiple attempts. Please try again.');
     } catch (err: any) {
       console.error('[RoomCreation] Catch block error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');

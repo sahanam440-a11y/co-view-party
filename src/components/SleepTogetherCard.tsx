@@ -55,27 +55,32 @@
       updateUserName(name.trim());
 
       try {
-        const code = generateRoomCode();
-        console.log('[SleepRoom] Inserting with code:', code);
-        const { data, error, status } = await supabase.from('rooms').insert({
-          code,
-          name: `${name.trim()}'s Sleep Room`,
-          host_id: sessionId,
-          room_type: 'sleep',
-          playback_state: 'paused',
-          playback_position: 0,
-          max_participants: 2,
-        }).select();
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const code = generateRoomCode();
+          console.log('[SleepRoom] Attempt', attempt + 1, 'inserting with code:', code);
+          const { data, error, status } = await supabase.from('rooms').insert({
+            code,
+            name: `${name.trim()}'s Sleep Room`,
+            host_id: sessionId,
+            room_type: 'sleep',
+            playback_state: 'paused',
+            playback_position: 0,
+            max_participants: 2,
+          }).select();
 
-        console.log('[SleepRoom] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+          console.log('[SleepRoom] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
 
-        if (error) {
-          console.error('[SleepRoom] Supabase error:', error.message, error.code, error.details);
-          toast.error(`Failed to create sleep room: ${error.message}`);
+          if (error) {
+            if (error.code === '23505' && attempt < 2) continue;
+            console.error('[SleepRoom] Supabase error:', error.message, error.code, error.details);
+            toast.error(`Failed to create sleep room: ${error.message}`);
+            return;
+          }
+
+          navigate(`/room/${code}`);
           return;
         }
-
-        navigate(`/room/${code}`);
+        toast.error('Failed to create room. Please try again.');
       } catch (err: any) {
         console.error('[SleepRoom] Catch error:', err?.message, err);
         toast.error('Network error. Please check your connection and try again.');

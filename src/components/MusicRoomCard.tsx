@@ -52,21 +52,26 @@ export const MusicRoomCard = ({
     updateUserName(name.trim());
 
     try {
-      const code = generateRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Music Room`,
-        host_id: sessionId,
-        room_type: 'music',
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const code = generateRoomCode();
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Music Room`,
+          host_id: sessionId,
+          room_type: 'music',
+          playback_state: 'paused',
+          playback_position: 0,
+        }).select();
 
-      if (error) {
-        toast.error(`Failed to create music room: ${error.message}`);
+        if (error) {
+          if (error.code === '23505' && attempt < 2) continue;
+          toast.error(`Failed to create music room: ${error.message}`);
+          return;
+        }
+        navigate(`/room/${code}`);
         return;
       }
-      navigate(`/room/${code}`);
+      toast.error('Failed to create room. Please try again.');
     } catch {
       toast.error('Network error. Please check your connection.');
     } finally {
