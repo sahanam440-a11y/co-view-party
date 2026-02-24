@@ -15,9 +15,35 @@ export interface PresenceState {
   onlineAt: string;
 }
 
+// ── Edge function caller with retry ──
+const EDGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/room-api`;
+
+const callApi = async (body: Record<string, unknown>, retries = 2): Promise<any> => {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(EDGE_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    } catch (err) {
+      if (attempt === retries) throw err;
+      await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
+};
+
 /**
  * Build a local-only Room object so the UI can render immediately
- * even when all network calls fail.
  */
 const buildLocalRoom = (roomCode: string, sessionId: string): Room => {
   const navState = window.history.state?.usr as {
@@ -56,171 +82,96 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const [onlineSessionIds, setOnlineSessionIds] = useState<Set<string>>(new Set());
   const [dbSynced, setDbSynced] = useState(false);
   const heartbeatIntervalRef = useRef<number | null>(null);
-  const cleanupIntervalRef = useRef<number | null>(null);
   const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const localRoomRef = useRef<Room | null>(null);
 
   // ── INSTANT LOCAL INIT ──
-  // Render room UI immediately from local state, no network needed
   useEffect(() => {
     if (!roomCode || !sessionId) return;
     const localRoom = buildLocalRoom(roomCode, sessionId);
+    localRoomRef.current = localRoom;
     setRoom(localRoom);
     setIsHost(localRoom.host_id === sessionId);
     setLoading(false);
-    // Clear nav state so refresh doesn't re-read stale data
     window.history.replaceState({}, '');
   }, [roomCode, sessionId]);
 
-  // ── BACKGROUND DB SYNC ──
-  // Try to create/fetch from DB silently. If it works, upgrade local state.
-  // If it fails, the room keeps working with local state.
+  // ── BACKGROUND DB SYNC via edge function ──
   useEffect(() => {
-    if (!roomCode || !sessionId || !room || dbSynced) return;
+    if (!roomCode || !sessionId || !localRoomRef.current || dbSynced) return;
 
     let cancelled = false;
+    const local = localRoomRef.current;
 
     const syncWithDb = async () => {
       try {
-        // 1. Try to fetch existing room
-        const { data: existing } = await supabase
-          .from('rooms')
-          .select('*')
-          .eq('code', roomCode)
-          .maybeSingle();
+        const result = await callApi({
+          action: 'get_or_create',
+          code: roomCode,
+          name: local.name,
+          host_id: local.host_id,
+          room_type: local.room_type,
+          max_participants: local.max_participants,
+        });
 
-        if (cancelled) return;
+        if (cancelled || !result?.data) return;
 
-        if (existing) {
-          setRoom(existing);
-          setIsHost(existing.host_id === sessionId);
-          setDbSynced(true);
-          return;
-        }
-
-        // 2. Room doesn't exist — create it
-        const { data: newRoom, error: createErr } = await supabase
-          .from('rooms')
-          .insert({
-            code: roomCode,
-            name: room.name,
-            host_id: room.host_id,
-            playback_state: 'paused',
-            playback_position: 0,
-            room_type: room.room_type,
-            max_participants: room.max_participants,
-          })
-          .select()
-          .single();
-
-        if (cancelled) return;
-
-        if (newRoom) {
-          setRoom(newRoom);
-          setIsHost(newRoom.host_id === sessionId);
-          setDbSynced(true);
-        } else if (createErr) {
-          // Might be a unique constraint — another tab created it, try fetch again
-          const { data: retry } = await supabase
-            .from('rooms')
-            .select('*')
-            .eq('code', roomCode)
-            .maybeSingle();
-          if (!cancelled && retry) {
-            setRoom(retry);
-            setIsHost(retry.host_id === sessionId);
-            setDbSynced(true);
-          }
-        }
+        setRoom(result.data);
+        setIsHost(result.data.host_id === sessionId);
+        setDbSynced(true);
       } catch {
-        // Network failure — room keeps working locally
-        console.log('[useRoom] DB sync failed, continuing offline');
+        console.log('[useRoom] Edge function sync failed, continuing offline');
+        // Retry after 5s
+        setTimeout(() => {
+          if (!cancelled) syncWithDb();
+        }, 5000);
       }
     };
 
     syncWithDb();
     return () => { cancelled = true; };
-  }, [roomCode, sessionId, room?.name, room?.host_id, room?.room_type, room?.max_participants, dbSynced]);
+  }, [roomCode, sessionId, dbSynced]);
 
-  // Fetch participants
-  const fetchParticipants = useCallback(async () => {
-    if (!room?.id || room.id.startsWith('local-')) return;
-    try {
-      const { data } = await supabase
-        .from('room_participants')
-        .select('*')
-        .eq('room_id', room.id)
-        .order('joined_at', { ascending: true });
-      if (data) setParticipants(data);
-    } catch {}
-  }, [room?.id]);
+  // ── Fetch all room data when synced ──
+  useEffect(() => {
+    if (!dbSynced || !room?.id || room.id.startsWith('local-')) return;
 
-  // Fetch playlist
-  const fetchPlaylist = useCallback(async () => {
-    if (!room?.id || room.id.startsWith('local-')) return;
-    try {
-      const { data } = await supabase
-        .from('playlist_items')
-        .select('*')
-        .eq('room_id', room.id)
-        .order('position', { ascending: true });
-      if (data) setPlaylist(data);
-    } catch {}
-  }, [room?.id]);
-
-  // Fetch messages
-  const fetchMessages = useCallback(async () => {
-    if (!room?.id || room.id.startsWith('local-')) return;
-    try {
-      const { data } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('room_id', room.id)
-        .order('created_at', { ascending: true })
-        .limit(100);
-      if (data) setMessages(data);
-    } catch {}
-  }, [room?.id]);
-
-  // Join room
-  const joinRoom = useCallback(async () => {
-    if (!room?.id || room.id.startsWith('local-') || !sessionId || !userName) return;
-    try {
-      const { data: existing } = await supabase
-        .from('room_participants')
-        .select('id')
-        .eq('room_id', room.id)
-        .eq('session_id', sessionId)
-        .maybeSingle();
-
-      if (existing) {
-        await supabase
-          .from('room_participants')
-          .update({ last_seen_at: new Date().toISOString(), user_name: userName })
-          .eq('id', existing.id);
-      } else {
-        if (room.max_participants) {
-          const { count } = await supabase
-            .from('room_participants')
-            .select('*', { count: 'exact', head: true })
-            .eq('room_id', room.id);
-          if (count && count >= room.max_participants) return;
+    const fetchData = async () => {
+      try {
+        const result = await callApi({ action: 'fetch_data', room_id: room.id });
+        if (result) {
+          if (result.messages) setMessages(result.messages);
+          if (result.playlist) setPlaylist(result.playlist);
+          if (result.participants) setParticipants(result.participants);
         }
+      } catch {}
+    };
 
-        await supabase.from('room_participants').insert({
+    fetchData();
+  }, [dbSynced, room?.id]);
+
+  // ── Join room when synced ──
+  useEffect(() => {
+    if (!dbSynced || !room?.id || room.id.startsWith('local-') || !userName || !sessionId) return;
+
+    const joinRoom = async () => {
+      try {
+        const result = await callApi({
+          action: 'join_participant',
           room_id: room.id,
+          session_id: sessionId,
           user_name: userName,
           user_color: userColor,
-          session_id: sessionId,
           is_host: room.host_id === sessionId,
-          last_seen_at: new Date().toISOString(),
         });
-      }
+        if (result?.data) setParticipants(result.data);
+      } catch {}
+    };
 
-      await fetchParticipants();
-    } catch {}
-  }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants, fetchParticipants]);
+    joinRoom();
+  }, [dbSynced, room?.id, userName, sessionId, userColor, room?.host_id]);
 
-  // Update playback state
+  // Update playback
   const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {
     if (!room?.id) return;
 
@@ -237,15 +188,14 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     if (room.id.startsWith('local-')) return;
 
     try {
-      const updates: Partial<Room> = {
+      await callApi({
+        action: 'update_playback',
+        room_id: room.id,
         playback_state: state,
         playback_position: position,
-        last_sync_at: new Date().toISOString(),
-      };
-      if (videoUrl !== undefined) updates.current_video_url = videoUrl;
-      if (videoTitle !== undefined) updates.current_video_title = videoTitle;
-
-      await supabase.from('rooms').update(updates).eq('id', room.id);
+        current_video_url: videoUrl,
+        current_video_title: videoTitle,
+      });
     } catch {}
   }, [room?.id]);
 
@@ -253,7 +203,6 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   const sendMessage = useCallback(async (message: string, isReaction = false) => {
     if (!room?.id || !userName) return;
 
-    // Optimistic local message
     const localMsg: ChatMessage = {
       id: `local-${Date.now()}`,
       room_id: room.id,
@@ -270,7 +219,8 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     if (room.id.startsWith('local-')) return;
 
     try {
-      await supabase.from('chat_messages').insert({
+      await callApi({
+        action: 'send_message',
         room_id: room.id,
         user_name: userName,
         user_color: userColor,
@@ -287,18 +237,17 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     setMessages(prev => prev.filter(msg => msg.id !== messageId));
     if (room.id.startsWith('local-') || messageId.startsWith('local-')) return;
     try {
-      await supabase.from('chat_messages').delete().eq('id', messageId).eq('session_id', sessionId);
+      await callApi({ action: 'delete_message', message_id: messageId, session_id: sessionId });
     } catch {}
   }, [room?.id, sessionId]);
 
   // Add to playlist
   const addToPlaylist = useCallback(async (videoUrl: string, videoTitle: string, videoThumbnail?: string) => {
-    if (!room?.id || !userName) return;
+    if (!room?.id || !userName || room.id.startsWith('local-')) return;
     const maxPosition = playlist.length > 0 ? Math.max(...playlist.map(p => p.position)) : -1;
-
-    if (room.id.startsWith('local-')) return;
     try {
-      await supabase.from('playlist_items').insert({
+      const result = await callApi({
+        action: 'add_playlist',
         room_id: room.id,
         video_url: videoUrl,
         video_title: videoTitle,
@@ -306,6 +255,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         added_by: userName,
         position: maxPosition + 1,
       });
+      if (result?.data) setPlaylist(result.data);
     } catch {}
   }, [room?.id, userName, playlist]);
 
@@ -315,26 +265,10 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     setPlaylist(prev => prev.filter(p => p.id !== itemId));
     if (room.id.startsWith('local-')) return;
     try {
-      await supabase.from('playlist_items').delete().eq('id', itemId);
-      fetchPlaylist();
+      const result = await callApi({ action: 'remove_playlist', item_id: itemId, room_id: room.id });
+      if (result?.data) setPlaylist(result.data);
     } catch {}
-  }, [room?.id, fetchPlaylist]);
-
-  // Fetch data when DB sync completes (real room ID available)
-  useEffect(() => {
-    if (dbSynced && room?.id && !room.id.startsWith('local-')) {
-      fetchParticipants();
-      fetchPlaylist();
-      fetchMessages();
-    }
-  }, [dbSynced, room?.id, fetchParticipants, fetchPlaylist, fetchMessages]);
-
-  // Join room when synced
-  useEffect(() => {
-    if (dbSynced && room?.id && !room.id.startsWith('local-') && userName && sessionId) {
-      joinRoom();
-    }
-  }, [dbSynced, room?.id, userName, sessionId, joinRoom]);
+  }, [room?.id]);
 
   // ── Supabase Presence Channel ──
   useEffect(() => {
@@ -379,7 +313,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     };
   }, [room?.id, sessionId, userName, room?.host_id]);
 
-  // Real-time subscriptions (DB changes)
+  // Real-time subscriptions (DB changes) — these use WebSockets, not REST
   useEffect(() => {
     if (!room?.id || room.id.startsWith('local-')) return;
 
@@ -405,15 +339,16 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room.id}` }, (payload) => {
         setParticipants(prev => prev.map(x => x.id === (payload.new as Participant).id ? payload.new as Participant : x));
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'playlist_items', filter: `room_id=eq.${room.id}` }, () => {
-        fetchPlaylist();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'playlist_items', filter: `room_id=eq.${room.id}` }, async () => {
+        try {
+          const result = await callApi({ action: 'fetch_data', room_id: room.id });
+          if (result?.playlist) setPlaylist(result.playlist);
+        } catch {}
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, (payload) => {
         const newMsg = payload.new as ChatMessage;
         setMessages(prev => {
-          // Deduplicate: if we already added it optimistically, skip
           if (prev.some(m => m.id === newMsg.id)) return prev;
-          // Remove optimistic local messages from same session to avoid doubles
           const filtered = prev.filter(m => !(m.id.startsWith('local-') && m.session_id === newMsg.session_id && m.message === newMsg.message));
           return [...filtered, newMsg];
         });
@@ -424,67 +359,45 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .subscribe();
 
     return () => { supabase.removeChannel(roomChannel); };
-  }, [room?.id, fetchPlaylist, sessionId]);
+  }, [room?.id, sessionId]);
 
-  // Heartbeat
+  // Heartbeat via edge function
   useEffect(() => {
     if (!room?.id || room.id.startsWith('local-') || !sessionId) return;
 
     const sendHeartbeat = async () => {
       try {
-        await supabase
-          .from('room_participants')
-          .update({ last_seen_at: new Date().toISOString() })
-          .eq('room_id', room.id)
-          .eq('session_id', sessionId);
+        const result = await callApi({
+          action: 'heartbeat',
+          room_id: room.id,
+          session_id: sessionId,
+        });
+        if (result?.data) setParticipants(result.data);
       } catch {}
     };
 
     sendHeartbeat();
-    heartbeatIntervalRef.current = window.setInterval(sendHeartbeat, 10_000);
-    const refetchInterval = window.setInterval(() => { fetchParticipants(); }, 15_000);
+    heartbeatIntervalRef.current = window.setInterval(sendHeartbeat, 15_000);
 
     return () => {
       if (heartbeatIntervalRef.current) window.clearInterval(heartbeatIntervalRef.current);
-      window.clearInterval(refetchInterval);
     };
-  }, [room?.id, sessionId, fetchParticipants]);
+  }, [room?.id, sessionId]);
 
-  // Cleanup stale participants
-  useEffect(() => {
-    if (!room?.id || room.id.startsWith('local-')) return;
-    const cleanupStale = async () => {
-      try { await supabase.rpc('cleanup_stale_participants', { p_room_id: room.id }); } catch {}
-    };
-    cleanupStale();
-    cleanupIntervalRef.current = window.setInterval(cleanupStale, 15_000);
-    return () => {
-      if (cleanupIntervalRef.current) window.clearInterval(cleanupIntervalRef.current);
-    };
-  }, [room?.id]);
-
-  // Cleanup on unload
+  // Cleanup on unload via edge function
   useEffect(() => {
     if (!room?.id || room.id.startsWith('local-') || !sessionId) return;
 
     const handleBeforeUnload = () => {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/room_participants?room_id=eq.${room.id}&session_id=eq.${sessionId}`;
-      fetch(url, {
-        method: 'DELETE',
-        headers: {
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        keepalive: true,
-      }).catch(() => {});
+      // Use sendBeacon for reliability on page close
+      const body = JSON.stringify({ action: 'leave', room_id: room.id, session_id: sessionId });
+      navigator.sendBeacon?.(EDGE_URL, new Blob([body], { type: 'application/json' }));
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      supabase.from('room_participants').delete().eq('room_id', room.id).eq('session_id', sessionId).then(() => {});
+      callApi({ action: 'leave', room_id: room.id, session_id: sessionId }).catch(() => {});
     };
   }, [room?.id, sessionId]);
 
