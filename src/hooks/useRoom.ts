@@ -290,6 +290,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
   }, [room?.id, fetchPlaylist, sessionId]);
 
   // Heartbeat: update last_seen_at every 10 seconds so other clients know we're alive
+  // Also refetch participants periodically to keep online counts accurate
   useEffect(() => {
     if (!room?.id || !sessionId) return;
 
@@ -306,13 +307,20 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
 
     heartbeatIntervalRef.current = window.setInterval(sendHeartbeat, 10_000);
 
+    // Periodically refetch all participants to keep last_seen_at fresh
+    // (realtime UPDATE events can be missed, causing stale online counts)
+    const refetchInterval = window.setInterval(() => {
+      fetchParticipants();
+    }, 12_000);
+
     return () => {
       if (heartbeatIntervalRef.current) {
         window.clearInterval(heartbeatIntervalRef.current);
         heartbeatIntervalRef.current = null;
       }
+      window.clearInterval(refetchInterval);
     };
-  }, [room?.id, sessionId]);
+  }, [room?.id, sessionId, fetchParticipants]);
 
   // Cleanup stale participants every 15 seconds (removes anyone not seen in 30s)
   useEffect(() => {
