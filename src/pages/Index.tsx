@@ -9,6 +9,7 @@ import { RoomCreationFlow } from '@/components/RoomCreationFlow';
 import { LoveBirdsCard } from '@/components/LoveBirdsCard';
 import { FocusRoomCard } from '@/components/FocusRoomCard';
 import { SleepTogetherCard } from '@/components/SleepTogetherCard';
+import { MusicRoomCard } from '@/components/MusicRoomCard';
 import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
@@ -96,6 +97,14 @@ const Index = () => {
 
            {/* Sleep Together Room */}
            <SleepTogetherCard
+             sessionId={sessionId}
+             userName={name}
+             onNameChange={setName}
+             updateUserName={updateUserName}
+           />
+
+           {/* Music Room */}
+           <MusicRoomCard
              sessionId={sessionId}
              userName={name}
              onNameChange={setName}
