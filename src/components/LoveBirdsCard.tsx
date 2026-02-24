@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { generateUniqueRoomCode } from '@/lib/roomCode';
+import { generateRoomCode } from '@/lib/roomCode';
 
 interface LoveBirdsCardProps {
   sessionId: string;
@@ -42,7 +42,7 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     updateUserName(name.trim());
 
     try {
-      const code = await generateUniqueRoomCode();
+      const code = generateRoomCode();
       const { error } = await supabase.from('rooms').insert({
         code,
         name: `${name.trim()}'s Love Nest 💕`,
