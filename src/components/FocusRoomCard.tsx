@@ -44,27 +44,39 @@ export const FocusRoomCard = ({
       return;
     }
 
-    setIsCreating(true);
-    updateUserName(name.trim());
-
-    const code = generateRoomCode();
-
-    const { error } = await supabase.from('rooms').insert({
-      code,
-      name: `${name.trim()}'s Focus Room`,
-      host_id: sessionId,
-      room_type: 'pomodoro',
-      playback_state: 'paused',
-      playback_position: 0,
-    });
-
-    if (error) {
-      toast.error('Failed to create focus room');
-      setIsCreating(false);
+    if (!sessionId) {
+      toast.error('Session not ready, please try again');
       return;
     }
 
-    navigate(`/room/${code}`);
+    setIsCreating(true);
+    updateUserName(name.trim());
+
+    try {
+      const code = generateRoomCode();
+
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Focus Room`,
+        host_id: sessionId,
+        room_type: 'pomodoro',
+        playback_state: 'paused',
+        playback_position: 0,
+      });
+
+      if (error) {
+        console.error('Focus room creation error:', error);
+        toast.error('Failed to create focus room. Please try again.');
+        return;
+      }
+
+      navigate(`/room/${code}`);
+    } catch (err) {
+      console.error('Network error creating focus room:', err);
+      toast.error('Network error. Please check your connection and try again.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (

@@ -38,35 +38,47 @@
      onNameChange(value);
    };
  
-   const handleCreate = async () => {
-     if (!name.trim()) {
-       toast.error('Please enter your name');
-       return;
-     }
- 
-     setIsCreating(true);
-     updateUserName(name.trim());
- 
-     const code = generateRoomCode();
- 
-     const { error } = await supabase.from('rooms').insert({
-       code,
-       name: `${name.trim()}'s Sleep Room`,
-       host_id: sessionId,
-       room_type: 'sleep',
-       playback_state: 'paused',
-       playback_position: 0,
-       max_participants: 2,
-     });
- 
-     if (error) {
-       toast.error('Failed to create sleep room');
-       setIsCreating(false);
-       return;
-     }
- 
-     navigate(`/room/${code}`);
-   };
+    const handleCreate = async () => {
+      if (!name.trim()) {
+        toast.error('Please enter your name');
+        return;
+      }
+  
+      if (!sessionId) {
+        toast.error('Session not ready, please try again');
+        return;
+      }
+
+      setIsCreating(true);
+      updateUserName(name.trim());
+  
+      try {
+        const code = generateRoomCode();
+  
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Sleep Room`,
+          host_id: sessionId,
+          room_type: 'sleep',
+          playback_state: 'paused',
+          playback_position: 0,
+          max_participants: 2,
+        });
+  
+        if (error) {
+          console.error('Sleep room creation error:', error);
+          toast.error('Failed to create sleep room. Please try again.');
+          return;
+        }
+  
+        navigate(`/room/${code}`);
+      } catch (err) {
+        console.error('Network error creating sleep room:', err);
+        toast.error('Network error. Please check your connection and try again.');
+      } finally {
+        setIsCreating(false);
+      }
+    };
  
    return (
      <div

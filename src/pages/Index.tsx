@@ -55,26 +55,38 @@ const Index = () => {
       return;
     }
 
-    setIsCreating(true);
-    updateUserName(name.trim());
-
-    const code = generateRoomCode();
-    
-    const { error } = await supabase.from('rooms').insert({
-      code,
-      name: `${name.trim()}'s Room`,
-      host_id: sessionId,
-      playback_state: 'paused',
-      playback_position: 0,
-    });
-
-    if (error) {
-      toast.error('Failed to create room');
-      setIsCreating(false);
+    if (!sessionId) {
+      toast.error('Session not ready, please try again');
       return;
     }
 
-    navigate(`/room/${code}`);
+    setIsCreating(true);
+    updateUserName(name.trim());
+
+    try {
+      const code = generateRoomCode();
+      
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Room`,
+        host_id: sessionId,
+        playback_state: 'paused',
+        playback_position: 0,
+      });
+
+      if (error) {
+        console.error('Room creation error:', error);
+        toast.error('Failed to create room. Please try again.');
+        return;
+      }
+
+      navigate(`/room/${code}`);
+    } catch (err) {
+      console.error('Network error creating room:', err);
+      toast.error('Network error. Please check your connection and try again.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const handleJoinRoom = async () => {
@@ -91,19 +103,31 @@ const Index = () => {
     setIsJoining(true);
     updateUserName(name.trim());
 
-    const { data } = await supabase
-      .from('rooms')
-      .select('code')
-      .eq('code', roomCode.toUpperCase())
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase
+        .from('rooms')
+        .select('code')
+        .eq('code', roomCode.toUpperCase())
+        .maybeSingle();
 
-    if (!data) {
-      toast.error('Room not found');
+      if (error) {
+        console.error('Room lookup error:', error);
+        toast.error('Failed to find room. Please try again.');
+        return;
+      }
+
+      if (!data) {
+        toast.error('Room not found');
+        return;
+      }
+
+      navigate(`/room/${roomCode.toUpperCase()}`);
+    } catch (err) {
+      console.error('Network error joining room:', err);
+      toast.error('Network error. Please check your connection and try again.');
+    } finally {
       setIsJoining(false);
-      return;
     }
-
-    navigate(`/room/${roomCode.toUpperCase()}`);
   };
 
   return (
