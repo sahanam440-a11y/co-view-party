@@ -5,23 +5,50 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ActionCard } from '@/components/ActionCard';
 import { RoomCreatedConfirmation } from '@/components/RoomCreatedConfirmation';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { generateRoomCode } from '@/lib/roomCode';
 
-// Use edge function for room operations to avoid browser "Failed to fetch" issues
-const roomApi = async (payload: Record<string, unknown>): Promise<{ data: any; error: any }> => {
-  try {
-    const { data, error } = await supabase.functions.invoke('room-api', {
-      body: payload,
-    });
-    if (error) return { data: null, error };
-    if (data?.error) return { data: null, error: { message: data.error } };
-    return { data: data?.data ?? data, error: null };
-  } catch (err: any) {
-    return { data: null, error: { message: err?.message || 'Network error. Please try again.' } };
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+// Direct fetch with retry + timeout to bypass SDK issues
+const roomApi = async (payload: Record<string, unknown>, retries = 3): Promise<{ data: any; error: any }> => {
+  const url = `${SUPABASE_URL}/functions/v1/room-api`;
+
+  for (let i = 0; i < retries; i++) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeout);
+
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        return { data: null, error: { message: json.error || `Server error ${res.status}` } };
+      }
+      return { data: json.data ?? json, error: null };
+    } catch (err: any) {
+      console.warn(`[roomApi] Attempt ${i + 1} failed:`, err.message);
+      if (i < retries - 1) {
+        await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+        continue;
+      }
+      return { data: null, error: { message: 'Network error. Please check your internet connection and try again.' } };
+    }
   }
+  return { data: null, error: { message: 'Request failed after retries.' } };
 };
 
 interface RoomCreationFlowProps {
