@@ -8,7 +8,7 @@ import { RoomCreatedConfirmation } from '@/components/RoomCreatedConfirmation';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { generateUniqueRoomCode } from '@/lib/roomCode';
+import { generateRoomCode } from '@/lib/roomCode';
 
 interface RoomCreationFlowProps {
   sessionId: string;
@@ -105,7 +105,7 @@ export const RoomCreationFlow = ({
 
     try {
       console.log("[CreateRoom] Generating room code...");
-      const code = await generateUniqueRoomCode();
+      const code = generateRoomCode();
       console.log("[CreateRoom] Got code:", code);
       const roomName = `${name.trim()}'s Room`;
 
