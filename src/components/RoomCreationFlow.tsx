@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, AlertCircle } from 'lucide-react';
+import { ArrowRight, AlertCircle, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ActionCard } from '@/components/ActionCard';
@@ -48,6 +48,88 @@ const FieldError = ({ error }: FieldErrorProps) => {
   );
 };
 
+// Quick Start Card — one-click instant room
+const QuickStartCard = ({
+  sessionId,
+  userName,
+  updateUserName,
+}: {
+  sessionId: string;
+  userName: string;
+  updateUserName: (name: string) => void;
+}) => {
+  const navigate = useNavigate();
+  const [isCreating, setIsCreating] = useState(false);
+
+  const handleQuickStart = async () => {
+    if (!sessionId) {
+      toast.error('Session not ready. Please wait a moment.');
+      return;
+    }
+
+    setIsCreating(true);
+    const displayName = userName.trim() || 'Guest';
+    updateUserName(displayName);
+
+    try {
+      const code = generateRoomCode();
+      const roomName = `${displayName}'s Room`;
+
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: roomName,
+        host_id: sessionId,
+        playback_state: 'paused',
+        playback_position: 0,
+      }).select();
+
+      if (error) {
+        toast.error(`Failed: ${error.message}`);
+        return;
+      }
+
+      toast.success(`Room ${code} created!`);
+      navigate(`/room/${code}`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to create room.');
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  return (
+    <div className="col-span-1 md:col-span-2">
+      <ActionCard title="Quick Start" variant="primary" delay={300} className="border-primary/40">
+        <div className="flex flex-col sm:flex-row items-center gap-4">
+          <div className="flex-1 text-center sm:text-left">
+            <p className="text-sm text-muted-foreground">
+              Jump straight in — create a room instantly with one click
+            </p>
+          </div>
+          <Button
+            onClick={handleQuickStart}
+            size="lg"
+            disabled={isCreating}
+            className="w-full sm:w-auto gap-2 min-h-[48px] text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+          >
+            {isCreating ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Creating…
+              </span>
+            ) : (
+              <>
+                <Zap className="h-5 w-5" />
+                Instant Room
+              </>
+            )}
+          </Button>
+        </div>
+      </ActionCard>
+    </div>
+  );
+};
+
 export const RoomCreationFlow = ({
   sessionId,
   userName,
@@ -85,17 +167,12 @@ export const RoomCreationFlow = ({
   }, [codeTouched]);
 
   const handleCreateRoom = async () => {
-    console.log("[CreateRoom] Button clicked, name:", name);
     setNameTouched(true);
     const nameErr = validateName(name);
     setNameError(nameErr);
-    if (nameErr) {
-      console.log("[CreateRoom] Name validation failed:", nameErr);
-      return;
-    }
+    if (nameErr) return;
 
     if (!sessionId) {
-      console.error("[CreateRoom] No session ID available");
       toast.error('Session not ready. Please wait a moment and try again.');
       return;
     }
@@ -104,12 +181,9 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      console.log("[CreateRoom] Generating room code...");
       const code = generateRoomCode();
-      console.log("[CreateRoom] Got code:", code);
       const roomName = `${name.trim()}'s Room`;
 
-      console.log("[CreateRoom] Inserting room into database...");
       const { error } = await supabase.from('rooms').insert({
         code,
         name: roomName,
@@ -119,17 +193,13 @@ export const RoomCreationFlow = ({
       }).select();
 
       if (error) {
-        console.error("[CreateRoom] DB error:", error);
         toast.error(`Failed to create room: ${error.message}`);
         return;
       }
 
-      console.log("[CreateRoom] Room created successfully:", code);
-      // Show confirmation instead of navigating immediately
       setCreatedCode(code);
       setCreatedRoomName(roomName);
     } catch (err: any) {
-      console.error("[CreateRoom] Catch error:", err);
       toast.error(err?.message || 'Failed to create room. Please try again.');
     } finally {
       setIsCreating(false);
@@ -182,18 +252,24 @@ export const RoomCreationFlow = ({
   // Show confirmation screen after successful creation
   if (createdCode) {
     return (
-      <ActionCard title="" variant="primary" delay={0}>
-        <RoomCreatedConfirmation
-          roomCode={createdCode}
-          roomName={createdRoomName}
-          onEnterRoom={handleEnterRoom}
-        />
-      </ActionCard>
+      <>
+        <QuickStartCard sessionId={sessionId} userName={name} updateUserName={updateUserName} />
+        <ActionCard title="" variant="primary" delay={0}>
+          <RoomCreatedConfirmation
+            roomCode={createdCode}
+            roomName={createdRoomName}
+            onEnterRoom={handleEnterRoom}
+          />
+        </ActionCard>
+      </>
     );
   }
 
   return (
     <>
+      {/* Quick Start — one click instant room */}
+      <QuickStartCard sessionId={sessionId} userName={name} updateUserName={updateUserName} />
+
       {/* Create Room */}
       <ActionCard title="Create a Room" variant="primary" delay={400}>
         <div className="space-y-4">
