@@ -486,27 +486,6 @@ export const YouTubePlayer = ({
     };
   }, [videoId, videoTitle, playbackState, handleSkip, onNextVideo, onPlaybackChange]);
 
-  // Handle visibility change - try to resume playback when app is backgrounded
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.hidden && playbackState === 'playing' && playerRef.current) {
-        // When going to background, ensure player keeps playing
-        setTimeout(() => {
-          try {
-            playerRef.current?.playVideo?.();
-          } catch {
-            // ignore
-          }
-        }, 100);
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [playbackState]);
-
   const handleVolumeChange = useCallback((values: number[]) => {
     const player = playerRef.current;
     if (!player || typeof player.setVolume !== 'function') return;
