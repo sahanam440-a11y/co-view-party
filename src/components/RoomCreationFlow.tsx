@@ -1,10 +1,9 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, AlertCircle } from 'lucide-react';
+import { ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ActionCard } from '@/components/ActionCard';
-import { RoomCreatedConfirmation } from '@/components/RoomCreatedConfirmation';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -64,10 +63,6 @@ export const RoomCreationFlow = ({
   const [nameTouched, setNameTouched] = useState(false);
   const [codeTouched, setCodeTouched] = useState(false);
 
-  // Confirmation state
-  const [createdCode, setCreatedCode] = useState<string | null>(null);
-  const [createdRoomName, setCreatedRoomName] = useState('');
-
   const handleNameChange = useCallback((value: string) => {
     setName(value);
     onNameChange(value);
@@ -85,17 +80,17 @@ export const RoomCreationFlow = ({
   }, [codeTouched]);
 
   const handleCreateRoom = async () => {
-    console.log("[CreateRoom] Button clicked, name:", name);
+    console.log('[RoomCreation] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
     setNameTouched(true);
     const nameErr = validateName(name);
     setNameError(nameErr);
     if (nameErr) {
-      console.log("[CreateRoom] Name validation failed:", nameErr);
+      console.log('[RoomCreation] Name validation failed:', nameErr);
       return;
     }
 
     if (!sessionId) {
-      console.error("[CreateRoom] No session ID available");
+      console.error('[RoomCreation] No sessionId available');
       toast.error('Session not ready. Please wait a moment and try again.');
       return;
     }
@@ -104,64 +99,59 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      console.log("[CreateRoom] Generating room code...");
       const code = await generateUniqueRoomCode();
-      console.log("[CreateRoom] Got code:", code);
-      const roomName = `${name.trim()}'s Room`;
 
-      console.log("[CreateRoom] Inserting room into database...");
-      const { error } = await supabase.from('rooms').insert({
+      const { data, error } = await supabase.from('rooms').insert({
         code,
-        name: roomName,
+        name: `${name.trim()}'s Room`,
         host_id: sessionId,
         playback_state: 'paused',
         playback_position: 0,
       }).select();
 
       if (error) {
-        console.error("[CreateRoom] DB error:", error);
+        console.error('[RoomCreation] Supabase error:', error.message, error.code);
         toast.error(`Failed to create room: ${error.message}`);
         return;
       }
 
-      console.log("[CreateRoom] Room created successfully:", code);
-      // Show confirmation instead of navigating immediately
-      setCreatedCode(code);
-      setCreatedRoomName(roomName);
+      console.log('[RoomCreation] Success, navigating to /room/' + code);
+      navigate(`/room/${code}`);
     } catch (err: any) {
-      console.error("[CreateRoom] Catch error:", err);
+      console.error('[RoomCreation] Error:', err?.message);
       toast.error(err?.message || 'Failed to create room. Please try again.');
     } finally {
       setIsCreating(false);
     }
   };
 
-  const handleEnterRoom = useCallback(() => {
-    if (createdCode) {
-      navigate(`/room/${createdCode}`);
-    }
-  }, [createdCode, navigate]);
-
   const handleJoinRoom = async () => {
+    console.log('[RoomJoin] Join clicked. name:', JSON.stringify(name), 'code:', roomCode, 'sessionId:', sessionId);
     setNameTouched(true);
     setCodeTouched(true);
     const nameErr = validateName(name);
     const codeErr = validateRoomCode(roomCode);
     setNameError(nameErr);
     setCodeError(codeErr);
-    if (nameErr || codeErr) return;
+    if (nameErr || codeErr) {
+      console.log('[RoomJoin] Validation failed - name:', nameErr, 'code:', codeErr);
+      return;
+    }
 
     setIsJoining(true);
     updateUserName(name.trim());
 
     try {
-      const { data, error } = await supabase
+      const { data, error, status } = await supabase
         .from('rooms')
         .select('code')
         .eq('code', roomCode.toUpperCase())
         .maybeSingle();
 
+      console.log('[RoomJoin] Lookup result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+
       if (error) {
+        console.error('[RoomJoin] Supabase error:', error.message, error.code);
         toast.error('Failed to find room. Please try again.');
         return;
       }
@@ -173,24 +163,12 @@ export const RoomCreationFlow = ({
 
       navigate(`/room/${roomCode.toUpperCase()}`);
     } catch (err: any) {
+      console.error('[RoomJoin] Catch block error:', err?.message, err);
       toast.error('Network error. Please check your connection and try again.');
     } finally {
       setIsJoining(false);
     }
   };
-
-  // Show confirmation screen after successful creation
-  if (createdCode) {
-    return (
-      <ActionCard title="" variant="primary" delay={0}>
-        <RoomCreatedConfirmation
-          roomCode={createdCode}
-          roomName={createdRoomName}
-          onEnterRoom={handleEnterRoom}
-        />
-      </ActionCard>
-    );
-  }
 
   return (
     <>
