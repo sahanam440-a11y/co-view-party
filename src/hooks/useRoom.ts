@@ -97,7 +97,13 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .eq('session_id', sessionId)
       .maybeSingle();
 
-    if (!existing) {
+    if (existing) {
+      // Already in the room — refresh last_seen_at so we show as online immediately
+      await supabase
+        .from('room_participants')
+        .update({ last_seen_at: new Date().toISOString(), user_name: userName })
+        .eq('id', existing.id);
+    } else {
       // Check participant limit for lovebirds rooms
       if (room.max_participants) {
         const { count } = await supabase
@@ -117,9 +123,13 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         user_color: userColor,
         session_id: sessionId,
         is_host: room.host_id === sessionId,
+        last_seen_at: new Date().toISOString(),
       });
     }
-  }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants]);
+
+    // Immediately refetch participants so the UI shows everyone right away
+    await fetchParticipants();
+  }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants, fetchParticipants]);
 
   // Update playback state - allow all participants to control
   const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {
