@@ -42,28 +42,40 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       return;
     }
 
-    setIsCreating(true);
-    updateUserName(name.trim());
-
-    const code = generateRoomCode();
-
-    const { error } = await supabase.from('rooms').insert({
-      code,
-      name: `${name.trim()}'s Love Nest 💕`,
-      host_id: sessionId,
-      playback_state: 'paused',
-      playback_position: 0,
-      room_type: 'lovebirds',
-      max_participants: 2,
-    });
-
-    if (error) {
-      toast.error('Failed to create love nest');
-      setIsCreating(false);
+    if (!sessionId) {
+      toast.error('Session not ready, please try again');
       return;
     }
 
-    navigate(`/room/${code}`);
+    setIsCreating(true);
+    updateUserName(name.trim());
+
+    try {
+      const code = generateRoomCode();
+
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Love Nest 💕`,
+        host_id: sessionId,
+        playback_state: 'paused',
+        playback_position: 0,
+        room_type: 'lovebirds',
+        max_participants: 2,
+      });
+
+      if (error) {
+        console.error('Love nest creation error:', error);
+        toast.error('Failed to create love nest. Please try again.');
+        return;
+      }
+
+      navigate(`/room/${code}`);
+    } catch (err) {
+      console.error('Network error creating love nest:', err);
+      toast.error('Network error. Please check your connection and try again.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const handleJoinRoom = async () => {
@@ -80,32 +92,43 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     setIsJoining(true);
     updateUserName(name.trim());
 
-    const { data: room } = await supabase
-      .from('rooms')
-      .select('code, room_type, max_participants')
-      .eq('code', roomCode.toUpperCase())
-      .maybeSingle();
+    try {
+      const { data: room, error } = await supabase
+        .from('rooms')
+        .select('code, room_type, max_participants')
+        .eq('code', roomCode.toUpperCase())
+        .maybeSingle();
 
-    if (!room) {
-      toast.error('Room not found');
-      setIsJoining(false);
-      return;
-    }
-
-    if (room.room_type === 'lovebirds' && room.max_participants) {
-      const { count } = await supabase
-        .from('room_participants')
-        .select('*', { count: 'exact', head: true })
-        .eq('room_id', roomCode.toUpperCase());
-
-      if (count && count >= room.max_participants) {
-        toast.error('This love nest is already full! 💔');
-        setIsJoining(false);
+      if (error) {
+        console.error('Room lookup error:', error);
+        toast.error('Failed to find room. Please try again.');
         return;
       }
-    }
 
-    navigate(`/room/${roomCode.toUpperCase()}`);
+      if (!room) {
+        toast.error('Room not found');
+        return;
+      }
+
+      if (room.room_type === 'lovebirds' && room.max_participants) {
+        const { count } = await supabase
+          .from('room_participants')
+          .select('*', { count: 'exact', head: true })
+          .eq('room_id', roomCode.toUpperCase());
+
+        if (count && count >= room.max_participants) {
+          toast.error('This love nest is already full! 💔');
+          return;
+        }
+      }
+
+      navigate(`/room/${roomCode.toUpperCase()}`);
+    } catch (err) {
+      console.error('Network error joining room:', err);
+      toast.error('Network error. Please check your connection and try again.');
+    } finally {
+      setIsJoining(false);
+    }
   };
 
   return (
