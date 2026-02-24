@@ -79,6 +79,14 @@ const Index = () => {
             updateUserName={updateUserName}
           />
 
+           {/* Music Room */}
+           <MusicRoomCard
+             sessionId={sessionId}
+             userName={name}
+             onNameChange={setName}
+             updateUserName={updateUserName}
+           />
+
           {/* Love Birds Library */}
           <LoveBirdsCard 
             sessionId={sessionId}
@@ -97,14 +105,6 @@ const Index = () => {
 
            {/* Sleep Together Room */}
            <SleepTogetherCard
-             sessionId={sessionId}
-             userName={name}
-             onNameChange={setName}
-             updateUserName={updateUserName}
-           />
-
-           {/* Music Room */}
-           <MusicRoomCard
              sessionId={sessionId}
              userName={name}
              onNameChange={setName}
