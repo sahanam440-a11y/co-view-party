@@ -60,6 +60,7 @@ const Room = () => {
     updateMode,
     completeCycle,
     updateSettings,
+    updateMusic,
     closeCelebration,
   } = usePomodoro(room?.id, sessionId, userName);
   const handleCopyCode = async () => {
@@ -280,7 +281,13 @@ const Room = () => {
                   onCycleComplete={completeCycle}
                   onSettingsChange={updateSettings}
                 />
-                <KpopMusicPlayer isActive />
+                <KpopMusicPlayer
+                  isActive
+                  currentPlaylist={pomodoroSession.current_playlist}
+                  currentTrackIndex={pomodoroSession.current_track_index}
+                  musicPlaying={pomodoroSession.music_playing}
+                  onMusicStateChange={updateMusic}
+                />
               </>
             )}
 
@@ -357,7 +364,13 @@ const Room = () => {
                     onCycleComplete={completeCycle}
                     onSettingsChange={updateSettings}
                   />
-                  <KpopMusicPlayer isActive />
+                  <KpopMusicPlayer
+                    isActive
+                    currentPlaylist={pomodoroSession.current_playlist}
+                    currentTrackIndex={pomodoroSession.current_track_index}
+                    musicPlaying={pomodoroSession.music_playing}
+                    onMusicStateChange={updateMusic}
+                  />
                 </>
               )}
 
