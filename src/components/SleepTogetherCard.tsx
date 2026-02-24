@@ -5,7 +5,6 @@
  import { Input } from '@/components/ui/input';
  import { cn } from '@/lib/utils';
  import { toast } from 'sonner';
- import { generateRoomCode } from '@/lib/roomCode';
  
  interface SleepTogetherCardProps {
    sessionId: string;
@@ -39,8 +38,8 @@
     }
 
     updateUserName(name.trim());
-    const code = generateRoomCode();
-    navigate(`/room/${code}`, {
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    navigate(`/room/${slug}-sleep`, {
       state: {
         createRoom: true,
         hostId: sessionId,

@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { generateRoomCode } from '@/lib/roomCode';
 
 interface LoveBirdsCardProps {
   sessionId: string;
@@ -36,8 +35,8 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     }
 
     updateUserName(name.trim());
-    const code = generateRoomCode();
-    navigate(`/room/${code}`, {
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    navigate(`/room/${slug}-love`, {
       state: {
         createRoom: true,
         hostId: sessionId,
@@ -55,12 +54,13 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     }
 
     if (!roomCode.trim()) {
-      toast.error('Please enter a room code');
+      toast.error("Enter your partner's name");
       return;
     }
 
     updateUserName(name.trim());
-    navigate(`/room/${roomCode.toUpperCase()}`);
+    const slug = roomCode.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    navigate(`/room/${slug}-love`);
   };
 
   return (
@@ -180,13 +180,13 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-2 block text-muted-foreground">Room Code</label>
+              <label className="text-sm font-medium mb-2 block text-muted-foreground">Partner's Name</label>
               <Input
                 value={roomCode}
-                onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                placeholder="Enter partner's code"
-                maxLength={6}
-                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 font-mono tracking-widest transition-colors"
+                onChange={(e) => setRoomCode(e.target.value)}
+                placeholder="Enter their name"
+                maxLength={20}
+                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 transition-colors"
               />
             </div>
             <div className="flex gap-2">
