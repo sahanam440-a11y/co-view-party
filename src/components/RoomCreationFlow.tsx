@@ -7,6 +7,7 @@ import { ActionCard } from '@/components/ActionCard';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface RoomCreationFlowProps {
   sessionId: string;
@@ -14,15 +15,6 @@ interface RoomCreationFlowProps {
   onNameChange: (name: string) => void;
   updateUserName: (name: string) => void;
 }
-
-const generateRoomCode = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-};
 
 const validateName = (name: string): string | null => {
   const trimmed = name.trim();
@@ -107,39 +99,27 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      // Retry up to 3 times in case of code collision
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const code = generateRoomCode();
-        console.log('[RoomCreation] Attempt', attempt + 1, 'inserting room with code:', code);
-        const { data, error, status, statusText } = await supabase.from('rooms').insert({
-          code,
-          name: `${name.trim()}'s Room`,
-          host_id: sessionId,
-          playback_state: 'paused',
-          playback_position: 0,
-        }).select();
+      const code = await generateUniqueRoomCode();
 
-        console.log('[RoomCreation] Insert result - status:', status, statusText, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
+      const { data, error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Room`,
+        host_id: sessionId,
+        playback_state: 'paused',
+        playback_position: 0,
+      }).select();
 
-        if (error) {
-          // Duplicate code — retry with a new code
-          if (error.code === '23505' && attempt < 2) {
-            console.warn('[RoomCreation] Code collision, retrying...');
-            continue;
-          }
-          console.error('[RoomCreation] Supabase error:', error.message, error.code, error.details, error.hint);
-          toast.error(`Failed to create room: ${error.message}`);
-          return;
-        }
-
-        console.log('[RoomCreation] Success, navigating to /room/' + code);
-        navigate(`/room/${code}`);
+      if (error) {
+        console.error('[RoomCreation] Supabase error:', error.message, error.code);
+        toast.error(`Failed to create room: ${error.message}`);
         return;
       }
-      toast.error('Failed to create room after multiple attempts. Please try again.');
+
+      console.log('[RoomCreation] Success, navigating to /room/' + code);
+      navigate(`/room/${code}`);
     } catch (err: any) {
-      console.error('[RoomCreation] Catch block error:', err?.message, err);
-      toast.error('Network error. Please check your connection and try again.');
+      console.error('[RoomCreation] Error:', err?.message);
+      toast.error(err?.message || 'Failed to create room. Please try again.');
     } finally {
       setIsCreating(false);
     }

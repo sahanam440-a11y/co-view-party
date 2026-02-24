@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface LoveBirdsCardProps {
   sessionId: string;
@@ -13,15 +14,6 @@ interface LoveBirdsCardProps {
   onNameChange: (name: string) => void;
   updateUserName: (name: string) => void;
 }
-
-const generateRoomCode = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-};
 
 export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserName }: LoveBirdsCardProps) => {
   const navigate = useNavigate();
@@ -37,14 +29,11 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
   };
 
   const handleCreateRoom = async () => {
-    console.log('[LoveBirds] Create clicked. name:', JSON.stringify(name), 'sessionId:', sessionId);
     if (!name.trim()) {
       toast.error('Please enter your name');
       return;
     }
-
     if (!sessionId) {
-      console.error('[LoveBirds] No sessionId');
       toast.error('Session not ready, please try again');
       return;
     }
@@ -53,35 +42,25 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
     updateUserName(name.trim());
 
     try {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const code = generateRoomCode();
-        console.log('[LoveBirds] Attempt', attempt + 1, 'inserting with code:', code);
-        const { data, error, status } = await supabase.from('rooms').insert({
-          code,
-          name: `${name.trim()}'s Love Nest 💕`,
-          host_id: sessionId,
-          playback_state: 'paused',
-          playback_position: 0,
-          room_type: 'lovebirds',
-          max_participants: 2,
-        }).select();
+      const code = await generateUniqueRoomCode();
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Love Nest 💕`,
+        host_id: sessionId,
+        playback_state: 'paused',
+        playback_position: 0,
+        room_type: 'lovebirds',
+        max_participants: 2,
+      }).select();
 
-        console.log('[LoveBirds] Result - status:', status, 'error:', JSON.stringify(error), 'data:', JSON.stringify(data));
-
-        if (error) {
-          if (error.code === '23505' && attempt < 2) continue;
-          console.error('[LoveBirds] Supabase error:', error.message, error.code, error.details);
-          toast.error(`Failed to create love nest: ${error.message}`);
-          return;
-        }
-
-        navigate(`/room/${code}`);
+      if (error) {
+        toast.error(`Failed to create love nest: ${error.message}`);
         return;
       }
-      toast.error('Failed to create room. Please try again.');
+
+      navigate(`/room/${code}`);
     } catch (err: any) {
-      console.error('[LoveBirds] Catch error:', err?.message, err);
-      toast.error('Network error. Please check your connection and try again.');
+      toast.error(err?.message || 'Network error. Please check your connection.');
     } finally {
       setIsCreating(false);
     }

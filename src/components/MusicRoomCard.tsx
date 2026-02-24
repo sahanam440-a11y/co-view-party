@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { generateUniqueRoomCode } from '@/lib/roomCode';
 
 interface MusicRoomCardProps {
   sessionId: string;
@@ -13,15 +14,6 @@ interface MusicRoomCardProps {
   onNameChange: (name: string) => void;
   updateUserName: (name: string) => void;
 }
-
-const generateRoomCode = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-};
 
 export const MusicRoomCard = ({
   sessionId,
@@ -52,28 +44,23 @@ export const MusicRoomCard = ({
     updateUserName(name.trim());
 
     try {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const code = generateRoomCode();
-        const { error } = await supabase.from('rooms').insert({
-          code,
-          name: `${name.trim()}'s Music Room`,
-          host_id: sessionId,
-          room_type: 'music',
-          playback_state: 'paused',
-          playback_position: 0,
-        }).select();
+      const code = await generateUniqueRoomCode();
+      const { error } = await supabase.from('rooms').insert({
+        code,
+        name: `${name.trim()}'s Music Room`,
+        host_id: sessionId,
+        room_type: 'music',
+        playback_state: 'paused',
+        playback_position: 0,
+      }).select();
 
-        if (error) {
-          if (error.code === '23505' && attempt < 2) continue;
-          toast.error(`Failed to create music room: ${error.message}`);
-          return;
-        }
-        navigate(`/room/${code}`);
+      if (error) {
+        toast.error(`Failed to create music room: ${error.message}`);
         return;
       }
-      toast.error('Failed to create room. Please try again.');
-    } catch {
-      toast.error('Network error. Please check your connection.');
+      navigate(`/room/${code}`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Network error. Please check your connection.');
     } finally {
       setIsCreating(false);
     }
