@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Playlist } from '@/components/Playlist';
+import { MusicRoomPlayer } from '@/components/music/MusicRoomPlayer';
 
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { ButterflyLoader } from '@/components/ButterflyLoader';
@@ -156,7 +157,8 @@ const Room = () => {
 
   const isLovebirdsRoom = room?.room_type === 'lovebirds';
   const isPomodoroRoom = room?.room_type === 'pomodoro';
-   const isSleepRoom = room?.room_type === 'sleep';
+  const isSleepRoom = room?.room_type === 'sleep';
+  const isMusicRoom = room?.room_type === 'music';
   const pomodoroMode = pomodoroSession?.mode || 'idle';
   const isIOS =
     typeof navigator !== 'undefined' &&
@@ -165,8 +167,8 @@ const Room = () => {
 
   return (
     <div className="min-h-screen relative flex flex-col">
-      {/* Lightweight Room Background */}
-       {!isPomodoroRoom && !isSleepRoom && <RoomBackground />}
+       {/* Lightweight Room Background */}
+       {!isPomodoroRoom && !isSleepRoom && !isMusicRoom && <RoomBackground />}
       {isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
       
       {/* Focus Mode Background for Pomodoro rooms */}
@@ -179,7 +181,7 @@ const Room = () => {
       {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
       
       {/* Simplified mountain silhouette - hidden during focus mode */}
-       {pomodoroMode !== 'focus' && !isSleepRoom && (
+       {pomodoroMode !== 'focus' && !isSleepRoom && !isMusicRoom && (
         <div className="fixed bottom-0 left-0 right-0 z-0 pointer-events-none">
           <RoomMountains />
         </div>
@@ -232,7 +234,51 @@ const Room = () => {
 
       {/* Main Content - YouTube-style layout on desktop */}
       <main className="relative z-10 flex-1 container mx-auto px-4 py-4">
-         {isSleepRoom ? (
+         {isMusicRoom ? (
+           /* Music Room: Audio-only with playlist queue */
+           <div className="max-w-2xl mx-auto flex flex-col gap-6">
+             <div className="text-center py-6">
+               <div className="text-5xl mb-3">🎵</div>
+               <h2 className="text-2xl font-semibold text-foreground mb-2">Music Room</h2>
+               <p className="text-muted-foreground">Search & play YouTube songs together — audio only</p>
+             </div>
+
+             {/* Audio Player */}
+             <MusicRoomPlayer
+               playlist={playlist}
+               currentVideoUrl={room?.current_video_url || null}
+               currentVideoTitle={room?.current_video_title || null}
+               playbackState={room?.playback_state || 'paused'}
+               lastSyncAt={room?.last_sync_at || null}
+               isHost={isHost}
+               onPlaybackChange={handlePlaybackChange}
+               onPlayVideo={handlePlayVideo}
+             />
+
+             {/* Playlist Queue */}
+             <div className="min-h-[200px]">
+               <Playlist
+                 items={playlist}
+                 currentVideoUrl={room?.current_video_url || null}
+                 isHost={isHost}
+                 onAdd={addToPlaylist}
+                 onRemove={removeFromPlaylist}
+                 onPlay={handlePlayVideo}
+               />
+             </div>
+
+             {/* Participants */}
+             <ParticipantsList participants={participants} currentSessionId={sessionId} />
+
+             {/* Voice Chat */}
+             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+
+             {/* Chat */}
+             <div className="h-[350px]">
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} />
+             </div>
+           </div>
+         ) : isSleepRoom ? (
            /* Sleep Room: Audio-only centered layout */
            <div className="max-w-2xl mx-auto flex flex-col gap-6">
              {/* Sleep Room Header */}
