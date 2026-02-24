@@ -85,12 +85,17 @@ export const RoomCreationFlow = ({
   }, [codeTouched]);
 
   const handleCreateRoom = async () => {
+    console.log("[CreateRoom] Button clicked, name:", name);
     setNameTouched(true);
     const nameErr = validateName(name);
     setNameError(nameErr);
-    if (nameErr) return;
+    if (nameErr) {
+      console.log("[CreateRoom] Name validation failed:", nameErr);
+      return;
+    }
 
     if (!sessionId) {
+      console.error("[CreateRoom] No session ID available");
       toast.error('Session not ready. Please wait a moment and try again.');
       return;
     }
@@ -99,9 +104,12 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
+      console.log("[CreateRoom] Generating room code...");
       const code = await generateUniqueRoomCode();
+      console.log("[CreateRoom] Got code:", code);
       const roomName = `${name.trim()}'s Room`;
 
+      console.log("[CreateRoom] Inserting room into database...");
       const { error } = await supabase.from('rooms').insert({
         code,
         name: roomName,
@@ -111,14 +119,17 @@ export const RoomCreationFlow = ({
       }).select();
 
       if (error) {
+        console.error("[CreateRoom] DB error:", error);
         toast.error(`Failed to create room: ${error.message}`);
         return;
       }
 
+      console.log("[CreateRoom] Room created successfully:", code);
       // Show confirmation instead of navigating immediately
       setCreatedCode(code);
       setCreatedRoomName(roomName);
     } catch (err: any) {
+      console.error("[CreateRoom] Catch error:", err);
       toast.error(err?.message || 'Failed to create room. Please try again.');
     } finally {
       setIsCreating(false);
