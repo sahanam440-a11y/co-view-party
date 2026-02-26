@@ -33,11 +33,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Announcement Banner - Remove this block when no longer needed */}
-      <div className="relative z-50 bg-destructive text-destructive-foreground text-center py-4 px-4 text-base md:text-lg font-bold animate-pulse shadow-lg">
-        🚨 IMPORTANT: I lost my Bottled App account! Contact me on Snapchat 👻 — <span className="underline decoration-2 text-lg md:text-xl">manyu123</span> 🚨
-      </div>
-
       {/* Moonlight Background - Stars, Moon, Night Sky */}
       <MoonlightBackground />
 
