@@ -154,7 +154,7 @@ const Index = () => {
               )}
             </div>
             
-            <p className="mt-4 opacity-70">powered by <a href="https://www.pranabhaytechsolutions.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary transition-colors">Pranabhay Tech Solutions</a></p>
+            
           </div>
         </div>
       </footer>
