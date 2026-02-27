@@ -6,6 +6,7 @@ import { SwipeableMessage } from './SwipeableMessage';
 import { DeleteMessageDialog } from './DeleteMessageDialog';
 import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
+import type { ReadReceiptData } from '@/hooks/useReadReceipts';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
   deleted_at?: string | null;
@@ -27,6 +28,8 @@ interface ChatPanelProps {
   typingUsers?: TypingUser[];
   onTyping?: () => void;
   onStopTyping?: () => void;
+  getReadBy?: (messageId: string, allMessageIds: string[]) => ReadReceiptData[];
+  onMarkAsRead?: (messageId: string) => void;
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
@@ -45,7 +48,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -55,13 +58,17 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Auto-scroll to bottom when new messages arrive (only within the chat container)
+  // Auto-scroll to bottom and mark last message as read
   useEffect(() => {
     if (scrollContainerRef.current && messages.length > 0) {
-      // Use scrollTop instead of scrollIntoView to avoid affecting page scroll
       scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+      // Mark the latest message as read
+      const lastMsg = messages[messages.length - 1];
+      if (lastMsg && onMarkAsRead) {
+        onMarkAsRead(lastMsg.id);
+      }
     }
-  }, [messages]);
+  }, [messages, onMarkAsRead]);
 
   // Focus input when replying
   useEffect(() => {
@@ -119,6 +126,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
 
   // Create a map of message IDs to messages for quick lookup
   const messageMap = new Map(messages.map(m => [m.id, m]));
+  const allMessageIds = messages.map(m => m.id);
 
   // Get the reply-to message for a given message
   const getReplyTo = (message: ChatMessage): ChatMessage | null => {
@@ -181,6 +189,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
                     onDelete={isOwnMessage ? handleDeleteRequest : undefined}
                     replyTo={replyTo}
                     formatTime={formatTime}
+                    readBy={getReadBy ? getReadBy(msg.id, allMessageIds) : []}
                   />
                 )}
               </div>
