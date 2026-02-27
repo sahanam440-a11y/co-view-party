@@ -90,6 +90,7 @@ const Room = () => {
     error,
     sessionId: roomSessionId,
     onlineSessionIds,
+    playbackCommand,
     updatePlayback,
     sendMessage,
     deleteMessage,
@@ -171,6 +172,7 @@ const Room = () => {
     isHost: isHost,
     onPlaybackChange: handlePlaybackChange,
     onNextVideo: handleNextVideo,
+    playbackCommand,
   });
 
   if (!userName) {

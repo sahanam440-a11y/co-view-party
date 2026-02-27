@@ -9,6 +9,7 @@ interface VideoPlayerProps {
   isHost: boolean;
   onPlaybackChange: (state: string, position: number) => void;
   onNextVideo: () => void;
+  playbackCommand?: { state: string; position: number; ts: number } | null;
 }
 
 export interface VideoPlayerAPI {
@@ -33,6 +34,7 @@ export const useVideoPlayer = (props: VideoPlayerProps): VideoPlayerAPI => {
     isHost: props.isHost,
     onPlaybackChange: props.onPlaybackChange,
     onNextVideo: props.onNextVideo,
+    playbackCommand: props.playbackCommand,
   });
 };
 
