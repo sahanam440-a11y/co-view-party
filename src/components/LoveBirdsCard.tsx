@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import cardImage from '@/assets/card-love-birds.jpg';
 
 interface LoveBirdsCardProps {
   sessionId: string;
@@ -134,27 +135,14 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       )}
       style={{ animationDelay: '600ms' }}
     >
+      {/* Card background image */}
+      <div className="absolute inset-0 rounded-2xl overflow-hidden">
+        <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
+      </div>
+
       {/* Gradient shine overlay */}
       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-pink-500/10 via-transparent to-rose-500/10" />
-
-      {/* Floating hearts background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(5)].map((_, i) => (
-          <Heart
-            key={i}
-            className={cn(
-              'absolute text-pink-500/10 group-hover:text-pink-500/20 transition-colors duration-500',
-              i % 2 === 0 ? 'w-4 h-4' : 'w-5 h-5'
-            )}
-            style={{
-              left: `${10 + i * 18}%`,
-              top: `${15 + (i % 3) * 30}%`,
-              animationDelay: `${i * 0.4}s`,
-            }}
-            fill="currentColor"
-          />
-        ))}
-      </div>
 
       {/* Corner glow */}
       <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-pink-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />

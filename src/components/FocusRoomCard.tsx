@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
- import { Brain, ArrowRight, Timer } from 'lucide-react';
+import { Brain, ArrowRight, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import cardImage from '@/assets/card-focus-room.jpg';
 
 interface FocusRoomCardProps {
   sessionId: string;
@@ -82,6 +83,12 @@ export const FocusRoomCard = ({
       )}
       style={{ animationDelay: '700ms' }}
     >
+      {/* Card background image */}
+      <div className="absolute inset-0 rounded-2xl overflow-hidden">
+        <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
+      </div>
+
       {/* Gradient shine overlay */}
        <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/10" />
 
