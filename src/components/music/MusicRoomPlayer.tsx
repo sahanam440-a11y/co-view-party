@@ -49,14 +49,54 @@ export const MusicRoomPlayer = ({
   const [volume, setVolume] = useState(50);
   const [playerReady, setPlayerReady] = useState(false);
   const [showVolume, setShowVolume] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [isSeeking, setIsSeeking] = useState(false);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const playerRef = useRef<any>(null);
   const playerContainerId = useRef(`music-player-${Date.now()}`);
   const isSyncingRef = useRef(false);
   const initialSyncDoneRef = useRef(false);
+  const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const currentVideoId = currentVideoUrl ? extractYouTubeId(currentVideoUrl) : null;
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  // Track progress
+  useEffect(() => {
+    if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
+    if (isPlaying && playerReady && playerRef.current) {
+      progressIntervalRef.current = setInterval(() => {
+        if (isSeeking) return;
+        try {
+          const t = playerRef.current?.getCurrentTime?.() || 0;
+          const d = playerRef.current?.getDuration?.() || 0;
+          setCurrentTime(t);
+          setDuration(d);
+        } catch { /* */ }
+      }, 500);
+    }
+    return () => { if (progressIntervalRef.current) clearInterval(progressIntervalRef.current); };
+  }, [isPlaying, playerReady, isSeeking]);
+
+  const handleSeek = useCallback((value: number[]) => {
+    const seekTime = value[0];
+    setCurrentTime(seekTime);
+    if (playerRef.current) {
+      try { playerRef.current.seekTo(seekTime, true); } catch { /* */ }
+    }
+    setIsSeeking(false);
+    // Broadcast position
+    isSyncingRef.current = true;
+    onPlaybackChange(isPlaying ? 'playing' : 'paused', seekTime, currentVideoUrl || undefined, currentVideoTitle || undefined);
+    setTimeout(() => { isSyncingRef.current = false; }, 500);
+  }, [isPlaying, currentVideoUrl, currentVideoTitle, onPlaybackChange]);
 
   // Sync playback state from room
   useEffect(() => {
@@ -292,7 +332,23 @@ export const MusicRoomPlayer = ({
                 )}
               </div>
             </div>
-          </div>
+           </div>
+
+          {/* Seek slider - mobile */}
+          {currentVideoUrl && duration > 0 && (
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[10px] text-muted-foreground w-8 text-right tabular-nums">{formatTime(currentTime)}</span>
+              <Slider
+                value={[isSeeking ? currentTime : currentTime]}
+                onValueChange={(v) => { setIsSeeking(true); setCurrentTime(v[0]); }}
+                onValueCommit={handleSeek}
+                max={duration}
+                step={1}
+                className="flex-1"
+              />
+              <span className="text-[10px] text-muted-foreground w-8 tabular-nums">{formatTime(duration)}</span>
+            </div>
+          )}
 
           {/* Compact controls */}
           <div className="flex items-center justify-between">
@@ -385,8 +441,24 @@ export const MusicRoomPlayer = ({
               <p className="text-sm text-muted-foreground">
                 {currentIdx >= 0 ? `Track ${currentIdx + 1} of ${playlist.length}` : 'Add songs to get started'}
               </p>
-            </div>
+           </div>
           </div>
+
+          {/* Seek slider - desktop */}
+          {currentVideoUrl && duration > 0 && (
+            <div className="px-5 pb-2 flex items-center gap-3">
+              <span className="text-xs text-muted-foreground w-10 text-right tabular-nums">{formatTime(currentTime)}</span>
+              <Slider
+                value={[isSeeking ? currentTime : currentTime]}
+                onValueChange={(v) => { setIsSeeking(true); setCurrentTime(v[0]); }}
+                onValueCommit={handleSeek}
+                max={duration}
+                step={1}
+                className="flex-1"
+              />
+              <span className="text-xs text-muted-foreground w-10 tabular-nums">{formatTime(duration)}</span>
+            </div>
+          )}
 
           {/* Controls */}
           <div className="px-5 pb-4 flex items-center justify-between">
