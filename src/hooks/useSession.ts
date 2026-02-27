@@ -2,10 +2,16 @@ import { useEffect, useState } from 'react';
 
 // Cryptographically secure session ID generation using Web Crypto API
 const generateSessionId = (): string => {
-  const array = new Uint8Array(16);
-  crypto.getRandomValues(array);
-  const hex = Array.from(array, (byte) => byte.toString(16).padStart(2, '0')).join('');
-  return `session_${hex}`;
+  try {
+    const array = new Uint8Array(16);
+    crypto.getRandomValues(array);
+    const hex = Array.from(array, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return `session_${hex}`;
+  } catch {
+    // Fallback for older devices without crypto API
+    const hex = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+    return `session_${hex}`;
+  }
 };
 
 // Use crypto for color selection as well

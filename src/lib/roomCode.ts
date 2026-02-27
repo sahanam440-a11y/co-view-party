@@ -1,14 +1,23 @@
 import { supabase } from '@/integrations/supabase/client';
 
 /**
- * Generate a random 6-character alphanumeric room code using crypto API.
- * Uses a restricted character set (no ambiguous chars like 0/O, 1/I/L).
+ * Generate a random 6-character alphanumeric room code.
+ * Uses crypto API with Math.random fallback for older devices.
  */
 const generateRandomCode = (): string => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const array = new Uint8Array(6);
-  crypto.getRandomValues(array);
-  return Array.from(array, (byte) => chars[byte % chars.length]).join('');
+  try {
+    const array = new Uint8Array(6);
+    crypto.getRandomValues(array);
+    return Array.from(array, (byte) => chars[byte % chars.length]).join('');
+  } catch {
+    // Fallback for devices where crypto is unavailable
+    let result = '';
+    for (let i = 0; i < 6; i++) {
+      result += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return result;
+  }
 };
 
 /**

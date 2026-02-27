@@ -7,6 +7,7 @@ import { ActionCard } from '@/components/ActionCard';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { withRetry } from '@/lib/supabaseRetry';
 
 
 interface RoomCreationFlowProps {
@@ -110,11 +111,15 @@ export const RoomCreationFlow = ({
       const code = customCode.trim();
 
       // Check if code already exists
-      const { data: existing } = await supabase
-        .from('rooms')
-        .select('id')
-        .eq('code', code)
-        .maybeSingle();
+      const existing = await withRetry(async () => {
+        const { data, error } = await supabase
+          .from('rooms')
+          .select('id')
+          .eq('code', code)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      });
 
       if (existing) {
         setCustomCodeError('This room code is already taken. Try a different one.');
@@ -122,18 +127,16 @@ export const RoomCreationFlow = ({
         return;
       }
 
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Room`,
-        host_id: sessionId,
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
-
-      if (error) {
-        toast.error(`Failed to create room: ${error.message}`);
-        return;
-      }
+      await withRetry(async () => {
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Room`,
+          host_id: sessionId,
+          playback_state: 'paused',
+          playback_position: 0,
+        }).select();
+        if (error) throw error;
+      });
 
       navigate(`/room/${code}`);
     } catch (err: any) {
@@ -157,16 +160,15 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      const { data, error } = await supabase
-        .from('rooms')
-        .select('code')
-        .eq('code', roomCode.trim())
-        .maybeSingle();
-
-      if (error) {
-        toast.error('Failed to find room. Please try again.');
-        return;
-      }
+      const data = await withRetry(async () => {
+        const { data, error } = await supabase
+          .from('rooms')
+          .select('code')
+          .eq('code', roomCode.trim())
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      });
 
       if (!data) {
         setCodeError('Room not found. Check the code and try again.');
@@ -175,7 +177,7 @@ export const RoomCreationFlow = ({
 
       navigate(`/room/${data.code}`);
     } catch (err: any) {
-      toast.error('Network error. Please check your connection and try again.');
+      toast.error(err?.message || 'Network error. Please check your connection and try again.');
     } finally {
       setIsJoining(false);
     }
