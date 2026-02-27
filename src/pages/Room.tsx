@@ -26,6 +26,7 @@ import { useRoom } from '@/hooks/useRoom';
 import { usePomodoro } from '@/hooks/usePomodoro';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTypingIndicator } from '@/hooks/useTypingIndicator';
+import { useReadReceipts } from '@/hooks/useReadReceipts';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -98,6 +99,9 @@ const Room = () => {
 
   // Typing indicator
   const { typingUsers, onTyping, stopTyping } = useTypingIndicator(room?.id, sessionId, userName, userColor);
+
+  // Read receipts
+  const { markAsRead, getReadBy } = useReadReceipts(room?.id, sessionId, userName, userColor);
 
   // Pomodoro state
   const {
@@ -342,7 +346,7 @@ const Room = () => {
 
              {/* Chat */}
              <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
              </div>
            </div>
          ) : isSleepRoom ? (
@@ -375,7 +379,7 @@ const Room = () => {
  
              {/* Chat */}
              <div className="h-[300px]">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
              </div>
            </div>
          ) : isMobile ? (
@@ -435,7 +439,7 @@ const Room = () => {
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
             <div className="h-[480px] flex-shrink-0">
-               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} />
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
             </div>
           </div>
         ) : (
@@ -498,7 +502,7 @@ const Room = () => {
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
               </div>
             </div>
           </div>

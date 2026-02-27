@@ -6,7 +6,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ReadReceiptIndicator } from './ReadReceiptIndicator';
 import type { Database } from '@/integrations/supabase/types';
+import type { ReadReceiptData } from '@/hooks/useReadReceipts';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
 
@@ -17,6 +19,7 @@ interface SwipeableMessageProps {
   onDelete?: (messageId: string) => void;
   replyTo?: ChatMessage | null;
   formatTime: (date: string) => string;
+  readBy?: ReadReceiptData[];
 }
 
 const SWIPE_THRESHOLD = 60;
@@ -28,6 +31,7 @@ export const SwipeableMessage = ({
   onDelete,
   replyTo,
   formatTime,
+  readBy = [],
 }: SwipeableMessageProps) => {
   const [swipeX, setSwipeX] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
@@ -192,7 +196,12 @@ export const SwipeableMessage = ({
               : 'bg-muted'
           }`}
         >
-          {message.message}
+          <span>{message.message}</span>
+          {isOwnMessage && (
+            <span className="inline-flex items-center float-right mt-1 ml-2">
+              <ReadReceiptIndicator readBy={readBy} isOwnMessage={isOwnMessage} />
+            </span>
+          )}
         </div>
       </div>
     </div>
