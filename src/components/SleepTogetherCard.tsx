@@ -7,6 +7,7 @@
  import { supabase } from '@/integrations/supabase/client';
  import { toast } from 'sonner';
  import { generateUniqueRoomCode } from '@/lib/roomCode';
+ import cardImage from '@/assets/card-sleep-together.jpg';
  
  interface SleepTogetherCardProps {
    sessionId: string;
@@ -83,22 +84,14 @@
        )}
        style={{ animationDelay: '800ms' }}
      >
+       {/* Card background image */}
+       <div className="absolute inset-0 rounded-2xl overflow-hidden">
+         <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
+         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
+       </div>
+
        {/* Gradient shine overlay */}
        <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-indigo-500/10 via-transparent to-purple-500/10" />
-
-       {/* Floating stars background */}
-       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-         {[...Array(4)].map((_, i) => (
-           <Stars
-             key={i}
-             className="absolute text-indigo-500/10 group-hover:text-indigo-500/20 transition-colors duration-500 w-4 h-4"
-             style={{
-               left: `${15 + i * 22}%`,
-               top: `${20 + (i % 2) * 35}%`,
-             }}
-           />
-         ))}
-       </div>
  
        {/* Floating icon */}
        <div className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
