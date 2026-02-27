@@ -21,10 +21,10 @@ export const HeroSection = () => {
           decoding="async"
         />
         
-        {/* Overlays for text readability */}
-        <div className="absolute inset-0 bg-background/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-transparent" />
+        
+        {/* Gradient fades for seamless blending */}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-transparent" />
         
         {/* Subtle ambient glow */}
         <div className="absolute top-1/3 left-1/4 w-48 h-48 bg-primary/10 rounded-full blur-[100px] animate-pulse" style={{ animationDuration: '6s' }} />
