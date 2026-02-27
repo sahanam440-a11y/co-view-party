@@ -241,6 +241,26 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     setMessages((prev) => prev.filter((msg) => msg.id !== messageId));
   }, [room?.id, sessionId]);
 
+  // Edit message - update message text
+  const editMessage = useCallback(async (messageId: string, newText: string) => {
+    if (!room?.id || !sessionId) return;
+
+    const { error } = await supabase
+      .from('chat_messages')
+      .update({ message: newText })
+      .eq('id', messageId)
+      .eq('session_id', sessionId);
+
+    if (error) {
+      console.error('Failed to edit message:', error);
+      return;
+    }
+
+    setMessages((prev) => prev.map((msg) => 
+      msg.id === messageId ? { ...msg, message: newText } : msg
+    ));
+  }, [room?.id, sessionId]);
+
   // Add to playlist
   const addToPlaylist = useCallback(async (videoUrl: string, videoTitle: string, videoThumbnail?: string) => {
     if (!room?.id || !userName) return;
@@ -512,6 +532,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     updatePlayback,
     sendMessage,
     deleteMessage,
+    editMessage,
     addToPlaylist,
     removeFromPlaylist,
   };

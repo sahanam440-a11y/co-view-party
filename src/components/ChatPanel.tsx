@@ -23,6 +23,7 @@ interface ChatPanelProps {
   messages: ChatMessage[];
   onSendMessage: (message: string, isReaction?: boolean) => void;
   onDeleteMessage?: (messageId: string) => void;
+  onEditMessage?: (messageId: string, newText: string) => void;
   userName: string;
   sessionId?: string;
   typingUsers?: TypingUser[];
@@ -48,7 +49,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -187,6 +188,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
                     isOwnMessage={isOwnMessage}
                     onReply={handleReply}
                     onDelete={isOwnMessage ? handleDeleteRequest : undefined}
+                    onEdit={isOwnMessage ? onEditMessage : undefined}
                     replyTo={replyTo}
                     formatTime={formatTime}
                     readBy={getReadBy ? getReadBy(msg.id, allMessageIds) : []}

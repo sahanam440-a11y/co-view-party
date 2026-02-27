@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { Reply, Trash2, MoreVertical } from 'lucide-react';
+import { Reply, Trash2, Pencil, MoreVertical, Check, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +17,7 @@ interface SwipeableMessageProps {
   isOwnMessage: boolean;
   onReply: (message: ChatMessage) => void;
   onDelete?: (messageId: string) => void;
+  onEdit?: (messageId: string, newText: string) => void;
   replyTo?: ChatMessage | null;
   formatTime: (date: string) => string;
   readBy?: ReadReceiptData[];
@@ -29,12 +30,16 @@ export const SwipeableMessage = ({
   isOwnMessage,
   onReply,
   onDelete,
+  onEdit,
   replyTo,
   formatTime,
   readBy = [],
 }: SwipeableMessageProps) => {
   const [swipeX, setSwipeX] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editText, setEditText] = useState('');
+  const editInputRef = useRef<HTMLInputElement>(null);
   const startXRef = useRef(0);
   const currentXRef = useRef(0);
 
@@ -106,6 +111,24 @@ export const SwipeableMessage = ({
     }
   }, [message.id, onDelete]);
 
+  const handleStartEdit = useCallback(() => {
+    setEditText(message.message);
+    setIsEditing(true);
+    setTimeout(() => editInputRef.current?.focus(), 50);
+  }, [message.message]);
+
+  const handleConfirmEdit = useCallback(() => {
+    const trimmed = editText.trim();
+    if (trimmed && trimmed !== message.message && onEdit) {
+      onEdit(message.id, trimmed);
+    }
+    setIsEditing(false);
+  }, [editText, message.id, message.message, onEdit]);
+
+  const handleCancelEdit = useCallback(() => {
+    setIsEditing(false);
+  }, []);
+
   // Calculate reply icon opacity based on swipe progress
   const replyIconOpacity = Math.min(swipeX / SWIPE_THRESHOLD, 1);
   const replyIconScale = 0.5 + (replyIconOpacity * 0.5);
@@ -150,7 +173,7 @@ export const SwipeableMessage = ({
           </span>
           
           {/* More options menu - only for own messages */}
-          {isOwnMessage && onDelete && (
+          {isOwnMessage && (onDelete || onEdit) && !isEditing && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button 
@@ -161,13 +184,24 @@ export const SwipeableMessage = ({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-[120px]">
-                <DropdownMenuItem 
-                  onClick={handleDelete}
-                  className="text-destructive focus:text-destructive cursor-pointer"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Unsend
-                </DropdownMenuItem>
+                {onEdit && (
+                  <DropdownMenuItem 
+                    onClick={handleStartEdit}
+                    className="cursor-pointer"
+                  >
+                    <Pencil className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                )}
+                {onDelete && (
+                  <DropdownMenuItem 
+                    onClick={handleDelete}
+                    className="text-destructive focus:text-destructive cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Unsend
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -196,8 +230,29 @@ export const SwipeableMessage = ({
               : 'bg-muted'
           }`}
         >
-          <span>{message.message}</span>
-          {isOwnMessage && (
+          {isEditing ? (
+            <div className="flex items-center gap-1">
+              <input
+                ref={editInputRef}
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleConfirmEdit();
+                  if (e.key === 'Escape') handleCancelEdit();
+                }}
+                className="flex-1 bg-transparent border-b border-primary-foreground/40 outline-none text-sm py-0.5"
+              />
+              <button onClick={handleConfirmEdit} className="p-0.5 hover:opacity-80">
+                <Check className="h-4 w-4" />
+              </button>
+              <button onClick={handleCancelEdit} className="p-0.5 hover:opacity-80">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <span>{message.message}</span>
+          )}
+          {isOwnMessage && !isEditing && (
             <span className="inline-flex items-center float-right mt-1 ml-2">
               <ReadReceiptIndicator readBy={readBy} isOwnMessage={isOwnMessage} />
             </span>
