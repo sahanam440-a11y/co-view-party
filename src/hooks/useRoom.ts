@@ -153,10 +153,47 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     await fetchParticipants();
   }, [room?.id, sessionId, userName, userColor, room?.host_id, room?.max_participants, fetchParticipants]);
 
+  // Broadcast channel for instant playback commands (faster than postgres_changes)
+  const broadcastChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const [playbackCommand, setPlaybackCommand] = useState<{ state: string; position: number; ts: number } | null>(null);
+
+  // Setup broadcast channel for instant playback sync
+  useEffect(() => {
+    if (!room?.id) return;
+
+    const channel = supabase.channel(`playback-${room.id}`);
+    
+    channel
+      .on('broadcast', { event: 'playback' }, ({ payload }) => {
+        // Ignore our own broadcasts
+        if (payload.senderId === sessionId) return;
+        // Apply the command instantly
+        setPlaybackCommand({ state: payload.state, position: payload.position, ts: Date.now() });
+        // Also update room state locally for immediate UI response
+        setRoom(prev => prev ? { ...prev, playback_state: payload.state, playback_position: payload.position, last_sync_at: new Date().toISOString(), ...(payload.videoUrl !== undefined ? { current_video_url: payload.videoUrl } : {}), ...(payload.videoTitle !== undefined ? { current_video_title: payload.videoTitle } : {}) } : prev);
+      })
+      .subscribe();
+
+    broadcastChannelRef.current = channel;
+
+    return () => {
+      supabase.removeChannel(channel);
+      broadcastChannelRef.current = null;
+    };
+  }, [room?.id, sessionId]);
+
   // Update playback state - allow all participants to control
   const updatePlayback = useCallback(async (state: string, position: number, videoUrl?: string, videoTitle?: string) => {
     if (!room?.id) return;
 
+    // 1. Broadcast instantly to all connected clients (sub-100ms delivery)
+    broadcastChannelRef.current?.send({
+      type: 'broadcast',
+      event: 'playback',
+      payload: { state, position, videoUrl, videoTitle, senderId: sessionId },
+    });
+
+    // 2. Persist to DB (fallback for clients who missed the broadcast)
     const updates: Partial<Room> = {
       playback_state: state,
       playback_position: position,
@@ -170,7 +207,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       .from('rooms')
       .update(updates)
       .eq('id', room.id);
-  }, [room?.id]);
+  }, [room?.id, sessionId]);
 
   // Send message
   const sendMessage = useCallback(async (message: string, isReaction = false) => {
@@ -471,6 +508,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     error,
     sessionId,
     onlineSessionIds,
+    playbackCommand,
     updatePlayback,
     sendMessage,
     deleteMessage,

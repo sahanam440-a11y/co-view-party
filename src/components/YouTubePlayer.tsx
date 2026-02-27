@@ -18,6 +18,7 @@ interface YouTubePlayerProps {
   isHost: boolean;
   onPlaybackChange: (state: string, position: number) => void;
   onNextVideo: () => void;
+  playbackCommand?: { state: string; position: number; ts: number } | null;
 }
 
 declare global {
@@ -93,6 +94,7 @@ export const YouTubePlayer = ({
   isHost,
   onPlaybackChange,
   onNextVideo,
+  playbackCommand,
 }: YouTubePlayerProps) => {
   const playerRef = useRef<YTPlayer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -271,81 +273,90 @@ export const YouTubePlayer = ({
     };
   }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
-  // Sync playback state from server for all users - REAL-TIME SYNC
+  // INSTANT sync from broadcast channel (sub-100ms)
+  useEffect(() => {
+    if (!playbackCommand || !playerRef.current || !isReady) return;
+    const player = playerRef.current;
+    if (typeof player.playVideo !== 'function') return;
+
+    try {
+      isSyncingRef.current = true;
+
+      // Apply position if significantly different
+      const playerTime = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+      if (Math.abs(playerTime - playbackCommand.position) > 2) {
+        player.seekTo(playbackCommand.position, true);
+      }
+
+      // Apply play/pause state
+      const currentState = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
+      if (playbackCommand.state === 'playing' && currentState !== window.YT.PlayerState.PLAYING) {
+        player.playVideo();
+      } else if (playbackCommand.state === 'paused' && currentState === window.YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+      }
+
+      if (!initialSyncDoneRef.current) initialSyncDoneRef.current = true;
+
+      setTimeout(() => { isSyncingRef.current = false; }, 300);
+    } catch {
+      isSyncingRef.current = false;
+    }
+  }, [playbackCommand, isReady]);
+
+  // Sync playback state from DB (fallback for missed broadcasts)
   useEffect(() => {
     if (!playerRef.current || !isReady) return;
 
     const player = playerRef.current;
     
-    // Guard: ensure player methods are available
     if (typeof player.playVideo !== 'function') return;
     if (typeof player.getPlayerState !== 'function') return;
 
     // Skip if we're in the middle of a local user action
     if (isSeekingRef.current || isSyncingRef.current) return;
 
-    // Debounce sync operations - minimum 500ms between syncs
-    const now = Date.now();
-    if (now - lastSyncTimeRef.current < 500) return;
-
     try {
       const currentPlayerState = player.getPlayerState();
       const playerTime = player.getCurrentTime();
       
-      // Detect if this is a SEEK action (server position jumped significantly)
-      // Use 3 second threshold to avoid triggering on normal playback drift
+      // Detect if server position jumped (another user seeked)
       const serverPositionJumped = Math.abs(playbackPosition - lastServerPositionRef.current) > 3;
       lastServerPositionRef.current = playbackPosition;
       
-      // Calculate local drift
       const localDrift = Math.abs(playerTime - playbackPosition);
       
-      // Only seek if:
-      // 1. Initial sync for new joiners (first time, drift > 3 seconds)
-      // 2. Server position jumped significantly (another user seeked)
-      // 3. Player is way out of sync (>8 seconds)
+      // Seek if: initial sync, server jumped, or large drift
       const isInitialSync = !initialSyncDoneRef.current && localDrift > 3;
       const needsSeek = isInitialSync || (serverPositionJumped && localDrift > 2) || localDrift > 8;
       
       if (needsSeek && typeof player.seekTo === 'function') {
         isSyncingRef.current = true;
-        lastSyncTimeRef.current = now;
         initialSyncDoneRef.current = true;
         player.seekTo(playbackPosition, true);
-        setTimeout(() => {
-          isSyncingRef.current = false;
-        }, 500);
+        setTimeout(() => { isSyncingRef.current = false; }, 300);
       }
 
-      // ALWAYS sync play/pause state immediately (this is the real-time part)
+      // Sync play/pause state
       const stateChanged = playbackState !== lastSyncedStateRef.current;
       if (stateChanged) {
         lastSyncedStateRef.current = playbackState;
-        lastSyncTimeRef.current = now;
       }
 
-      const suppressStateBroadcast = () => {
-        // If we're already suppressing (e.g. due to a seek), don't fight the other timer.
-        if (isSyncingRef.current) return;
-        isSyncingRef.current = true;
-        window.setTimeout(() => {
-          isSyncingRef.current = false;
-        }, 250);
-      };
-      
       if (playbackState === 'playing') {
         if (currentPlayerState !== window.YT.PlayerState.PLAYING) {
-          suppressStateBroadcast();
+          isSyncingRef.current = true;
           player.playVideo();
+          setTimeout(() => { isSyncingRef.current = false; }, 250);
         }
       } else {
         if (currentPlayerState === window.YT.PlayerState.PLAYING) {
-          suppressStateBroadcast();
+          isSyncingRef.current = true;
           player.pauseVideo();
+          setTimeout(() => { isSyncingRef.current = false; }, 250);
         }
       }
 
-      // Mark initial sync complete once we've applied the first server state.
       if (!initialSyncDoneRef.current) {
         initialSyncDoneRef.current = true;
       }
