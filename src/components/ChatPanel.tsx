@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SwipeableMessage } from './SwipeableMessage';
 import { DeleteMessageDialog } from './DeleteMessageDialog';
+import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
@@ -11,12 +12,21 @@ type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
   session_id?: string | null;
 };
 
+interface TypingUser {
+  sessionId: string;
+  userName: string;
+  userColor: string;
+}
+
 interface ChatPanelProps {
   messages: ChatMessage[];
   onSendMessage: (message: string, isReaction?: boolean) => void;
   onDeleteMessage?: (messageId: string) => void;
   userName: string;
   sessionId?: string;
+  typingUsers?: TypingUser[];
+  onTyping?: () => void;
+  onStopTyping?: () => void;
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
@@ -35,7 +45,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, sessionId }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -73,6 +83,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
     onSendMessage(messageToSend);
     setNewMessage('');
     setReplyingTo(null);
+    onStopTyping?.();
   };
 
   const handleReaction = (emoji: string) => {
@@ -180,6 +191,9 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
         </div>
       </div>
 
+      {/* Typing indicator */}
+      <TypingIndicator typingUsers={typingUsers} />
+
       {/* Reply preview bar */}
       {replyingTo && (
         <div className="px-3 py-2 border-t border-border/50 bg-muted/50 flex items-center gap-2 flex-shrink-0">
@@ -232,7 +246,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, userName, 
         <Input
           ref={inputRef}
           value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
+          onChange={(e) => { setNewMessage(e.target.value); onTyping?.(); }}
           placeholder={replyingTo ? `Reply to ${replyingTo.user_name}...` : "Type a message..."}
           className="flex-1"
         />
