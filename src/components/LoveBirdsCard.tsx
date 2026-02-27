@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import { withRetry } from '@/lib/supabaseRetry';
 import cardImage from '@/assets/card-love-birds.jpg';
 
 interface LoveBirdsCardProps {
@@ -44,20 +45,18 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
 
     try {
       const code = await generateUniqueRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Love Nest 💕`,
-        host_id: sessionId,
-        playback_state: 'paused',
-        playback_position: 0,
-        room_type: 'lovebirds',
-        max_participants: 2,
-      }).select();
-
-      if (error) {
-        toast.error(`Failed to create love nest: ${error.message}`);
-        return;
-      }
+      await withRetry(async () => {
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Love Nest 💕`,
+          host_id: sessionId,
+          playback_state: 'paused',
+          playback_position: 0,
+          room_type: 'lovebirds',
+          max_participants: 2,
+        }).select();
+        if (error) throw error;
+      });
 
       navigate(`/room/${code}`);
     } catch (err: any) {

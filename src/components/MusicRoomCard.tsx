@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import { withRetry } from '@/lib/supabaseRetry';
 import cardImage from '@/assets/card-music-room.jpg';
 
 interface MusicRoomCardProps {
@@ -46,19 +47,17 @@ export const MusicRoomCard = ({
 
     try {
       const code = await generateUniqueRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Music Room`,
-        host_id: sessionId,
-        room_type: 'music',
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
-
-      if (error) {
-        toast.error(`Failed to create music room: ${error.message}`);
-        return;
-      }
+      await withRetry(async () => {
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Music Room`,
+          host_id: sessionId,
+          room_type: 'music',
+          playback_state: 'paused',
+          playback_position: 0,
+        }).select();
+        if (error) throw error;
+      });
       navigate(`/room/${code}`);
     } catch (err: any) {
       toast.error(err?.message || 'Network error. Please check your connection.');
