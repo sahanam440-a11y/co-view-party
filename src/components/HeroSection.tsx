@@ -5,69 +5,92 @@ import { AnimatedButterfly } from './AnimatedButterfly';
 export const HeroSection = () => {
   return (
     <div className="relative w-full overflow-hidden">
-      {/* Hero container - reduced height */}
-      <div className="relative h-[50vh] md:h-[55vh] lg:h-[60vh] w-full">
-        {/* Background image */}
+      {/* Hero container - cinematic aspect */}
+      <div className="relative h-[55vh] md:h-[60vh] lg:h-[65vh] w-full">
+        {/* Background image with ultra-sharp rendering */}
         <img
           src={heroImage}
           alt="Couple watching stars together"
           className="absolute inset-0 w-full h-full object-cover object-center"
+          style={{ 
+            imageRendering: 'auto',
+            WebkitBackfaceVisibility: 'hidden',
+            backfaceVisibility: 'hidden',
+          }}
+          fetchPriority="high"
+          decoding="async"
         />
         
-        {/* Dark overlay for text visibility */}
-        <div className="absolute inset-0 bg-background/50" />
+        {/* Multi-layer cinematic overlay for depth */}
+        <div className="absolute inset-0 bg-background/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-transparent" />
         
-        {/* Gradient overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-transparent" />
+        {/* Cinematic vignette */}
+        <div 
+          className="absolute inset-0" 
+          style={{ 
+            background: 'radial-gradient(ellipse at center, transparent 50%, hsl(var(--background) / 0.6) 100%)' 
+          }} 
+        />
         
-        {/* Ambient glow */}
-        <div className="absolute top-1/3 left-1/4 w-32 h-32 bg-primary/20 rounded-full blur-[60px] animate-pulse" style={{ animationDuration: '4s' }} />
-        <div className="absolute bottom-1/3 right-1/4 w-40 h-40 bg-primary/15 rounded-full blur-[80px] animate-pulse" style={{ animationDuration: '5s', animationDelay: '1s' }} />
+        {/* Premium ambient glow - softer, more refined */}
+        <div className="absolute top-1/3 left-1/4 w-48 h-48 bg-primary/10 rounded-full blur-[100px] animate-pulse" style={{ animationDuration: '6s' }} />
+        <div className="absolute bottom-1/3 right-1/4 w-56 h-56 bg-primary/8 rounded-full blur-[120px] animate-pulse" style={{ animationDuration: '8s', animationDelay: '2s' }} />
         
-        {/* Main content - centered */}
+        {/* Main content - centered with better typography */}
         <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
           {/* Butterfly + Brand Name Container */}
           <div className="flex flex-col items-center animate-fade-in-up">
             {/* Animated Butterfly */}
-            <AnimatedButterfly size="lg" className="animate-butterfly-fly mb-3" />
+            <AnimatedButterfly size="lg" className="animate-butterfly-fly mb-4" />
             
-            {/* Brand Name */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground tracking-wider [text-shadow:_0_4px_20px_rgba(0,0,0,0.8)]">
+            {/* Brand Name - premium typography */}
+            <h1 
+              className="text-4xl md:text-5xl lg:text-7xl font-black text-foreground tracking-[0.15em]"
+              style={{ 
+                textShadow: '0 2px 10px rgba(0,0,0,0.5), 0 8px 40px rgba(0,0,0,0.3)',
+                WebkitFontSmoothing: 'antialiased',
+                MozOsxFontSmoothing: 'grayscale',
+              }}
+            >
               MANYU'S PLAY
             </h1>
           </div>
           
-          {/* Tagline */}
+          {/* Tagline - refined */}
           <p 
-            className="mt-4 text-base md:text-lg text-muted-foreground text-center max-w-xl animate-fade-in-up [text-shadow:_0_2px_8px_rgba(0,0,0,0.5)]"
-            style={{ animationDelay: '150ms' }}
+            className="mt-5 text-base md:text-lg lg:text-xl text-muted-foreground text-center max-w-xl animate-fade-in-up font-light tracking-wide"
+            style={{ 
+              animationDelay: '150ms',
+              textShadow: '0 2px 12px rgba(0,0,0,0.4)',
+            }}
           >
             Watch & listen together in real-time with friends
           </p>
           
-          {/* Feature pills */}
+          {/* Feature pills - refined glassmorphism */}
           <div 
-            className="flex flex-wrap items-center justify-center gap-3 md:gap-4 mt-6 animate-fade-in-up"
+            className="flex flex-wrap items-center justify-center gap-3 md:gap-4 mt-8 animate-fade-in-up"
             style={{ animationDelay: '300ms' }}
           >
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-card/60 backdrop-blur-sm rounded-full border border-border/30">
+            <div className="flex items-center gap-2 px-4 py-2 bg-card/50 backdrop-blur-md rounded-full border border-border/20 shadow-lg shadow-background/20">
               <Play className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-medium text-foreground">Synced Playback</span>
+              <span className="text-xs font-medium text-foreground tracking-wide">Synced Playback</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-card/60 backdrop-blur-sm rounded-full border border-border/30">
+            <div className="flex items-center gap-2 px-4 py-2 bg-card/50 backdrop-blur-md rounded-full border border-border/20 shadow-lg shadow-background/20">
               <Users className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-medium text-foreground">Live Together</span>
+              <span className="text-xs font-medium text-foreground tracking-wide">Live Together</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-card/60 backdrop-blur-sm rounded-full border border-border/30">
+            <div className="flex items-center gap-2 px-4 py-2 bg-card/50 backdrop-blur-md rounded-full border border-border/20 shadow-lg shadow-background/20">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-medium text-foreground">Real-time Chat</span>
+              <span className="text-xs font-medium text-foreground tracking-wide">Real-time Chat</span>
             </div>
           </div>
         </div>
         
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
+        {/* Smooth bottom fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background via-background/80 to-transparent" />
       </div>
     </div>
   );
