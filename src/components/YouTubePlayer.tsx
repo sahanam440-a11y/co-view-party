@@ -10,7 +10,7 @@ const getVideoThumbnail = (videoId: string | null) => {
   return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 };
 
-interface YouTubePlayerProps {
+export interface YouTubePlayerProps {
   videoUrl: string | null;
   videoTitle: string | null;
   playbackState: string;

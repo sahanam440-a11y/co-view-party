@@ -26,7 +26,7 @@ export const getVideoThumbnail = (url: string): string | null => {
 
 // Hook to get video player API
 export const useVideoPlayer = (props: VideoPlayerProps): VideoPlayerAPI => {
-  return YouTubePlayer({
+  const result = YouTubePlayer({
     videoUrl: props.videoUrl,
     videoTitle: props.videoTitle,
     playbackState: props.playbackState,
@@ -34,8 +34,9 @@ export const useVideoPlayer = (props: VideoPlayerProps): VideoPlayerAPI => {
     isHost: props.isHost,
     onPlaybackChange: props.onPlaybackChange,
     onNextVideo: props.onNextVideo,
-    playbackCommand: props.playbackCommand,
+    playbackCommand: props.playbackCommand ?? null,
   });
+  return result;
 };
 
 // Legacy function for backwards compatibility
