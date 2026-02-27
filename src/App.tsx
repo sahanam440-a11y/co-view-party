@@ -7,7 +7,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Room from "./pages/Room";
 import NotFound from "./pages/NotFound";
- import { Snowfall } from "./components/Snowfall";
+import { Snowfall } from "./components/Snowfall";
+import { useScreenshotProtection } from "./hooks/useScreenshotProtection";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,9 @@ const App = () => {
   useEffect(() => {
     document.documentElement.classList.add('dark');
   }, []);
+
+  // Screenshot & screen recording deterrents
+  useScreenshotProtection();
 
   return (
     <QueryClientProvider client={queryClient}>
