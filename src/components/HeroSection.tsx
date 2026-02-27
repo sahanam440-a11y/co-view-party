@@ -48,10 +48,10 @@ export const HeroSection = () => {
           
           {/* Tagline */}
           <p 
-            className="mt-5 text-base md:text-lg lg:text-xl text-foreground/90 text-center max-w-xl animate-fade-in-up font-medium tracking-wide"
+            className="mt-5 text-base md:text-lg lg:text-xl text-foreground text-center max-w-xl animate-fade-in-up font-semibold tracking-wide"
             style={{ 
               animationDelay: '150ms',
-              textShadow: '0 2px 8px rgba(0,0,0,0.8), 0 4px 16px rgba(0,0,0,0.6)',
+              textShadow: '0 1px 4px rgba(0,0,0,0.9), 0 4px 16px rgba(0,0,0,0.8), 0 8px 30px rgba(0,0,0,0.6)',
             }}
           >
             Watch & listen together in real-time with friends
@@ -62,15 +62,15 @@ export const HeroSection = () => {
             className="flex flex-wrap items-center justify-center gap-3 md:gap-4 mt-8 animate-fade-in-up"
             style={{ animationDelay: '300ms' }}
           >
-            <div className="flex items-center gap-2 px-4 py-2 bg-background/70 backdrop-blur-md rounded-full border border-border/40 shadow-lg">
+            <div className="flex items-center gap-2 px-4 py-2 bg-background/80 backdrop-blur-lg rounded-full border border-border/50 shadow-xl">
               <Play className="h-3.5 w-3.5 text-primary" />
               <span className="text-xs font-semibold text-foreground tracking-wide">Synced Playback</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-background/70 backdrop-blur-md rounded-full border border-border/40 shadow-lg">
+            <div className="flex items-center gap-2 px-4 py-2 bg-background/80 backdrop-blur-lg rounded-full border border-border/50 shadow-xl">
               <Users className="h-3.5 w-3.5 text-primary" />
               <span className="text-xs font-semibold text-foreground tracking-wide">Live Together</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-background/70 backdrop-blur-md rounded-full border border-border/40 shadow-lg">
+            <div className="flex items-center gap-2 px-4 py-2 bg-background/80 backdrop-blur-lg rounded-full border border-border/50 shadow-xl">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span className="text-xs font-semibold text-foreground tracking-wide">Real-time Chat</span>
             </div>
