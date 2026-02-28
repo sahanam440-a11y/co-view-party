@@ -21,6 +21,7 @@ import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
 import { CycleCompletionToast } from '@/components/pomodoro/CycleCompletionToast';
  import { SleepMusicPlayer } from '@/components/sleep/SleepMusicPlayer';
  import { SleepRoomBackground } from '@/components/sleep/SleepRoomBackground';
+import { PartyGamesRoom } from '@/components/party/PartyGamesRoom';
 import { useSession } from '@/hooks/useSession';
 import { useRoom } from '@/hooks/useRoom';
 import { usePomodoro } from '@/hooks/usePomodoro';
@@ -230,6 +231,7 @@ const Room = () => {
   const isPomodoroRoom = room?.room_type === 'pomodoro';
   const isSleepRoom = room?.room_type === 'sleep';
   const isMusicRoom = room?.room_type === 'music';
+  const isPartyRoom = room?.room_type === 'party';
   const pomodoroMode = pomodoroSession?.mode || 'idle';
   const isIOS =
     typeof navigator !== 'undefined' &&
@@ -383,6 +385,22 @@ const Room = () => {
              {/* Chat */}
              <div className="h-[300px]">
                 <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
+             </div>
+           </div>
+         ) : isPartyRoom ? (
+           /* Party Games Room */
+           <div className="flex flex-col gap-4">
+             <PartyGamesRoom />
+
+             {/* Participants */}
+             <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
+
+             {/* Voice Chat */}
+             <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+
+             {/* Chat */}
+             <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
              </div>
            </div>
          ) : isMobile ? (
