@@ -66,7 +66,7 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Action Cards */}
+        {/* Action Cards - Primary rooms in 3-col grid */}
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <RoomCreationFlow
             sessionId={sessionId}
@@ -114,13 +114,17 @@ const Index = () => {
              onNameChange={setName}
              updateUserName={updateUserName}
            />
+        </div>
 
-           {/* Pranabhay Mansion House - Private Room */}
-           <PranabhayMansionCard
-             userName={name}
-             onNameChange={setName}
-             updateUserName={updateUserName}
-           />
+        {/* Pranabhay Mansion - Full width special card */}
+        <div className="max-w-5xl mx-auto mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+           <div className="lg:col-start-2">
+             <PranabhayMansionCard
+               userName={name}
+               onNameChange={setName}
+               updateUserName={updateUserName}
+             />
+           </div>
         </div>
       </main>
 
