@@ -66,7 +66,7 @@ const Index = () => {
         </div>
 
         {/* Action Cards */}
-        <div className="max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <RoomCreationFlow
             sessionId={sessionId}
             userName={name}
