@@ -11,6 +11,7 @@ import { FocusRoomCard } from '@/components/FocusRoomCard';
 import { SleepTogetherCard } from '@/components/SleepTogetherCard';
 import { MusicRoomCard } from '@/components/MusicRoomCard';
 import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
+import { PartyGamesCard } from '@/components/PartyGamesCard';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { toast } from 'sonner';
@@ -100,6 +101,14 @@ const Index = () => {
 
            {/* Sleep Together Room */}
            <SleepTogetherCard
+             sessionId={sessionId}
+             userName={name}
+             onNameChange={setName}
+             updateUserName={updateUserName}
+           />
+
+           {/* Party Games Room */}
+           <PartyGamesCard
              sessionId={sessionId}
              userName={name}
              onNameChange={setName}
