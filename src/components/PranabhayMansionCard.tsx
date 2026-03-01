@@ -72,7 +72,7 @@
      <div
        className={cn(
         'group relative overflow-hidden rounded-2xl',
-         'md:col-span-2',
+         '',
          'animate-fade-in-up'
        )}
        style={{ animationDelay: '900ms' }}
