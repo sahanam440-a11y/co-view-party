@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import { withRetry } from '@/lib/supabaseRetry';
 import cardImage from '@/assets/card-sleep-together.jpg';
 
 interface SleepTogetherCardProps {
@@ -46,23 +47,26 @@ export const SleepTogetherCard = ({
 
     try {
       const code = await generateUniqueRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Sleep Room`,
-        host_id: sessionId,
-        room_type: 'sleep',
-        playback_state: 'paused',
-        playback_position: 0,
-        max_participants: 2,
-      }).select();
+      await withRetry(async () => {
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Sleep Room`,
+          host_id: sessionId,
+          room_type: 'sleep',
+          playback_state: 'paused',
+          playback_position: 0,
+          max_participants: 2,
+        }).select();
 
-      if (error) {
-        toast.error(`Failed to create sleep room: ${error.message}`);
-        return;
-      }
+        if (error) throw error;
+      });
 
       navigate(`/room/${code}`);
     } catch (err: any) {
+      if (err?.code === '23505') {
+        toast.error('Please try again. That room code was just used.');
+        return;
+      }
       toast.error(err?.message || 'Network error. Please check your connection.');
     } finally {
       setIsCreating(false);

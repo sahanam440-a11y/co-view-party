@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import { withRetry } from '@/lib/supabaseRetry';
 import cardImage from '@/assets/card-party-games.jpg';
 
 interface PartyGamesCardProps {
@@ -46,22 +47,25 @@ export const PartyGamesCard = ({
 
     try {
       const code = await generateUniqueRoomCode();
-      const { error } = await supabase.from('rooms').insert({
-        code,
-        name: `${name.trim()}'s Party Room`,
-        host_id: sessionId,
-        room_type: 'party',
-        playback_state: 'paused',
-        playback_position: 0,
-      }).select();
+      await withRetry(async () => {
+        const { error } = await supabase.from('rooms').insert({
+          code,
+          name: `${name.trim()}'s Party Room`,
+          host_id: sessionId,
+          room_type: 'party',
+          playback_state: 'paused',
+          playback_position: 0,
+        }).select();
 
-      if (error) {
-        toast.error(`Failed to create party room: ${error.message}`);
-        return;
-      }
+        if (error) throw error;
+      });
 
       navigate(`/room/${code}`);
     } catch (err: any) {
+      if (err?.code === '23505') {
+        toast.error('Please try again. That room code was just used.');
+        return;
+      }
       toast.error(err?.message || 'Network error. Please check your connection.');
     } finally {
       setIsCreating(false);
