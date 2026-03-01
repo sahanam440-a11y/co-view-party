@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 export const MoonlightBackground = () => {
   // More stars for richer sky
   const stars = useMemo(() => 
-    Array.from({ length: 60 }, (_, i) => ({
+    Array.from({ length: 30 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 70,
@@ -14,7 +14,7 @@ export const MoonlightBackground = () => {
 
   // Bright accent stars
   const brightStars = useMemo(() =>
-    Array.from({ length: 8 }, (_, i) => ({
+    Array.from({ length: 4 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 50,
