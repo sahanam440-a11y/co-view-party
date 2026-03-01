@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, AlertCircle, Plus, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ActionCard } from '@/components/ActionCard';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -50,7 +51,6 @@ export const RoomCreationFlow = ({
   updateUserName,
 }: RoomCreationFlowProps) => {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'create' | 'join'>('create');
   const [name, setName] = useState(userName);
   const [roomCode, setRoomCode] = useState('');
   const [customCode, setCustomCode] = useState('');
@@ -140,145 +140,115 @@ export const RoomCreationFlow = ({
   };
 
   return (
-    <div
-      className={cn(
-        'group relative overflow-hidden rounded-2xl',
-        'bg-card/60 backdrop-blur-lg',
-        'border border-border/30',
-        'p-5 md:p-6',
-        'transition-all duration-500 ease-out',
-        'hover:bg-card/80',
-        'hover:shadow-[0_12px_40px_-15px_hsl(var(--primary)/0.2)]',
-        'hover:border-primary/40',
-        'animate-fade-in-up'
-      )}
-      style={{ animationDelay: '200ms' }}
-    >
-      {/* Gradient shine */}
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-primary/10 via-transparent to-secondary/5" />
-
-      {/* Tab switcher */}
-      <div className="relative flex mb-5 bg-background/40 rounded-xl p-1 border border-border/20">
-        <button
-          onClick={() => setTab('create')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-300',
-            tab === 'create'
-              ? 'bg-primary text-primary-foreground shadow-md'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Create
-        </button>
-        <button
-          onClick={() => setTab('join')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-300',
-            tab === 'join'
-              ? 'bg-secondary text-secondary-foreground shadow-md'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          <LogIn className="h-3.5 w-3.5" />
-          Join
-        </button>
-      </div>
-
-      {/* Shared name field */}
-      <div className="relative space-y-3">
-        <div>
-          <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
-          <Input
-            value={name}
-            onChange={(e) => handleNameChange(e.target.value)}
-            onBlur={() => { setNameTouched(true); setNameError(validateName(name)); }}
-            placeholder="Enter your name"
-            maxLength={30}
-            className={cn(
-              'rounded-xl border-border/50 bg-background/50 transition-all duration-300 focus:shadow-md',
-              nameError && nameTouched && 'border-destructive/60'
+    <>
+      {/* Create Room Card */}
+      <ActionCard title="Create a Room" variant="primary" delay={200}>
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
+            <Input
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              onBlur={() => { setNameTouched(true); setNameError(validateName(name)); }}
+              placeholder="Enter your name"
+              maxLength={30}
+              className={cn(
+                'rounded-xl border-border/50 bg-background/50 transition-all duration-300 focus:shadow-md',
+                nameError && nameTouched && 'border-destructive/60'
+              )}
+            />
+            <FieldError error={nameTouched ? nameError : null} />
+          </div>
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Room Code</label>
+            <Input
+              value={customCode}
+              onChange={(e) => handleCustomCodeChange(e.target.value)}
+              onBlur={() => { setCustomCodeTouched(true); setCustomCodeError(validateRoomCode(customCode)); }}
+              placeholder="e.g. my-room, study-group"
+              maxLength={20}
+              className={cn(
+                'rounded-xl border-border/50 bg-background/50 font-mono transition-all duration-300 focus:shadow-md',
+                customCodeError && customCodeTouched && 'border-destructive/60'
+              )}
+            />
+            <FieldError error={customCodeTouched ? customCodeError : null} />
+          </div>
+          <Button
+            onClick={handleCreateRoom}
+            className="w-full rounded-xl group/btn transition-all duration-300 hover:shadow-lg min-h-[44px]"
+            disabled={isCreating}
+          >
+            {isCreating ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Creating…
+              </span>
+            ) : (
+              <>
+                <Plus className="h-4 w-4 mr-2" />
+                Create Room
+                <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+              </>
             )}
-          />
-          <FieldError error={nameTouched ? nameError : null} />
+          </Button>
         </div>
+      </ActionCard>
 
-        {tab === 'create' ? (
-          <>
-            <div>
-              <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Room Code</label>
-              <Input
-                value={customCode}
-                onChange={(e) => handleCustomCodeChange(e.target.value)}
-                onBlur={() => { setCustomCodeTouched(true); setCustomCodeError(validateRoomCode(customCode)); }}
-                placeholder="e.g. my-room, study-group"
-                maxLength={20}
-                className={cn(
-                  'rounded-xl border-border/50 bg-background/50 font-mono transition-all duration-300 focus:shadow-md',
-                  customCodeError && customCodeTouched && 'border-destructive/60'
-                )}
-              />
-              <FieldError error={customCodeTouched ? customCodeError : null} />
-            </div>
-            <Button
-              onClick={handleCreateRoom}
-              className="w-full rounded-xl group/btn transition-all duration-300 hover:shadow-lg min-h-[44px]"
-              disabled={isCreating}
-            >
-              {isCreating ? (
-                <span className="flex items-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  Creating…
-                </span>
-              ) : (
-                <>
-                  Create Room
-                  <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                </>
+      {/* Join Room Card */}
+      <ActionCard title="Join a Room" variant="secondary" delay={300}>
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
+            <Input
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              onBlur={() => { setNameTouched(true); setNameError(validateName(name)); }}
+              placeholder="Enter your name"
+              maxLength={30}
+              className={cn(
+                'rounded-xl border-border/50 bg-background/50 transition-all duration-300 focus:shadow-md',
+                nameError && nameTouched && 'border-destructive/60'
               )}
-            </Button>
-          </>
-        ) : (
-          <>
-            <div>
-              <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Room Code</label>
-              <Input
-                value={roomCode}
-                onChange={(e) => handleCodeChange(e.target.value)}
-                onBlur={() => { setCodeTouched(true); setCodeError(validateRoomCode(roomCode)); }}
-                placeholder="e.g. my-room, study-group"
-                maxLength={20}
-                className={cn(
-                  'rounded-xl border-border/50 bg-background/50 font-mono transition-all duration-300 focus:shadow-md',
-                  codeError && codeTouched && 'border-destructive/60'
-                )}
-              />
-              <FieldError error={codeTouched ? codeError : null} />
-            </div>
-            <Button
-              onClick={handleJoinRoom}
-              variant="secondary"
-              className="w-full rounded-xl group/btn transition-all duration-300 hover:shadow-lg min-h-[44px]"
-              disabled={isJoining}
-            >
-              {isJoining ? (
-                <span className="flex items-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  Joining…
-                </span>
-              ) : (
-                <>
-                  Join Room
-                  <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                </>
+            />
+            <FieldError error={nameTouched ? nameError : null} />
+          </div>
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Room Code</label>
+            <Input
+              value={roomCode}
+              onChange={(e) => handleCodeChange(e.target.value)}
+              onBlur={() => { setCodeTouched(true); setCodeError(validateRoomCode(roomCode)); }}
+              placeholder="e.g. my-room, study-group"
+              maxLength={20}
+              className={cn(
+                'rounded-xl border-border/50 bg-background/50 font-mono transition-all duration-300 focus:shadow-md',
+                codeError && codeTouched && 'border-destructive/60'
               )}
-            </Button>
-          </>
-        )}
-      </div>
-
-      {/* Corner glow */}
-      <span className="pointer-events-none absolute -bottom-8 -right-8 h-28 w-28 rounded-full bg-primary/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-    </div>
+            />
+            <FieldError error={codeTouched ? codeError : null} />
+          </div>
+          <Button
+            onClick={handleJoinRoom}
+            variant="secondary"
+            className="w-full rounded-xl group/btn transition-all duration-300 hover:shadow-lg min-h-[44px]"
+            disabled={isJoining}
+          >
+            {isJoining ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Joining…
+              </span>
+            ) : (
+              <>
+                <LogIn className="h-4 w-4 mr-2" />
+                Join Room
+                <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+              </>
+            )}
+          </Button>
+        </div>
+      </ActionCard>
+    </>
   );
 };
