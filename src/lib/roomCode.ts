@@ -21,33 +21,32 @@ const generateRandomCode = (): string => {
 };
 
 /**
- * Generate a unique room code by checking the database to ensure no collision.
- * Retries up to `maxAttempts` times before throwing.
+ * Generate a unique room code with optimistic fallback.
+ * If network checks fail, return a random code immediately to avoid blocking room creation.
  */
-export const generateUniqueRoomCode = async (maxAttempts = 5): Promise<string> => {
+export const generateUniqueRoomCode = async (maxAttempts = 2): Promise<string> => {
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const code = generateRandomCode();
 
-    const { data, error } = await supabase
-      .from('rooms')
-      .select('id')
-      .eq('code', code)
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase
+        .from('rooms')
+        .select('id')
+        .eq('code', code)
+        .maybeSingle();
 
-    if (error) {
-      console.error('[roomCode] DB check error:', error.message);
-      // On error, just try a different code
-      continue;
-    }
+      if (error) {
+        console.warn('[roomCode] Network check failed, using optimistic code:', code);
+        return code;
+      }
 
-    if (!data) {
-      // Code is unique
+      if (!data) return code;
+    } catch {
+      console.warn('[roomCode] Connectivity issue, using optimistic code:', code);
       return code;
     }
-
-    // Code already exists — loop and retry
-    console.warn('[roomCode] Code collision on attempt', attempt + 1);
   }
 
-  throw new Error('Failed to generate a unique room code. Please try again.');
+  // Final fallback (extremely unlikely to collide)
+  return generateRandomCode();
 };
