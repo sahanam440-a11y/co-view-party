@@ -1,11 +1,10 @@
 /**
- * Retry wrapper for Supabase operations that may fail on unreliable networks.
- * Implements exponential backoff with jitter.
+ * Retry wrapper for Supabase operations with fast timeouts.
  */
 export async function withRetry<T>(
   operation: () => Promise<T>,
-  maxAttempts = 3,
-  baseDelay = 800
+  maxAttempts = 2,
+  baseDelay = 500
 ): Promise<T> {
   let lastError: unknown;
 
@@ -14,15 +13,15 @@ export async function withRetry<T>(
       const result = await Promise.race([
         operation(),
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('Request timed out. Please check your connection.')), 12000)
+          setTimeout(() => reject(new Error('Request timed out. Please check your connection.')), 6000)
         ),
       ]);
       return result;
     } catch (err) {
       lastError = err;
       if (attempt < maxAttempts - 1) {
-        const jitter = Math.random() * 400;
-        await new Promise((r) => setTimeout(r, baseDelay * Math.pow(2, attempt) + jitter));
+        const jitter = Math.random() * 200;
+        await new Promise((r) => setTimeout(r, baseDelay + jitter));
       }
     }
   }
