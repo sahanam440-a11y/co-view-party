@@ -6,11 +6,11 @@ export const HeroSection = () => {
   return (
     <div className="relative w-full overflow-hidden">
       {/* Hero container */}
-      <div className="relative h-[55vh] md:h-[60vh] lg:h-[65vh] w-full">
+      <header className="relative h-[55vh] md:h-[60vh] lg:h-[65vh] w-full" role="banner">
         {/* Background image */}
         <img
           src={heroImage}
-          alt="Couple watching stars together"
+          alt="Manyu's Play - Watch videos and listen to music together with friends"
           className="absolute inset-0 w-full h-full object-cover object-center"
           style={{ 
             imageRendering: 'auto',
@@ -79,7 +79,7 @@ export const HeroSection = () => {
         
         {/* Bottom fade */}
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background via-background/80 to-transparent" />
-      </div>
+      </header>
     </div>
   );
 };
