@@ -85,8 +85,8 @@ export const PartyGamesCard = ({
     >
       {/* Card background image */}
       <div className="absolute inset-0 rounded-2xl overflow-hidden">
-        <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
+        <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-45 transition-opacity duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
       </div>
 
       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-orange-500/10 via-transparent to-pink-500/10" />
