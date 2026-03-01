@@ -130,7 +130,7 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
         'hover:bg-card/80 hover:-translate-y-2',
         'hover:border-pink-500/40',
         'hover:shadow-[0_12px_40px_-15px_rgba(236,72,153,0.25)]',
-        'animate-fade-in-up col-span-1 md:col-span-2'
+        'animate-fade-in-up'
       )}
       style={{ animationDelay: '600ms' }}
     >

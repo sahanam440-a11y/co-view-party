@@ -114,17 +114,13 @@ const Index = () => {
              onNameChange={setName}
              updateUserName={updateUserName}
            />
-        </div>
 
-        {/* Pranabhay Mansion - Full width special card */}
-        <div className="max-w-5xl mx-auto mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-           <div className="lg:col-start-2">
-             <PranabhayMansionCard
-               userName={name}
-               onNameChange={setName}
-               updateUserName={updateUserName}
-             />
-           </div>
+           {/* Pranabhay Mansion */}
+           <PranabhayMansionCard
+             userName={name}
+             onNameChange={setName}
+             updateUserName={updateUserName}
+           />
         </div>
       </main>
 
