@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Users, Zap, Play, Download, Share, CheckCircle, Music, Heart, Brain, Moon, PartyPopper, Crown } from 'lucide-react';
+import { Users, Zap, Play, Download, Share, CheckCircle, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
@@ -60,24 +60,16 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Section: Get Started */}
+        {/* Section: Get Started — Create & Join as separate cards */}
         <section className="container mx-auto px-4 pb-8 md:pb-10">
           <div className="max-w-6xl mx-auto">
-            {/* Section header */}
             <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
               <div className="h-8 w-1 rounded-full bg-primary/60" />
               <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Get Started</h2>
             </div>
 
-            {/* Create/Join + Music Room side by side */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <RoomCreationFlow
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-              <MusicRoomCard
                 sessionId={sessionId}
                 userName={name}
                 onNameChange={setName}
@@ -87,7 +79,7 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Section: Special Rooms */}
+        {/* Section: Special Rooms — Music, Love Birds, Focus, Sleep */}
         <section className="container mx-auto px-4 pb-8 md:pb-10">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
@@ -96,6 +88,12 @@ const Index = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <MusicRoomCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
               <LoveBirdsCard
                 sessionId={sessionId}
                 userName={name}
@@ -114,17 +112,11 @@ const Index = () => {
                 onNameChange={setName}
                 updateUserName={updateUserName}
               />
-              <PartyGamesCard
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
             </div>
           </div>
         </section>
 
-        {/* Section: Exclusive */}
+        {/* Section: Exclusive — Party Games + Pranabhay Mansion */}
         <section className="container mx-auto px-4 pb-12 md:pb-16">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
@@ -132,7 +124,13 @@ const Index = () => {
               <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Exclusive</h2>
             </div>
 
-            <div className="max-w-md mx-auto md:mx-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <PartyGamesCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
               <PranabhayMansionCard
                 userName={name}
                 onNameChange={setName}
