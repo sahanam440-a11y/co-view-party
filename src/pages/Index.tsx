@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Users, Zap, Play, Download, Share, CheckCircle, Music } from 'lucide-react';
+import { Users, Play, Download, Share, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
@@ -34,8 +34,6 @@ const Index = () => {
   const features = [
     { icon: Play, label: 'Synced Playback' },
     { icon: Users, label: 'Watch Together' },
-    { icon: Zap, label: 'Real-Time Chat' },
-    { icon: Music, label: 'Shared Playlists' },
   ];
 
   return (
