@@ -28,7 +28,7 @@ const validateName = (name: string): string | null => {
 const validateRoomCode = (code: string): string | null => {
   const trimmed = code.trim();
   if (!trimmed) return 'Please enter a room code';
-  if (trimmed.length < 3) return 'Room code must be at least 3 characters';
+  if (trimmed.length < 4) return 'Room code must be at least 4 characters';
   if (trimmed.length > 20) return 'Room code must be 20 characters or less';
   if (!/^[a-zA-Z0-9_-]+$/.test(trimmed)) return 'Only letters, numbers, hyphens, and underscores allowed';
   return null;
