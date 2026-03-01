@@ -1,5 +1,3 @@
-import { supabase } from '@/integrations/supabase/client';
-
 /**
  * Generate a random 6-character alphanumeric room code.
  * Uses crypto API with Math.random fallback for older devices.
@@ -21,32 +19,9 @@ const generateRandomCode = (): string => {
 };
 
 /**
- * Generate a unique room code with optimistic fallback.
- * If network checks fail, return a random code immediately to avoid blocking room creation.
+ * Generate an instant room code without network calls.
+ * Collisions are handled at insert time by database unique constraints.
  */
-export const generateUniqueRoomCode = async (maxAttempts = 2): Promise<string> => {
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const code = generateRandomCode();
-
-    try {
-      const { data, error } = await supabase
-        .from('rooms')
-        .select('id')
-        .eq('code', code)
-        .maybeSingle();
-
-      if (error) {
-        console.warn('[roomCode] Network check failed, using optimistic code:', code);
-        return code;
-      }
-
-      if (!data) return code;
-    } catch {
-      console.warn('[roomCode] Connectivity issue, using optimistic code:', code);
-      return code;
-    }
-  }
-
-  // Final fallback (extremely unlikely to collide)
+export const generateUniqueRoomCode = async (): Promise<string> => {
   return generateRandomCode();
 };
