@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
+import cardImage from '@/assets/card-party-games.jpg';
 
 interface PartyGamesCardProps {
   sessionId: string;
@@ -82,6 +83,12 @@ export const PartyGamesCard = ({
       )}
       style={{ animationDelay: '700ms' }}
     >
+      {/* Card background image */}
+      <div className="absolute inset-0 rounded-2xl overflow-hidden">
+        <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
+      </div>
+
       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-orange-500/10 via-transparent to-pink-500/10" />
 
       <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
