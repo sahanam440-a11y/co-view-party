@@ -94,22 +94,23 @@ export const RoomCreationFlow = ({
 
     try {
       const code = customCode.trim();
-      const existing = await withRetry(async () => {
-        const { data, error } = await supabase.from('rooms').select('id').eq('code', code).maybeSingle();
-        if (error) throw error;
-        return data;
-      });
-      if (existing) { setCustomCodeError('This room code is already taken.'); setIsCreating(false); return; }
 
       await withRetry(async () => {
         const { error } = await supabase.from('rooms').insert({
-          code, name: `${name.trim()}'s Room`, host_id: sessionId,
-          playback_state: 'paused', playback_position: 0,
+          code,
+          name: `${name.trim()}'s Room`,
+          host_id: sessionId,
+          playback_state: 'paused',
+          playback_position: 0,
         }).select();
         if (error) throw error;
       });
       navigate(`/room/${code}`);
     } catch (err: any) {
+      if (err?.code === '23505') {
+        setCustomCodeError('This room code is already taken.');
+        return;
+      }
       toast.error(err?.message || 'Failed to create room.');
     } finally { setIsCreating(false); }
   };
@@ -127,13 +128,7 @@ export const RoomCreationFlow = ({
     updateUserName(name.trim());
 
     try {
-      const data = await withRetry(async () => {
-        const { data, error } = await supabase.from('rooms').select('code').eq('code', roomCode.trim()).maybeSingle();
-        if (error) throw error;
-        return data;
-      });
-      if (!data) { setCodeError('Room not found.'); return; }
-      navigate(`/room/${data.code}`);
+      navigate(`/room/${roomCode.trim()}`);
     } catch (err: any) {
       toast.error(err?.message || 'Network error.');
     } finally { setIsJoining(false); }
