@@ -36,7 +36,7 @@ const Index = () => {
       <MoonlightBackground />
       <HeroSection />
 
-      <main className="relative">
+      <main className="relative pt-8 md:pt-12">
         {/* Section: Get Started — Create & Join as separate cards */}
         <section className="container mx-auto px-4 pb-8 md:pb-10">
           <div className="max-w-6xl mx-auto">
