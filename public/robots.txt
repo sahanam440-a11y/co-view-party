@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://co-view-party.lovable.app/sitemap.xml
+Sitemap: https://manyusplay.in/sitemap.xml
