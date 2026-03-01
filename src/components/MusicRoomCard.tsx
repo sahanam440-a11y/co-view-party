@@ -83,7 +83,7 @@ export const MusicRoomCard = ({
     >
       {/* Card background image */}
       <div className="absolute inset-0 rounded-2xl overflow-hidden">
-        <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-45 transition-opacity duration-700" />
+        <img src={cardImage} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-45 transition-opacity duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
       </div>
 
