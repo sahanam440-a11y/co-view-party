@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Users, Play, Download, Share, CheckCircle } from 'lucide-react';
+import { Download, Share, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
@@ -31,33 +31,12 @@ const Index = () => {
     }
   };
 
-  const features = [
-    { icon: Play, label: 'Synced Playback' },
-    { icon: Users, label: 'Watch Together' },
-  ];
-
   return (
     <div className="min-h-screen relative overflow-hidden">
       <MoonlightBackground />
       <HeroSection />
 
       <main className="relative">
-        {/* Compact Feature Strip */}
-        <div className="container mx-auto px-4 py-6 md:py-8">
-          <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
-            {features.map((f, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-card/40 backdrop-blur-sm border border-border/20 text-muted-foreground text-xs font-medium animate-fade-in-up"
-                style={{ animationDelay: `${i * 80}ms` }}
-              >
-                <f.icon className="h-3.5 w-3.5 text-primary" />
-                <span>{f.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Section: Get Started — Create & Join as separate cards */}
         <section className="container mx-auto px-4 pb-8 md:pb-10">
           <div className="max-w-6xl mx-auto">
