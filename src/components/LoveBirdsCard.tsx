@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, ArrowRight } from 'lucide-react';
+import { Heart, ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,7 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
   const [roomCode, setRoomCode] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
-  const [mode, setMode] = useState<'select' | 'create' | 'join'>('select');
+  const [showJoin, setShowJoin] = useState(false);
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -98,15 +98,23 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
       )}
       style={{ animationDelay: '400ms' }}
     >
+      {/* Card background image */}
       <div className="absolute inset-0 rounded-2xl overflow-hidden">
         <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
       </div>
 
       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-pink-500/10 via-transparent to-rose-500/10" />
+
+      {/* Floating icon */}
+      <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
+        <Sparkles className="h-8 w-8 text-pink-500" />
+      </div>
+
       <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-pink-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-4">
+        {/* Header */}
         <div className="flex items-center gap-3">
           <span className="h-6 w-1 rounded-full bg-pink-500/70 group-hover:bg-pink-500 group-hover:h-7 transition-all duration-300" />
           <div className="flex items-center gap-2">
@@ -117,73 +125,90 @@ export const LoveBirdsCard = ({ sessionId, userName, onNameChange, updateUserNam
           </div>
         </div>
 
+        {/* Description */}
         <p className="text-sm text-muted-foreground leading-relaxed">
           Private space for couples — only 2 can join 💕
         </p>
 
-        {mode === 'select' && (
-          <div className="flex gap-2 pt-1">
-            <Button
-              onClick={() => setMode('create')}
-              className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 min-h-[44px]"
-            >
-              <Heart className="w-4 h-4 mr-1.5" fill="currentColor" />
-              Create
-            </Button>
-            <Button
-              onClick={() => setMode('join')}
-              variant="outline"
-              className="flex-1 border-pink-500/40 text-pink-500 hover:bg-pink-500/10 hover:border-pink-500/60 rounded-xl transition-all duration-300 min-h-[44px]"
-            >
-              Join Partner
-            </Button>
-          </div>
-        )}
+        {/* Feature pills */}
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          <span className="bg-pink-500/10 text-pink-400 px-2 py-0.5 rounded-full font-medium">💕 Couples Only</span>
+          <span className="bg-rose-500/10 text-rose-400 px-2 py-0.5 rounded-full font-medium">🎮 Love Games</span>
+          <span className="bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full font-medium">🔒 Private</span>
+        </div>
 
-        {mode === 'create' && (
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
-              <Input value={name} onChange={(e) => handleNameChange(e.target.value)} placeholder="Enter your name"
-                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 transition-colors" />
+        {/* Form */}
+        <div className="space-y-2.5 pt-1">
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
+            <Input
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              placeholder="Enter your name"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 transition-colors"
+            />
+          </div>
+
+          {showJoin && (
+            <div className="animate-fade-in">
+              <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Partner's Code</label>
+              <Input
+                value={roomCode}
+                onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+                placeholder="Enter code"
+                maxLength={6}
+                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 font-mono tracking-widest transition-colors"
+              />
             </div>
+          )}
+
+          {!showJoin ? (
             <div className="flex gap-2">
-              <Button onClick={handleCreateRoom} disabled={isCreating}
-                className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl group/btn min-h-[44px]">
-                {isCreating ? 'Creating...' : 'Create Love Nest'}
-                <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+              <Button
+                onClick={handleCreateRoom}
+                disabled={isCreating}
+                className="flex-1 rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 min-h-[44px]"
+              >
+                {isCreating ? 'Creating...' : (
+                  <>
+                    <Heart className="h-4 w-4 mr-1.5" fill="currentColor" />
+                    Create Love Nest
+                    <ArrowRight className="h-4 w-4 ml-1.5 group-hover/btn:translate-x-1 transition-transform" />
+                  </>
+                )}
               </Button>
-              <Button variant="ghost" onClick={() => setMode('select')} className="text-muted-foreground hover:text-foreground rounded-xl">
+              <Button
+                onClick={() => setShowJoin(true)}
+                variant="outline"
+                className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10 hover:border-pink-500/50 rounded-xl transition-all duration-300 min-h-[44px] px-4"
+              >
+                Join
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Button
+                onClick={handleJoinRoom}
+                disabled={isJoining}
+                className="flex-1 rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 min-h-[44px]"
+              >
+                {isJoining ? 'Joining...' : (
+                  <>
+                    Join Partner
+                    <Heart className="h-4 w-4 ml-1.5" fill="currentColor" />
+                  </>
+                )}
+              </Button>
+              <Button
+                onClick={() => setShowJoin(false)}
+                variant="ghost"
+                className="text-muted-foreground hover:text-foreground rounded-xl px-4"
+              >
                 Back
               </Button>
             </div>
-          </div>
-        )}
-
-        {mode === 'join' && (
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
-              <Input value={name} onChange={(e) => handleNameChange(e.target.value)} placeholder="Enter your name"
-                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 transition-colors" />
-            </div>
-            <div>
-              <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Room Code</label>
-              <Input value={roomCode} onChange={(e) => setRoomCode(e.target.value.toUpperCase())} placeholder="Enter code" maxLength={6}
-                className="rounded-xl border-border/50 bg-background/50 focus:border-pink-500/50 font-mono tracking-widest transition-colors" />
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={handleJoinRoom} disabled={isJoining}
-                className="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-0 rounded-xl min-h-[44px]">
-                {isJoining ? 'Joining...' : 'Join Partner'}
-                <Heart className="h-4 w-4 ml-2" fill="currentColor" />
-              </Button>
-              <Button variant="ghost" onClick={() => setMode('select')} className="text-muted-foreground hover:text-foreground rounded-xl">
-                Back
-              </Button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
