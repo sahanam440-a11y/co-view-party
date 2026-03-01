@@ -58,7 +58,6 @@ export const FocusRoomCard = ({
         }).select();
         if (error) throw error;
       });
-
       navigate(`/room/${code}`);
     } catch (err: any) {
       toast.error(err?.message || 'Network error. Please check your connection.');
@@ -72,76 +71,67 @@ export const FocusRoomCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl',
         'bg-card/60 backdrop-blur-lg',
-         'border border-emerald-500/20',
-        'p-6 md:p-7',
+        'border border-emerald-500/20',
+        'p-5 md:p-6',
         'transition-all duration-500 ease-out',
-        'hover:bg-card/80 hover:-translate-y-2',
-         'hover:border-emerald-500/40',
-         'hover:shadow-[0_12px_40px_-15px_rgba(16,185,129,0.25)]',
+        'hover:bg-card/80',
+        'hover:border-emerald-500/40',
+        'hover:shadow-[0_12px_40px_-15px_rgba(16,185,129,0.25)]',
         'animate-fade-in-up'
       )}
-      style={{ animationDelay: '700ms' }}
+      style={{ animationDelay: '500ms' }}
     >
-      {/* Card background image */}
       <div className="absolute inset-0 rounded-2xl overflow-hidden">
         <img src={cardImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 group-hover:opacity-25 transition-opacity duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-card/40" />
       </div>
 
-      {/* Gradient shine overlay */}
-       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/10" />
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/10" />
 
-      {/* Floating icon */}
-      <div className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-         <Brain className="h-10 w-10 text-emerald-500" />
+      <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
+        <Brain className="h-8 w-8 text-emerald-500" />
       </div>
 
-      {/* Corner glow */}
-       <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
-      <div className="relative space-y-5">
-        {/* Header */}
+      <div className="relative space-y-4">
         <div className="flex items-center gap-3">
-           <span className="h-7 w-1 rounded-full bg-emerald-500/70 group-hover:bg-emerald-500 group-hover:h-8 transition-all duration-300" />
+          <span className="h-6 w-1 rounded-full bg-emerald-500/70 group-hover:bg-emerald-500 group-hover:h-7 transition-all duration-300" />
           <div className="flex items-center gap-2">
-             <Timer className="h-5 w-5 text-emerald-500" />
-            <h3 className="text-lg font-semibold tracking-tight text-foreground">
-              Focus Mode Room
+            <Timer className="h-4 w-4 text-emerald-500" />
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
+              Focus Mode
             </h3>
           </div>
         </div>
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground leading-relaxed">
           Pomodoro timer with focus & break cycles
         </p>
 
-        {/* Feature pills */}
-        <div className="flex flex-wrap gap-2 text-xs">
-           <span className="bg-emerald-500/10 text-emerald-500 px-2.5 py-1 rounded-full font-medium">⏱️ 25/5 Timer</span>
-           <span className="bg-teal-500/10 text-teal-400 px-2.5 py-1 rounded-full font-medium">🧘 Focus</span>
-          <span className="bg-muted/50 text-muted-foreground px-2.5 py-1 rounded-full font-medium">☕ Breaks</span>
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          <span className="bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-medium">⏱️ 25/5</span>
+          <span className="bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded-full font-medium">🧘 Focus</span>
+          <span className="bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full font-medium">☕ Breaks</span>
         </div>
 
-        {/* Form */}
-        <div className="space-y-3 pt-1">
+        <div className="space-y-2.5 pt-1">
           <div>
-            <label className="text-sm font-medium mb-2 block text-muted-foreground">Your Name</label>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Your Name</label>
             <Input
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-               className="rounded-xl border-border/50 bg-background/50 focus:border-emerald-500/50 transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-emerald-500/50 transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-             className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0"
+            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0 min-h-[44px]"
           >
-            {isCreating ? (
-              'Creating...'
-            ) : (
+            {isCreating ? 'Creating...' : (
               <>
                 Create Focus Room
                 <ArrowRight className="h-4 w-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />

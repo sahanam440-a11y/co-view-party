@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Users, Zap, Play, Download, Share, CheckCircle } from 'lucide-react';
+import { Users, Zap, Play, Download, Share, CheckCircle, Music, Heart, Brain, Moon, PartyPopper, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HeroSection } from '@/components/HeroSection';
 import { MoonlightBackground } from '@/components/MoonlightBackground';
 import { MountainSilhouette } from '@/components/MountainSilhouette';
-import { FeatureCard } from '@/components/FeatureCard';
 import { RoomCreationFlow } from '@/components/RoomCreationFlow';
 import { LoveBirdsCard } from '@/components/LoveBirdsCard';
 import { FocusRoomCard } from '@/components/FocusRoomCard';
@@ -32,109 +31,124 @@ const Index = () => {
     }
   };
 
+  const features = [
+    { icon: Play, label: 'Synced Playback' },
+    { icon: Users, label: 'Watch Together' },
+    { icon: Zap, label: 'Real-Time Chat' },
+    { icon: Music, label: 'Shared Playlists' },
+  ];
+
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Moonlight Background - Stars, Moon, Night Sky */}
       <MoonlightBackground />
-
-      {/* Hero Section with AI-generated image */}
       <HeroSection />
 
-      {/* Main Content */}
-      <main className="relative container mx-auto px-4 py-12 md:py-16">
-        {/* Features */}
-        <div className="max-w-4xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <FeatureCard
-              icon={Users}
-              title="Watch & Listen Together"
-              description="Synchronized playback keeps everyone in perfect sync"
-              delay={100}
-            />
-            <FeatureCard
-              icon={Zap}
-              title="Real-Time Chat"
-              description="React with emojis and chat while watching"
-              delay={200}
-            />
-            <FeatureCard
-              icon={Play}
-              title="Shared Playlists"
-              description="Build and manage playlists together"
-              delay={300}
-            />
+      <main className="relative">
+        {/* Compact Feature Strip */}
+        <div className="container mx-auto px-4 py-6 md:py-8">
+          <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
+            {features.map((f, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-card/40 backdrop-blur-sm border border-border/20 text-muted-foreground text-xs font-medium animate-fade-in-up"
+                style={{ animationDelay: `${i * 80}ms` }}
+              >
+                <f.icon className="h-3.5 w-3.5 text-primary" />
+                <span>{f.label}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Action Cards - Primary rooms in 3-col grid */}
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <RoomCreationFlow
-            sessionId={sessionId}
-            userName={name}
-            onNameChange={setName}
-            updateUserName={updateUserName}
-          />
+        {/* Section: Get Started */}
+        <section className="container mx-auto px-4 pb-8 md:pb-10">
+          <div className="max-w-6xl mx-auto">
+            {/* Section header */}
+            <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+              <div className="h-8 w-1 rounded-full bg-primary/60" />
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Get Started</h2>
+            </div>
 
-           {/* Music Room */}
-           <MusicRoomCard
-             sessionId={sessionId}
-             userName={name}
-             onNameChange={setName}
-             updateUserName={updateUserName}
-           />
+            {/* Create/Join + Music Room side by side */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <RoomCreationFlow
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+              <MusicRoomCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+            </div>
+          </div>
+        </section>
 
-          {/* Love Birds Library */}
-          <LoveBirdsCard 
-            sessionId={sessionId}
-            userName={name}
-            onNameChange={setName}
-            updateUserName={updateUserName}
-          />
+        {/* Section: Special Rooms */}
+        <section className="container mx-auto px-4 pb-8 md:pb-10">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+              <div className="h-8 w-1 rounded-full bg-pink-500/60" />
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Special Rooms</h2>
+            </div>
 
-          {/* Focus Mode Room (Pomodoro) */}
-          <FocusRoomCard
-            sessionId={sessionId}
-            userName={name}
-            onNameChange={setName}
-            updateUserName={updateUserName}
-          />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <LoveBirdsCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+              <FocusRoomCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+              <SleepTogetherCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+              <PartyGamesCard
+                sessionId={sessionId}
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+            </div>
+          </div>
+        </section>
 
-           {/* Sleep Together Room */}
-           <SleepTogetherCard
-             sessionId={sessionId}
-             userName={name}
-             onNameChange={setName}
-             updateUserName={updateUserName}
-           />
+        {/* Section: Exclusive */}
+        <section className="container mx-auto px-4 pb-12 md:pb-16">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
+              <div className="h-8 w-1 rounded-full bg-amber-600/60" />
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Exclusive</h2>
+            </div>
 
-           {/* Party Games Room */}
-           <PartyGamesCard
-             sessionId={sessionId}
-             userName={name}
-             onNameChange={setName}
-             updateUserName={updateUserName}
-           />
-
-           {/* Pranabhay Mansion */}
-           <PranabhayMansionCard
-             userName={name}
-             onNameChange={setName}
-             updateUserName={updateUserName}
-           />
-        </div>
+            <div className="max-w-md mx-auto md:mx-0">
+              <PranabhayMansionCard
+                userName={name}
+                onNameChange={setName}
+                updateUserName={updateUserName}
+              />
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Footer with Mountain Silhouette */}
-      <footer className="relative mt-16 pb-0">
-        {/* Mountain silhouette background */}
+      {/* Footer */}
+      <footer className="relative mt-8 pb-0">
         <MountainSilhouette />
-        
-        {/* Footer content */}
         <div className="relative z-10 pt-32 pb-8">
           <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
             <p className="drop-shadow-sm">Watch videos and listen to music together with friends in real-time.</p>
-            
-            {/* Install App Button */}
             <div className="mt-4 flex justify-center">
               {isInstalled ? (
                 <div className="flex items-center gap-2 text-primary">
@@ -142,9 +156,9 @@ const Index = () => {
                   <span>App Installed</span>
                 </div>
               ) : (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleInstallClick}
                   className="gap-2"
                 >
@@ -162,8 +176,6 @@ const Index = () => {
                 </Button>
               )}
             </div>
-            
-            
           </div>
         </div>
       </footer>
