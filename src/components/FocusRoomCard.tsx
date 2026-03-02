@@ -113,6 +113,7 @@ export const FocusRoomCard = ({
           <span className="bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-medium">⏱️ 25/5</span>
           <span className="bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded-full font-medium">🧘 Focus</span>
           <span className="bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full font-medium">☕ Breaks</span>
+          <span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full font-medium">👥 Sync</span>
         </div>
 
         <div className="space-y-2.5 pt-1">
