@@ -124,6 +124,7 @@ const Index = () => {
         <div className="relative z-10 pt-32 pb-8">
           <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
             <p className="drop-shadow-sm">Watch videos and listen to music together with friends in real-time.</p>
+            <p className="mt-2 text-xs text-muted-foreground/60">Built by Ahens</p>
             <div className="mt-4 flex justify-center">
               {isInstalled ? (
                 <div className="flex items-center gap-2 text-primary">
