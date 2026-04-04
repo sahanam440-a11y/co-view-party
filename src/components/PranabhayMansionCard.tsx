@@ -75,7 +75,7 @@ export const PranabhayMansionCard = ({
                 Private Access
               </div>
               <h3 className="text-xl md:text-2xl font-light text-stone-100 tracking-tight">
-                Pranabhay Mansion
+                Ahens Mansion
               </h3>
             </div>
             <div className="relative">
