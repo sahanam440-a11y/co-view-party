@@ -107,6 +107,12 @@ const Room = () => {
   // Read receipts
   const { markAsRead, getReadBy } = useReadReceipts(room?.id, sessionId, userName, userColor);
 
+  // Message reactions
+  const { getReactions, toggleReaction } = useMessageReactions(room?.id, sessionId);
+  const handleToggleReaction = useCallback((messageId: string, emoji: string) => {
+    toggleReaction(messageId, emoji, userName);
+  }, [toggleReaction, userName]);
+
   // Pomodoro state
   const {
     pomodoroSession,
