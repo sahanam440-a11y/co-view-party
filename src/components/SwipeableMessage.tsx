@@ -38,6 +38,8 @@ export const SwipeableMessage = ({
   replyTo,
   formatTime,
   readBy = [],
+  reactions = [],
+  onToggleReaction,
 }: SwipeableMessageProps) => {
   const [swipeX, setSwipeX] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
