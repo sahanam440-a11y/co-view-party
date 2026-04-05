@@ -7,6 +7,7 @@ import { DeleteMessageDialog } from './DeleteMessageDialog';
 import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
+import type { ReactionData } from '@/hooks/useMessageReactions';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
   deleted_at?: string | null;
@@ -31,6 +32,8 @@ interface ChatPanelProps {
   onStopTyping?: () => void;
   getReadBy?: (messageId: string, allMessageIds: string[]) => ReadReceiptData[];
   onMarkAsRead?: (messageId: string) => void;
+  getReactions?: (messageId: string) => ReactionData[];
+  onToggleReaction?: (messageId: string, emoji: string) => void;
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
@@ -49,7 +52,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead, getReactions, onToggleReaction }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -192,6 +195,8 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
                     replyTo={replyTo}
                     formatTime={formatTime}
                     readBy={getReadBy ? getReadBy(msg.id, allMessageIds) : []}
+                    reactions={getReactions ? getReactions(msg.id) : []}
+                    onToggleReaction={onToggleReaction}
                   />
                 )}
               </div>

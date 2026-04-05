@@ -7,8 +7,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ReadReceiptIndicator } from './ReadReceiptIndicator';
+import { MessageReactionsDisplay } from './MessageReactions';
 import type { Database } from '@/integrations/supabase/types';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
+import type { ReactionData } from '@/hooks/useMessageReactions';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
 
@@ -21,6 +23,8 @@ interface SwipeableMessageProps {
   replyTo?: ChatMessage | null;
   formatTime: (date: string) => string;
   readBy?: ReadReceiptData[];
+  reactions?: ReactionData[];
+  onToggleReaction?: (messageId: string, emoji: string) => void;
 }
 
 const SWIPE_THRESHOLD = 60;
@@ -34,6 +38,8 @@ export const SwipeableMessage = ({
   replyTo,
   formatTime,
   readBy = [],
+  reactions = [],
+  onToggleReaction,
 }: SwipeableMessageProps) => {
   const [swipeX, setSwipeX] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
@@ -258,6 +264,16 @@ export const SwipeableMessage = ({
             </span>
           )}
         </div>
+        
+        {/* Message reactions */}
+        {onToggleReaction && (
+          <MessageReactionsDisplay
+            messageId={message.id}
+            reactions={reactions}
+            onToggleReaction={onToggleReaction}
+            isOwnMessage={isOwnMessage}
+          />
+        )}
       </div>
     </div>
   );
