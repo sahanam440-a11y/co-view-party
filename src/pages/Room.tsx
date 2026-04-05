@@ -358,7 +358,7 @@ const Room = () => {
 
              {/* Chat */}
              <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
              </div>
            </div>
          ) : isSleepRoom ? (
@@ -391,7 +391,7 @@ const Room = () => {
  
              {/* Chat */}
              <div className="h-[300px]">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
              </div>
            </div>
          ) : isPartyRoom ? (
@@ -407,7 +407,7 @@ const Room = () => {
 
              {/* Chat */}
              <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
-               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
              </div>
            </div>
          ) : isMobile ? (
@@ -467,7 +467,7 @@ const Room = () => {
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
             <div className="h-[480px] flex-shrink-0">
-               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
             </div>
           </div>
         ) : (
@@ -530,7 +530,7 @@ const Room = () => {
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
               </div>
             </div>
           </div>
