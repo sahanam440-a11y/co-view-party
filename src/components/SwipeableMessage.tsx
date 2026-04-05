@@ -23,6 +23,8 @@ interface SwipeableMessageProps {
   replyTo?: ChatMessage | null;
   formatTime: (date: string) => string;
   readBy?: ReadReceiptData[];
+  reactions?: ReactionData[];
+  onToggleReaction?: (messageId: string, emoji: string) => void;
 }
 
 const SWIPE_THRESHOLD = 60;
