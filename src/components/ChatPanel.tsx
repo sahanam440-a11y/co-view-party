@@ -32,6 +32,8 @@ interface ChatPanelProps {
   onStopTyping?: () => void;
   getReadBy?: (messageId: string, allMessageIds: string[]) => ReadReceiptData[];
   onMarkAsRead?: (messageId: string) => void;
+  getReactions?: (messageId: string) => ReactionData[];
+  onToggleReaction?: (messageId: string, emoji: string) => void;
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
