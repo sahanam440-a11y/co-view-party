@@ -28,6 +28,7 @@ import { usePomodoro } from '@/hooks/usePomodoro';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTypingIndicator } from '@/hooks/useTypingIndicator';
 import { useReadReceipts } from '@/hooks/useReadReceipts';
+import { useMessageReactions } from '@/hooks/useMessageReactions';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 
