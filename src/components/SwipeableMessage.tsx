@@ -7,8 +7,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ReadReceiptIndicator } from './ReadReceiptIndicator';
+import { MessageReactionsDisplay } from './MessageReactions';
 import type { Database } from '@/integrations/supabase/types';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
+import type { ReactionData } from '@/hooks/useMessageReactions';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'];
 
