@@ -52,7 +52,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead, getReactions, onToggleReaction }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
