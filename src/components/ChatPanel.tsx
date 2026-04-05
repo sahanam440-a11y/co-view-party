@@ -195,6 +195,8 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
                     replyTo={replyTo}
                     formatTime={formatTime}
                     readBy={getReadBy ? getReadBy(msg.id, allMessageIds) : []}
+                    reactions={getReactions ? getReactions(msg.id) : []}
+                    onToggleReaction={onToggleReaction}
                   />
                 )}
               </div>
