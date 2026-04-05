@@ -264,6 +264,16 @@ export const SwipeableMessage = ({
             </span>
           )}
         </div>
+        
+        {/* Message reactions */}
+        {onToggleReaction && (
+          <MessageReactionsDisplay
+            messageId={message.id}
+            reactions={reactions}
+            onToggleReaction={onToggleReaction}
+            isOwnMessage={isOwnMessage}
+          />
+        )}
       </div>
     </div>
   );
