@@ -7,6 +7,7 @@ import { DeleteMessageDialog } from './DeleteMessageDialog';
 import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
+import type { ReactionData } from '@/hooks/useMessageReactions';
 
 type ChatMessage = Database['public']['Tables']['chat_messages']['Row'] & {
   deleted_at?: string | null;
