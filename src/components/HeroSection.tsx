@@ -6,7 +6,7 @@ export const HeroSection = () => {
   return (
     <div className="relative w-full overflow-hidden">
       {/* Hero container */}
-      <header className="relative h-[55vh] md:h-[60vh] lg:h-[65vh] w-full" role="banner">
+      <header className="relative h-[70vh] md:h-[65vh] lg:h-[70vh] w-full" role="banner">
         {/* Background image */}
         <img
           src={heroImage}
