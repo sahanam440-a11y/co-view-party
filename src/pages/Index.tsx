@@ -11,6 +11,7 @@ import { SleepTogetherCard } from '@/components/SleepTogetherCard';
 import { MusicRoomCard } from '@/components/MusicRoomCard';
 import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
 import { PartyGamesCard } from '@/components/PartyGamesCard';
+import { AccessGate } from '@/components/AccessGate';
 import { useSession } from '@/hooks/useSession';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { toast } from 'sonner';
@@ -19,6 +20,7 @@ const Index = () => {
   const { sessionId, userName, updateUserName } = useSession();
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [name, setName] = useState(userName);
+  const [isApproved, setIsApproved] = useState(false);
 
   const handleInstallClick = async () => {
     if (isIOS) {
@@ -31,91 +33,75 @@ const Index = () => {
     }
   };
 
+  const handleApproved = (approvedName: string) => {
+    setName(approvedName);
+    updateUserName(approvedName);
+    setIsApproved(true);
+  };
+
   return (
     <div className="min-h-screen relative overflow-hidden">
       <MoonlightBackground />
       <HeroSection />
 
       <main className="relative pt-8 md:pt-12">
-        {/* Section: Get Started — Create & Join as separate cards */}
-        <section className="container mx-auto px-4 pb-8 md:pb-10">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-              <div className="h-8 w-1 rounded-full bg-primary/60" />
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Get Started</h2>
-            </div>
+        {/* Access Gate — shown before approval */}
+        {!isApproved && (
+          <AccessGate onApproved={handleApproved} initialName={name} />
+        )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <RoomCreationFlow
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-            </div>
-          </div>
-        </section>
+        {/* Room content — only visible after approval */}
+        {isApproved && (
+          <>
+            {/* Section: Get Started */}
+            <section className="container mx-auto px-4 pb-8 md:pb-10">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                  <div className="h-8 w-1 rounded-full bg-primary/60" />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Get Started</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <RoomCreationFlow
+                    sessionId={sessionId}
+                    userName={name}
+                    onNameChange={setName}
+                    updateUserName={updateUserName}
+                  />
+                </div>
+              </div>
+            </section>
 
-        {/* Section: Special Rooms — Music, Love Birds, Focus, Sleep */}
-        <section className="container mx-auto px-4 pb-8 md:pb-10">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-              <div className="h-8 w-1 rounded-full bg-pink-500/60" />
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Special Rooms</h2>
-            </div>
+            {/* Section: Special Rooms */}
+            <section className="container mx-auto px-4 pb-8 md:pb-10">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+                  <div className="h-8 w-1 rounded-full bg-pink-500/60" />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Special Rooms</h2>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  <MusicRoomCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                  <LoveBirdsCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                  <FocusRoomCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                  <SleepTogetherCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                </div>
+              </div>
+            </section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <MusicRoomCard
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-              <LoveBirdsCard
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-              <FocusRoomCard
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-              <SleepTogetherCard
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Section: Exclusive — Party Games + Pranabhay Mansion */}
-        <section className="container mx-auto px-4 pb-12 md:pb-16">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
-              <div className="h-8 w-1 rounded-full bg-amber-600/60" />
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Exclusive</h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <PartyGamesCard
-                sessionId={sessionId}
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-              <PranabhayMansionCard
-                userName={name}
-                onNameChange={setName}
-                updateUserName={updateUserName}
-              />
-            </div>
-          </div>
-        </section>
+            {/* Section: Exclusive */}
+            <section className="container mx-auto px-4 pb-12 md:pb-16">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
+                  <div className="h-8 w-1 rounded-full bg-amber-600/60" />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Exclusive</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <PartyGamesCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                  <PranabhayMansionCard userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                </div>
+              </div>
+            </section>
+          </>
+        )}
       </main>
 
       {/* Footer */}
