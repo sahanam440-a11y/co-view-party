@@ -42,7 +42,7 @@ export const HeroSection = () => {
                 WebkitFontSmoothing: 'antialiased',
               }}
             >
-              MANYU'S PLAY
+              MANY US PLAY
             </h1>
           </div>
           
