@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, AlertCircle, Plus, LogIn } from 'lucide-react';
+import { ArrowRight, AlertCircle, Plus, LogIn, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ActionCard } from '@/components/ActionCard';
