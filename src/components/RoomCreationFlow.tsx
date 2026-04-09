@@ -64,6 +64,8 @@ export const RoomCreationFlow = ({
   const [nameTouched, setNameTouched] = useState(false);
   const [codeTouched, setCodeTouched] = useState(false);
   const [customCodeTouched, setCustomCodeTouched] = useState(false);
+  const [suggestions, setSuggestions] = useState<{ code: string; label: string }[]>([]);
+  const [isSuggesting, setIsSuggesting] = useState(false);
 
   const handleNameChange = useCallback((value: string) => {
     setName(value);
