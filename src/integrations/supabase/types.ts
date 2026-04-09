@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_requests: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          reviewed_at: string | null
+          session_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          reviewed_at?: string | null
+          session_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          reviewed_at?: string | null
+          session_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           created_at: string
