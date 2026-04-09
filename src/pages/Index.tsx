@@ -47,7 +47,7 @@ const Index = () => {
       <main className="relative pt-8 md:pt-12">
         {/* Access Gate — shown before approval */}
         {!isApproved && (
-          <AccessGate onApproved={handleApproved} initialName={name} />
+          <AccessGate onApproved={handleApproved} initialName={name} sessionId={sessionId} />
         )}
 
         {/* Room content — only visible after approval */}
