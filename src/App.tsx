@@ -9,6 +9,8 @@ import { Snowfall } from "./components/Snowfall";
 import { useScreenshotProtection } from "./hooks/useScreenshotProtection";
 
 const Room = lazy(() => import("./pages/Room"));
+const ManagementLogin = lazy(() => import("./pages/ManagementLogin"));
+const ManagementDashboard = lazy(() => import("./pages/ManagementDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -32,6 +34,8 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/room/:code" element={<Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading room…</div>}><Room /></Suspense>} />
+            <Route path="/management" element={<Suspense fallback={null}><ManagementLogin /></Suspense>} />
+            <Route path="/management/dashboard" element={<Suspense fallback={null}><ManagementDashboard /></Suspense>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<Suspense fallback={null}><NotFound /></Suspense>} />
           </Routes>
