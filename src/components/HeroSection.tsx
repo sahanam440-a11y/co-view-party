@@ -30,7 +30,7 @@ export const HeroSection = () => {
         <div className="absolute top-1/3 left-1/4 w-48 h-48 bg-primary/10 rounded-full blur-[100px] animate-pulse" style={{ animationDuration: '6s' }} />
         
         {/* Main content */}
-        <div className="absolute inset-0 flex flex-col items-center justify-end pb-[18%] md:pb-[14%] px-4">
+        <div className="absolute inset-0 flex flex-col items-center justify-end pb-[12%] md:pb-[10%] px-4">
           {/* Butterfly + Brand Name */}
           <div className="flex flex-col items-center animate-fade-in-up">
             <AnimatedButterfly size="lg" className="animate-butterfly-fly mb-3" />
