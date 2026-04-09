@@ -102,7 +102,9 @@ export const RoomCreationFlow = ({
     setCustomCodeError(null);
     setSuggestions([]);
   }, []);
+  const handleCustomCodeChange = useCallback((value: string) => {
     setCustomCode(value);
+    setSuggestions([]);
     if (customCodeTouched) setCustomCodeError(validateRoomCode(value));
   }, [customCodeTouched]);
 
