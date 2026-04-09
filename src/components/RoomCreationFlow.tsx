@@ -184,7 +184,21 @@ export const RoomCreationFlow = ({
             <FieldError error={nameTouched ? nameError : null} />
           </div>
           <div>
-            <label className="text-xs font-medium mb-1.5 block text-muted-foreground uppercase tracking-wider">Room Code</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Room Code</label>
+              <button
+                type="button"
+                onClick={handleSuggestNames}
+                disabled={isSuggesting}
+                className={cn(
+                  'flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors disabled:opacity-50',
+                  isSuggesting && 'animate-pulse'
+                )}
+              >
+                <Sparkles className="h-3 w-3" />
+                {isSuggesting ? 'Thinking...' : 'AI Suggest'}
+              </button>
+            </div>
             <Input
               value={customCode}
               onChange={(e) => handleCustomCodeChange(e.target.value)}
@@ -197,6 +211,21 @@ export const RoomCreationFlow = ({
               )}
             />
             <FieldError error={customCodeTouched ? customCodeError : null} />
+            {suggestions.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2 animate-fade-in">
+                {suggestions.map((s) => (
+                  <button
+                    key={s.code}
+                    type="button"
+                    onClick={() => handlePickSuggestion(s.code)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-mono bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition-colors"
+                    title={s.label}
+                  >
+                    {s.code}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <Button
             onClick={handleCreateRoom}
