@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { withRetry } from '@/lib/supabaseRetry';
+import { isNameBlocked, BLOCKED_NAME_MESSAGE } from '@/lib/nameBlocklist';
 
 interface RoomCreationFlowProps {
   sessionId: string;
@@ -19,6 +20,7 @@ interface RoomCreationFlowProps {
 const validateName = (name: string): string | null => {
   const trimmed = name.trim();
   if (!trimmed) return 'Please enter your name';
+  if (isNameBlocked(trimmed)) return BLOCKED_NAME_MESSAGE;
   if (trimmed.length < 2) return 'Name must be at least 2 characters';
   if (trimmed.length > 30) return 'Name must be 30 characters or less';
   if (!/^[a-zA-Z0-9\s._-]+$/.test(trimmed)) return 'Name can only contain letters, numbers, spaces, dots, hyphens';

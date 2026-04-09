@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
 import { withRetry } from '@/lib/supabaseRetry';
+import { isNameBlocked, BLOCKED_NAME_MESSAGE } from '@/lib/nameBlocklist';
 import cardImage from '@/assets/card-focus-room.jpg';
 
 interface FocusRoomCardProps {
@@ -35,6 +36,10 @@ export const FocusRoomCard = ({
   const handleCreate = async () => {
     if (!name.trim()) {
       toast.error('Please enter your name');
+      return;
+    }
+    if (isNameBlocked(name.trim())) {
+      toast.error(BLOCKED_NAME_MESSAGE);
       return;
     }
     if (!sessionId) {
