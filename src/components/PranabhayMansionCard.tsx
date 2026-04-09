@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { isNameBlocked, BLOCKED_NAME_MESSAGE } from '@/lib/nameBlocklist';
 
 interface PranabhayMansionCardProps {
   userName: string;
@@ -24,6 +25,7 @@ export const PranabhayMansionCard = ({
 
   const handleEnterMansion = async () => {
     if (!userName.trim()) { toast.error('Please enter your name'); return; }
+    if (isNameBlocked(userName.trim())) { toast.error(BLOCKED_NAME_MESSAGE); return; }
     if (!password.trim()) { toast.error('Please enter the password'); return; }
 
     setIsEntering(true);
