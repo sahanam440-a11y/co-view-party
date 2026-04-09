@@ -186,18 +186,6 @@ export const AccessGate = ({ onApproved, initialName, sessionId }: AccessGatePro
               </div>
             )}
 
-            {/* Management Login Link */}
-            <div className="pt-2 border-t border-border/30">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/management')}
-                className="w-full text-xs text-muted-foreground/60 hover:text-muted-foreground"
-              >
-                <Lock className="h-3 w-3 mr-1.5" />
-                Management Login
-              </Button>
-            </div>
 
             <p className="text-[11px] text-muted-foreground/50 text-center">
               Only approved members can access the rooms. Contact management for permission.
