@@ -78,7 +78,30 @@ export const RoomCreationFlow = ({
     if (codeTouched) setCodeError(validateRoomCode(value));
   }, [codeTouched]);
 
-  const handleCustomCodeChange = useCallback((value: string) => {
+  const handleSuggestNames = useCallback(async () => {
+    setIsSuggesting(true);
+    setSuggestions([]);
+    try {
+      const { data, error } = await supabase.functions.invoke('suggest-room-names', {
+        body: { userName: name.trim() },
+      });
+      if (error) throw error;
+      if (data?.suggestions) {
+        setSuggestions(data.suggestions.slice(0, 5));
+      }
+    } catch (err: any) {
+      toast.error('Could not generate suggestions. Try again.');
+      console.error('Suggest error:', err);
+    } finally {
+      setIsSuggesting(false);
+    }
+  }, [name]);
+
+  const handlePickSuggestion = useCallback((code: string) => {
+    setCustomCode(code);
+    setCustomCodeError(null);
+    setSuggestions([]);
+  }, []);
     setCustomCode(value);
     if (customCodeTouched) setCustomCodeError(validateRoomCode(value));
   }, [customCodeTouched]);
