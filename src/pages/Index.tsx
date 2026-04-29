@@ -56,9 +56,10 @@ const Index = () => {
             {/* Section: Get Started */}
             <section className="container mx-auto px-4 pb-8 md:pb-10">
               <div className="max-w-6xl mx-auto">
-                <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-                  <div className="h-8 w-1 rounded-full bg-primary/60" />
-                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Get Started</h2>
+                <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, hsl(var(--aura-primary)), hsl(var(--aura-accent)))', boxShadow: '0 0 16px hsl(var(--aura-primary) / 0.6)' }} />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Get Started</h2>
+                  <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <RoomCreationFlow
@@ -74,9 +75,10 @@ const Index = () => {
             {/* Section: Special Rooms */}
             <section className="container mx-auto px-4 pb-8 md:pb-10">
               <div className="max-w-6xl mx-auto">
-                <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-                  <div className="h-8 w-1 rounded-full bg-pink-500/60" />
-                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Special Rooms</h2>
+                <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, #ec4899, #a855f7)', boxShadow: '0 0 16px rgba(236,72,153,0.55)' }} />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Special Rooms</h2>
+                  <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                   <MusicRoomCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
@@ -90,9 +92,10 @@ const Index = () => {
             {/* Section: Exclusive */}
             <section className="container mx-auto px-4 pb-12 md:pb-16">
               <div className="max-w-6xl mx-auto">
-                <div className="flex items-center gap-3 mb-6 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
-                  <div className="h-8 w-1 rounded-full bg-amber-600/60" />
-                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Exclusive</h2>
+                <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
+                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, #f59e0b, #f97316)', boxShadow: '0 0 16px rgba(245,158,11,0.55)' }} />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Exclusive</h2>
+                  <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <PartyGamesCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
