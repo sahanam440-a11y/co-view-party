@@ -76,8 +76,9 @@ export const LoveGamesPanel = ({ roomId, sessionId, userName }: LoveGamesPanelPr
   };
 
   return (
-    <div className="bg-gradient-to-br from-pink-500/5 to-rose-500/5 border border-pink-500/20 rounded-xl overflow-hidden">
-      <div className="p-3 border-b border-pink-500/20 bg-pink-500/10">
+    <div className="relative glass-premium ring-luxe border border-pink-500/25 rounded-2xl overflow-hidden shadow-[0_20px_60px_-25px_hsl(327_73%_55%/0.45)]">
+      <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_20%_0%,hsl(327_73%_65%/0.18),transparent_55%),radial-gradient(circle_at_80%_100%,hsl(345_82%_60%/0.15),transparent_55%)]" />
+      <div className="relative p-3 border-b border-pink-500/20 bg-pink-500/10 backdrop-blur-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
@@ -98,7 +99,7 @@ export const LoveGamesPanel = ({ roomId, sessionId, userName }: LoveGamesPanelPr
         </div>
       </div>
 
-      <ScrollArea className="h-[400px]">
+      <ScrollArea className="relative h-[400px]">
         {activeGame === 'select' ? (
           <div className="p-4 grid grid-cols-2 gap-3">
             {GAMES.map((game) => (
@@ -106,9 +107,9 @@ export const LoveGamesPanel = ({ roomId, sessionId, userName }: LoveGamesPanelPr
                 key={game.id}
                 onClick={() => setActiveGame(game.id)}
                 className={cn(
-                  "p-4 rounded-xl border-2 border-pink-500/20 text-left transition-all duration-300",
-                  "hover:border-pink-500/50 hover:scale-[1.02] hover:shadow-lg hover:shadow-pink-500/10",
-                  "bg-gradient-to-br from-pink-500/5 to-rose-500/5"
+                  "group/card relative overflow-hidden p-4 rounded-2xl border border-pink-500/25 text-left transition-all duration-500 shimmer-overlay",
+                  "hover:border-pink-500/60 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_hsl(327_73%_55%/0.5)]",
+                  "bg-gradient-to-br from-pink-500/10 via-rose-500/5 to-fuchsia-500/10 backdrop-blur-sm"
                 )}
               >
                 <div className={cn(
