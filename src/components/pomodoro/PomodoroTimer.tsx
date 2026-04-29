@@ -141,7 +141,8 @@ export const PomodoroTimer = ({
   };
 
   return (
-    <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl p-4 space-y-4">
+    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl p-5 space-y-4 overflow-hidden shadow-[0_20px_60px_-25px_hsl(var(--aura-primary)/0.4)]">
+      <div className="pointer-events-none absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_50%_-10%,hsl(var(--aura-primary)/0.18),transparent_60%)]" />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -220,37 +221,36 @@ export const PomodoroTimer = ({
 
       {/* Timer Display */}
       <div className="relative flex flex-col items-center justify-center py-4">
+        {/* Glow halo behind ring */}
+        <div className={`absolute w-40 h-40 rounded-full blur-3xl opacity-50 ${mode === 'break' ? 'bg-green-400/30' : mode === 'focus' ? 'bg-[hsl(var(--aura-primary)/0.35)]' : 'bg-white/5'}`} />
         {/* Progress Ring */}
-        <div className="relative w-32 h-32">
+        <div className="relative w-36 h-36">
           <svg className="w-full h-full transform -rotate-90">
-            {/* Background circle */}
             <circle
-              cx="64"
-              cy="64"
-              r="56"
+              cx="72"
+              cy="72"
+              r="62"
               fill="none"
               stroke="currentColor"
-              strokeWidth="8"
-              className="text-muted/30"
+              strokeWidth="6"
+              className="text-white/8"
             />
-            {/* Progress circle */}
             <circle
-              cx="64"
-              cy="64"
-              r="56"
+              cx="72"
+              cy="72"
+              r="62"
               fill="none"
               stroke="currentColor"
-              strokeWidth="8"
+              strokeWidth="6"
               strokeLinecap="round"
-              strokeDasharray={`${2 * Math.PI * 56}`}
-              strokeDashoffset={`${2 * Math.PI * 56 * (1 - progress / 100)}`}
-              className={mode === 'break' ? 'text-green-400 transition-all duration-1000' : 'text-primary transition-all duration-1000'}
+              strokeDasharray={`${2 * Math.PI * 62}`}
+              strokeDashoffset={`${2 * Math.PI * 62 * (1 - progress / 100)}`}
+              className={mode === 'break' ? 'text-green-400 transition-all duration-1000 drop-shadow-[0_0_8px_hsl(142_70%_50%/0.6)]' : 'text-[hsl(var(--aura-primary))] transition-all duration-1000 drop-shadow-[0_0_8px_hsl(var(--aura-primary)/0.7)]'}
             />
           </svg>
-          
-          {/* Time Display */}
+
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className={`text-3xl font-mono font-bold ${getModeColor()}`}>
+            <span className={`text-3xl font-mono font-bold tabular-nums ${getModeColor()}`}>
               {formatTime(timeRemaining)}
             </span>
           </div>
