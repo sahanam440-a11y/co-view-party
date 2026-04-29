@@ -198,12 +198,14 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   );
 
   return (
-    <div className="bg-card/40 backdrop-blur-md border border-border/50 h-full flex flex-col">
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl h-full flex flex-col overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 opacity-50 bg-gradient-cinematic" />
+      <div className="pointer-events-none absolute -top-20 -left-20 h-48 w-48 rounded-full bg-[hsl(var(--aura-secondary)/0.18)] blur-3xl" />
+      <div className="relative p-3 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Music className="h-5 w-5" />
-          <h3 className="font-semibold">Playlist</h3>
-          <span className="text-sm text-muted-foreground">({items.length})</span>
+          <Music className="h-5 w-5 text-[hsl(var(--aura-primary))]" />
+          <h3 className="font-semibold tracking-wide text-luxe">Playlist</h3>
+          <span className="text-xs text-muted-foreground px-1.5 py-0.5 rounded-full border border-white/10 bg-white/5">{items.length}</span>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
@@ -372,8 +374,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                 return (
                   <div
                     key={item.id}
-                    className={`relative flex items-center gap-2 p-2 transition-colors ${
-                      isPlaying ? 'bg-primary/10 border-l-2 border-primary' : 'hover:bg-muted/50'
+                    className={`group relative flex items-center gap-2 p-2 rounded-xl transition-all duration-300 ${
+                      isPlaying
+                        ? 'bg-[hsl(var(--aura-primary)/0.14)] ring-1 ring-[hsl(var(--aura-primary)/0.4)] shadow-[0_0_24px_-8px_hsl(var(--aura-primary)/0.5)]'
+                        : 'hover:bg-white/5 hover:ring-1 hover:ring-white/10'
                     }`}
                   >
                     {/* Thumbnail */}
