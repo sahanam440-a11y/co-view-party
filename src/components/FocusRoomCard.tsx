@@ -74,14 +74,14 @@ export const FocusRoomCard = ({
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-2xl',
-        'bg-card/60 backdrop-blur-lg',
-        'border border-emerald-500/20',
+        'group relative overflow-hidden rounded-2xl shimmer-overlay',
+        'glass-premium ring-luxe',
+        'border border-emerald-500/25',
         'p-5 md:p-6',
-        'transition-all duration-500 ease-out',
-        'hover:bg-card/80',
-        'hover:border-emerald-500/40',
-        'hover:shadow-[0_12px_40px_-15px_rgba(16,185,129,0.25)]',
+        'transition-all duration-700 ease-out',
+        'hover:-translate-y-1.5',
+        'hover:border-emerald-400/50',
+        'hover:shadow-[0_30px_60px_-25px_rgba(16,185,129,0.55)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '500ms' }}
