@@ -76,8 +76,8 @@ export const PartyGamesRoom = () => {
     <div className="max-w-2xl mx-auto flex flex-col gap-6">
       {/* Header */}
       <div className="text-center py-6">
-        <div className="text-5xl mb-3">🎉</div>
-        <h2 className="text-2xl font-semibold text-foreground mb-1">Party Games</h2>
+        <div className="text-5xl mb-3 animate-pulse" style={{ filter: 'drop-shadow(0 0 24px hsl(var(--aura-accent)/0.5))' }}>🎉</div>
+        <h2 className="text-3xl font-semibold text-luxe mb-1 tracking-tight">Party Games</h2>
         <p className="text-sm text-muted-foreground">Pick a game and have fun with friends!</p>
       </div>
 
@@ -90,9 +90,9 @@ export const PartyGamesRoom = () => {
               key={game.id}
               onClick={() => setActiveGame(game.id)}
               className={cn(
-                "group relative overflow-hidden rounded-2xl p-6 text-left transition-all duration-300",
-                "bg-card/60 backdrop-blur-md border border-border/50",
-                "hover:bg-card/80 hover:-translate-y-1 hover:shadow-lg"
+                "group relative overflow-hidden rounded-2xl p-6 text-left transition-all duration-500 shimmer-overlay",
+                "glass-premium ring-luxe border border-white/10",
+                "hover:-translate-y-1.5 hover:border-white/20 hover:shadow-[0_30px_60px_-25px_hsl(var(--aura-primary)/0.45)]"
               )}
             >
               <div className="flex items-start gap-4">

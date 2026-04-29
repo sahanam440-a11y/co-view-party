@@ -287,7 +287,8 @@ export const MusicRoomPlayer = ({
   const currentIdx = currentVideoUrl ? playlist.findIndex(p => p.video_url === currentVideoUrl) : -1;
 
   return (
-    <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl overflow-hidden">
+    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl overflow-hidden shadow-[0_20px_60px_-25px_hsl(var(--aura-primary)/0.4)]">
+      <div className="pointer-events-none absolute inset-0 opacity-50 bg-gradient-cinematic" />
       {/* Hidden YouTube player */}
       <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
         <div id={playerContainerId.current} />
