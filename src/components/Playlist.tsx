@@ -374,8 +374,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                 return (
                   <div
                     key={item.id}
-                    className={`relative flex items-center gap-2 p-2 transition-colors ${
-                      isPlaying ? 'bg-primary/10 border-l-2 border-primary' : 'hover:bg-muted/50'
+                    className={`group relative flex items-center gap-2 p-2 rounded-xl transition-all duration-300 ${
+                      isPlaying
+                        ? 'bg-[hsl(var(--aura-primary)/0.14)] ring-1 ring-[hsl(var(--aura-primary)/0.4)] shadow-[0_0_24px_-8px_hsl(var(--aura-primary)/0.5)]'
+                        : 'hover:bg-white/5 hover:ring-1 hover:ring-white/10'
                     }`}
                   >
                     {/* Thumbnail */}
