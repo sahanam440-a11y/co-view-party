@@ -154,9 +154,14 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
       onOpenChange={setDeleteDialogOpen}
       onConfirm={handleConfirmDelete}
     />
-    <div className="flex flex-col h-full bg-card/40 backdrop-blur-md border border-border/50 overflow-hidden">
-      <div className="p-3 border-b border-border/50 flex-shrink-0">
-        <h3 className="font-semibold">Chat</h3>
+    <div className="relative flex flex-col h-full glass-premium ring-luxe border border-white/10 overflow-hidden rounded-2xl">
+      {/* Cinematic ambient gradient */}
+      <div className="pointer-events-none absolute inset-0 opacity-60 bg-gradient-cinematic" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-[hsl(var(--aura-primary)/0.18)] blur-3xl" />
+
+      <div className="relative p-3 border-b border-white/10 flex-shrink-0 flex items-center gap-2">
+        <span className="h-2 w-2 rounded-full bg-[hsl(var(--aura-primary))] shadow-[0_0_12px_hsl(var(--aura-primary))]" />
+        <h3 className="font-semibold tracking-wide text-luxe">Chat</h3>
       </div>
 
       {/* Scrollable messages container */}
