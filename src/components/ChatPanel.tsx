@@ -167,7 +167,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
       {/* Scrollable messages container */}
       <div 
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden p-3 min-h-0"
+        className="relative flex-1 overflow-y-auto overflow-x-hidden p-3 min-h-0"
       >
         <div className="space-y-3">
           {messages.map((msg) => {
