@@ -279,7 +279,74 @@ All colors MUST be HSL.
   50% { transform: translateY(-6px); }
 }
 
+  .text-neon {
+    background: var(--gradient-text-neon);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px hsl(var(--aura-primary) / 0.55));
+  }
+
+  .neon-border {
+    position: relative;
+  }
+  .neon-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-aurora);
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.65;
+    animation: aurora-shift 8s linear infinite;
+  }
+
+  .glow-magenta { box-shadow: var(--shadow-neon-magenta); }
+  .glow-cyan    { box-shadow: var(--shadow-neon-cyan); }
+
+  .bg-grid-neon {
+    background-image:
+      linear-gradient(hsl(var(--aura-secondary) / 0.10) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--aura-primary) / 0.10) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .animate-pulse-neon { animation: pulse-neon 3.2s ease-in-out infinite; }
+  .animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
+  .animate-aurora-pan { animation: aurora-pan 14s linear infinite; }
+}
+
+@keyframes aurora-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes aurora-pan {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-150%) skewX(-12deg); }
+  100% { transform: translateX(250%) skewX(-12deg); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
 @keyframes orbit-glow {
   0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.08); }
+  50% { opacity: 0.95; transform: scale(1.12); }
+}
+
+@keyframes pulse-neon {
+  0%, 100% { filter: drop-shadow(0 0 12px hsl(var(--aura-primary) / 0.55)); }
+  50%      { filter: drop-shadow(0 0 28px hsl(var(--aura-secondary) / 0.85)); }
 }
