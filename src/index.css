@@ -178,6 +178,12 @@ All colors MUST be HSL.
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 80% 60% at 12% -10%, hsl(var(--aura-primary) / 0.18), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 92% 10%, hsl(var(--aura-secondary) / 0.16), transparent 60%),
+      radial-gradient(ellipse 90% 70% at 50% 110%, hsl(var(--aura-accent) / 0.18), transparent 60%);
+    background-attachment: fixed;
   }
 
   #lovable-badge {
