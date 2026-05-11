@@ -115,10 +115,10 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
+    --background: 258 55% 5%;
+    --foreground: 312 30% 97%;
 
-    --card: 217 32% 17%;
+    --card: 263 45% 10%;
     --card-foreground: 210 40% 98%;
 
     --popover: 215 24% 26%;
