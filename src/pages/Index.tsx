@@ -57,7 +57,7 @@ const Index = () => {
             <section className="container mx-auto px-4 pb-8 md:pb-10">
               <div className="max-w-6xl mx-auto">
                 <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, hsl(var(--aura-primary)), hsl(var(--aura-accent)))', boxShadow: '0 0 16px hsl(var(--aura-primary) / 0.6)' }} />
+                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, hsl(var(--aura-primary)), hsl(var(--aura-secondary)))', boxShadow: '0 0 18px hsl(var(--aura-primary) / 0.7)' }} />
                   <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Get Started</h2>
                   <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
