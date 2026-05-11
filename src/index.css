@@ -94,25 +94,31 @@ All colors MUST be HSL.
 
     --spacing: 0.25rem;
 
-    /* Premium cinematic tokens */
-    --aura-primary: 263 75% 65%;
-    --aura-secondary: 199 89% 60%;
-    --aura-accent: 327 73% 65%;
-    --gradient-cinematic: linear-gradient(135deg, hsl(263 75% 65% / 0.18) 0%, hsl(199 89% 60% / 0.12) 50%, hsl(327 73% 65% / 0.18) 100%);
-    --gradient-aurora: linear-gradient(90deg, hsl(263 75% 65%), hsl(199 89% 60%), hsl(327 73% 65%));
-    --gradient-text-luxe: linear-gradient(180deg, hsl(0 0% 100%), hsl(0 0% 88%));
-    --shadow-cinematic: 0 30px 80px -30px hsl(263 75% 50% / 0.45), 0 12px 30px -12px hsl(0 0% 0% / 0.6);
-    --shadow-glow-primary: 0 0 60px -10px hsl(263 75% 65% / 0.55);
-    --shadow-glass: 0 8px 32px 0 hsl(0 0% 0% / 0.45), inset 0 1px 0 0 hsl(0 0% 100% / 0.06);
-    --ring-luxe: inset 0 1px 0 0 hsl(0 0% 100% / 0.08), inset 0 0 0 1px hsl(0 0% 100% / 0.04);
+    /* Neon Dreamscape tokens — magenta · cyan · violet retro-futurism */
+    --aura-primary: 312 95% 62%;   /* hot magenta */
+    --aura-secondary: 188 95% 55%; /* electric cyan */
+    --aura-accent: 268 92% 66%;    /* violet */
+    --aura-warm: 340 95% 65%;      /* hot pink */
+    --neon-bg-deep: 258 60% 6%;    /* deep violet-black */
+    --gradient-cinematic: linear-gradient(135deg, hsl(312 95% 62% / 0.22) 0%, hsl(268 92% 66% / 0.16) 45%, hsl(188 95% 55% / 0.22) 100%);
+    --gradient-aurora: linear-gradient(90deg, hsl(312 95% 62%), hsl(268 92% 66%), hsl(188 95% 55%), hsl(340 95% 65%));
+    --gradient-text-luxe: linear-gradient(180deg, hsl(0 0% 100%), hsl(312 80% 92%));
+    --gradient-text-neon: linear-gradient(135deg, hsl(312 95% 70%) 0%, hsl(268 92% 75%) 50%, hsl(188 95% 65%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(312 95% 62% / 0.12), hsl(268 92% 66% / 0.08) 50%, hsl(188 95% 55% / 0.12));
+    --shadow-cinematic: 0 30px 80px -30px hsl(312 95% 50% / 0.55), 0 12px 30px -12px hsl(268 92% 30% / 0.5);
+    --shadow-glow-primary: 0 0 80px -10px hsl(312 95% 62% / 0.7), 0 0 30px -5px hsl(188 95% 55% / 0.5);
+    --shadow-neon-magenta: 0 0 40px hsl(312 95% 62% / 0.6), 0 0 80px hsl(312 95% 62% / 0.3);
+    --shadow-neon-cyan: 0 0 40px hsl(188 95% 55% / 0.6), 0 0 80px hsl(188 95% 55% / 0.3);
+    --shadow-glass: 0 8px 32px 0 hsl(258 60% 4% / 0.55), inset 0 1px 0 0 hsl(0 0% 100% / 0.08);
+    --ring-luxe: inset 0 1px 0 0 hsl(0 0% 100% / 0.1), inset 0 0 0 1px hsl(312 95% 70% / 0.08);
     --transition-luxe: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
+    --background: 258 55% 5%;
+    --foreground: 312 30% 97%;
 
-    --card: 217 32% 17%;
+    --card: 263 45% 10%;
     --card-foreground: 210 40% 98%;
 
     --popover: 215 24% 26%;
@@ -172,6 +178,12 @@ All colors MUST be HSL.
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 80% 60% at 12% -10%, hsl(var(--aura-primary) / 0.18), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 92% 10%, hsl(var(--aura-secondary) / 0.16), transparent 60%),
+      radial-gradient(ellipse 90% 70% at 50% 110%, hsl(var(--aura-accent) / 0.18), transparent 60%);
+    background-attachment: fixed;
   }
 
   #lovable-badge {
@@ -250,11 +262,76 @@ All colors MUST be HSL.
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/></svg>");
   }
+  .text-neon {
+    background: var(--gradient-text-neon);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px hsl(var(--aura-primary) / 0.55));
+  }
+
+  .neon-border {
+    position: relative;
+  }
+  .neon-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-aurora);
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.65;
+    animation: aurora-shift 8s linear infinite;
+  }
+
+  .glow-magenta { box-shadow: var(--shadow-neon-magenta); }
+  .glow-cyan    { box-shadow: var(--shadow-neon-cyan); }
+
+  .bg-grid-neon {
+    background-image:
+      linear-gradient(hsl(var(--aura-secondary) / 0.10) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--aura-primary) / 0.10) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .animate-pulse-neon { animation: pulse-neon 3.2s ease-in-out infinite; }
+  .animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
+  .animate-aurora-pan { animation: aurora-pan 14s linear infinite; }
 }
 
 @keyframes aurora-shift {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+}
+
+@keyframes aurora-pan {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-150%) skewX(-12deg); }
+  100% { transform: translateX(250%) skewX(-12deg); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes aurora-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes aurora-pan {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }
 
 @keyframes shimmer-sweep {
@@ -269,5 +346,10 @@ All colors MUST be HSL.
 
 @keyframes orbit-glow {
   0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.08); }
+  50% { opacity: 0.95; transform: scale(1.12); }
+}
+
+@keyframes pulse-neon {
+  0%, 100% { filter: drop-shadow(0 0 12px hsl(var(--aura-primary) / 0.55)); }
+  50%      { filter: drop-shadow(0 0 28px hsl(var(--aura-secondary) / 0.85)); }
 }
