@@ -83,12 +83,12 @@ export const SleepTogetherCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl shimmer-overlay',
         'glass-premium ring-luxe',
-        'border border-indigo-500/25',
+        'border border-[hsl(258_92%_65%/0.35)]',
         'p-5 md:p-6',
         'transition-all duration-700 ease-out',
         'hover:-translate-y-1.5',
-        'hover:border-indigo-400/50',
-        'hover:shadow-[0_30px_60px_-25px_rgba(99,102,241,0.55)]',
+        'hover:border-[hsl(258_92%_65%/0.7)]',
+        'hover:shadow-[0_30px_70px_-20px_hsl(258_92%_65%/0.65),0_0_50px_-15px_hsl(218_92%_65%/0.45)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '600ms' }}
@@ -98,19 +98,19 @@ export const SleepTogetherCard = ({
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
       </div>
 
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-indigo-500/10 via-transparent to-purple-500/10" />
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(258_92%_65%/0.18),transparent_50%,hsl(218_92%_65%/0.18))]" />
 
-      <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-        <CloudMoon className="h-8 w-8 text-indigo-500" />
+      <div className="absolute top-4 right-4 opacity-30 group-hover:opacity-70 transition-opacity duration-500">
+        <CloudMoon className="h-8 w-8 text-[hsl(258_92%_65%)]" />
       </div>
 
-      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-indigo-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[hsl(258_92%_65%/0.25)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-4">
         <div className="flex items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-indigo-500/70 group-hover:bg-indigo-500 group-hover:h-7 transition-all duration-300" />
+          <span className="h-6 w-1 rounded-full bg-[hsl(258_92%_65%)] shadow-[0_0_12px_hsl(258_92%_65%/0.8)] group-hover:h-7 transition-all duration-300" />
           <div className="flex items-center gap-2">
-            <Moon className="h-4 w-4 text-indigo-500" />
+            <Moon className="h-4 w-4 text-[hsl(258_92%_65%)]" />
             <h3 className="text-base font-semibold tracking-tight text-foreground">
               Sleep Together
             </h3>
@@ -134,14 +134,14 @@ export const SleepTogetherCard = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="rounded-xl border-border/50 bg-background/50 focus:border-indigo-500/50 transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-[hsl(258_92%_65%/0.6)] transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white border-0 min-h-[44px]"
+            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-[linear-gradient(135deg,hsl(258_92%_65%),hsl(218_92%_65%))] hover:brightness-110 text-white border-0 min-h-[44px]"
           >
             {isCreating ? 'Creating...' : (
               <>

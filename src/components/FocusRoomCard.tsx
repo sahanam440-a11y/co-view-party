@@ -76,12 +76,12 @@ export const FocusRoomCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl shimmer-overlay',
         'glass-premium ring-luxe',
-        'border border-emerald-500/25',
+        'border border-[hsl(188_95%_55%/0.35)]',
         'p-5 md:p-6',
         'transition-all duration-700 ease-out',
         'hover:-translate-y-1.5',
-        'hover:border-emerald-400/50',
-        'hover:shadow-[0_30px_60px_-25px_rgba(16,185,129,0.55)]',
+        'hover:border-[hsl(188_95%_55%/0.7)]',
+        'hover:shadow-[0_30px_70px_-20px_hsl(188_95%_55%/0.65),0_0_50px_-15px_hsl(170_90%_50%/0.45)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '500ms' }}
@@ -91,19 +91,19 @@ export const FocusRoomCard = ({
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
       </div>
 
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/10" />
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(188_95%_55%/0.18),transparent_50%,hsl(170_90%_50%/0.18))]" />
 
-      <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-        <Brain className="h-8 w-8 text-emerald-500" />
+      <div className="absolute top-4 right-4 opacity-30 group-hover:opacity-70 transition-opacity duration-500">
+        <Brain className="h-8 w-8 text-[hsl(188_95%_55%)]" />
       </div>
 
-      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[hsl(188_95%_55%/0.25)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-4">
         <div className="flex items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-emerald-500/70 group-hover:bg-emerald-500 group-hover:h-7 transition-all duration-300" />
+          <span className="h-6 w-1 rounded-full bg-[hsl(188_95%_55%)] shadow-[0_0_12px_hsl(188_95%_55%/0.8)] group-hover:h-7 transition-all duration-300" />
           <div className="flex items-center gap-2">
-            <Timer className="h-4 w-4 text-emerald-500" />
+            <Timer className="h-4 w-4 text-[hsl(188_95%_55%)]" />
             <h3 className="text-base font-semibold tracking-tight text-foreground">
               Focus Mode
             </h3>
@@ -115,7 +115,7 @@ export const FocusRoomCard = ({
         </p>
 
         <div className="flex flex-wrap gap-1.5 text-xs">
-          <span className="bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-medium">⏱️ 25/5</span>
+          <span className="bg-emerald-500/10 text-[hsl(188_95%_55%)] px-2 py-0.5 rounded-full font-medium">⏱️ 25/5</span>
           <span className="bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded-full font-medium">🧘 Focus</span>
           <span className="bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full font-medium">☕ Breaks</span>
           <span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full font-medium">👥 Sync</span>
@@ -128,14 +128,14 @@ export const FocusRoomCard = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="rounded-xl border-border/50 bg-background/50 focus:border-emerald-500/50 transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-[hsl(188_95%_55%/0.6)] transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0 min-h-[44px]"
+            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-[linear-gradient(135deg,hsl(188_95%_55%),hsl(170_90%_50%))] hover:brightness-110 text-white border-0 min-h-[44px]"
           >
             {isCreating ? 'Creating...' : (
               <>
