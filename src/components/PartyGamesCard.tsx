@@ -77,12 +77,12 @@ export const PartyGamesCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl shimmer-overlay',
         'glass-premium ring-luxe',
-        'border border-orange-500/25',
+        'border border-[hsl(20_95%_60%/0.35)]',
         'p-5 md:p-6',
         'transition-all duration-700 ease-out',
         'hover:-translate-y-1.5',
-        'hover:border-orange-400/50',
-        'hover:shadow-[0_30px_60px_-25px_rgba(249,115,22,0.55)]',
+        'hover:border-[hsl(20_95%_60%/0.7)]',
+        'hover:shadow-[0_30px_70px_-20px_hsl(20_95%_60%/0.65),0_0_50px_-15px_hsl(320_95%_62%/0.45)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '700ms' }}
@@ -93,19 +93,19 @@ export const PartyGamesCard = ({
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
       </div>
 
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-orange-500/10 via-transparent to-pink-500/10" />
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(20_95%_60%/0.18),transparent_50%,hsl(320_95%_62%/0.18))]" />
 
-      <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-        <Gamepad2 className="h-8 w-8 text-orange-500" />
+      <div className="absolute top-4 right-4 opacity-30 group-hover:opacity-70 transition-opacity duration-500">
+        <Gamepad2 className="h-8 w-8 text-[hsl(20_95%_60%)]" />
       </div>
 
-      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-orange-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[hsl(20_95%_60%/0.25)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-4">
         <div className="flex items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-orange-500/70 group-hover:bg-orange-500 group-hover:h-7 transition-all duration-300" />
+          <span className="h-6 w-1 rounded-full bg-[hsl(20_95%_60%)] shadow-[0_0_12px_hsl(20_95%_60%/0.8)] group-hover:h-7 transition-all duration-300" />
           <div className="flex items-center gap-2">
-            <PartyPopper className="h-4 w-4 text-orange-500" />
+            <PartyPopper className="h-4 w-4 text-[hsl(20_95%_60%)]" />
             <h3 className="text-base font-semibold tracking-tight text-foreground">
               Party Games
             </h3>
@@ -129,14 +129,14 @@ export const PartyGamesCard = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="rounded-xl border-border/50 bg-background/50 focus:border-orange-500/50 transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-[hsl(20_95%_60%/0.6)] transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0 min-h-[44px]"
+            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-[linear-gradient(135deg,hsl(20_95%_60%),hsl(320_95%_62%))] hover:brightness-110 text-white border-0 min-h-[44px]"
           >
             {isCreating ? 'Creating...' : (
               <>
