@@ -71,12 +71,12 @@ export const MusicRoomCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl shimmer-overlay',
         'glass-premium ring-luxe',
-        'border border-purple-500/25',
+        'border border-[hsl(var(--aura-primary)/0.35)]',
         'p-5 md:p-6',
         'transition-all duration-700 ease-out',
         'hover:-translate-y-1.5',
-        'hover:border-purple-400/50',
-        'hover:shadow-[0_30px_60px_-25px_rgba(168,85,247,0.55)]',
+        'hover:border-[hsl(var(--aura-primary)/0.7)]',
+        'hover:shadow-[0_30px_70px_-20px_hsl(var(--aura-primary)/0.65),0_0_50px_-15px_hsl(var(--aura-secondary)/0.45)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '300ms' }}
@@ -87,19 +87,20 @@ export const MusicRoomCard = ({
         <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
       </div>
 
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br from-purple-500/10 via-transparent to-pink-500/10" />
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(var(--aura-primary)/0.18),transparent_50%,hsl(var(--aura-secondary)/0.18))]" />
 
-      <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
-        <Headphones className="h-8 w-8 text-purple-500" />
+      <div className="absolute top-4 right-4 opacity-30 group-hover:opacity-70 transition-opacity duration-500 drop-shadow-[0_0_12px_hsl(var(--aura-primary)/0.8)]">
+        <Headphones className="h-8 w-8 text-[hsl(var(--aura-primary))]" />
       </div>
 
-      <span className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-purple-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[hsl(var(--aura-primary)/0.25)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -top-12 -left-12 h-40 w-40 rounded-full bg-[hsl(var(--aura-secondary)/0.18)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-4">
         <div className="flex items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-purple-500/70 group-hover:bg-purple-500 group-hover:h-7 transition-all duration-300" />
+          <span className="h-6 w-1 rounded-full bg-[hsl(var(--aura-primary))] group-hover:h-7 transition-all duration-300 shadow-[0_0_12px_hsl(var(--aura-primary)/0.8)]" />
           <div className="flex items-center gap-2">
-            <Music className="h-4 w-4 text-purple-500" />
+            <Music className="h-4 w-4 text-[hsl(var(--aura-primary))]" />
             <h3 className="text-base font-semibold tracking-tight text-foreground">
               Music Room
             </h3>
@@ -111,8 +112,8 @@ export const MusicRoomCard = ({
         </p>
 
         <div className="flex flex-wrap gap-1.5 text-xs">
-          <span className="bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-full font-medium">🎵 Audio Only</span>
-          <span className="bg-pink-500/10 text-pink-400 px-2 py-0.5 rounded-full font-medium">🔍 Search</span>
+          <span className="bg-[hsl(var(--aura-primary)/0.15)] text-[hsl(var(--aura-primary))] px-2 py-0.5 rounded-full font-medium border border-[hsl(var(--aura-primary)/0.3)]">🎵 Audio Only</span>
+          <span className="bg-[hsl(var(--aura-secondary)/0.15)] text-[hsl(var(--aura-secondary))] px-2 py-0.5 rounded-full font-medium border border-[hsl(var(--aura-secondary)/0.3)]">🔍 Search</span>
           <span className="bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full font-medium">📋 Queue</span>
         </div>
 
@@ -123,14 +124,14 @@ export const MusicRoomCard = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="rounded-xl border-border/50 bg-background/50 focus:border-purple-500/50 transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-[hsl(var(--aura-primary)/0.6)] transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0 min-h-[44px]"
+            className="w-full rounded-xl group/btn transition-all duration-300 bg-[linear-gradient(135deg,hsl(var(--aura-primary)),hsl(268_92%_60%),hsl(var(--aura-secondary)))] hover:brightness-110 text-white border-0 min-h-[44px] shadow-[0_8px_30px_-8px_hsl(var(--aura-primary)/0.7)] hover:shadow-[0_12px_40px_-8px_hsl(var(--aura-primary)/0.9)]"
           >
             {isCreating ? 'Creating...' : (
               <>
