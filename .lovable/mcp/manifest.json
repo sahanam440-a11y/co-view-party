@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "sync-play",
+      "version": "0.1.0",
+      "title": "Sync Play"
+    },
+    "tools": [
+      {
+        "name": "get_room",
+        "title": "Get room",
+        "description": "Look up a Many Us Play room by its room code and return its name, type, participant count and what is currently playing.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The room code, e.g. 'movienight'."
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_playlist",
+        "title": "List room playlist",
+        "description": "List the queued videos in a Many Us Play room's shared playlist, in play order.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The room code."
+            }
+          },
+          "required": [
+            "code"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_video_to_playlist",
+        "title": "Add video to playlist",
+        "description": "Queue a YouTube video at the end of a Many Us Play room's shared playlist. Only YouTube links are supported.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The room code."
+            },
+            "videoUrl": {
+              "type": "string",
+              "format": "uri",
+              "description": "A YouTube video URL."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Title to show in the playlist."
+            },
+            "addedBy": {
+              "default": "MCP",
+              "description": "Display name credited for adding the video.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            }
+          },
+          "required": [
+            "code",
+            "videoUrl",
+            "title"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_room",
+        "title": "Create room",
+        "description": "Create a new public Many Us Play watch-together room and return its shareable room code and link.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[a-zA-Z0-9]+$",
+              "description": "Desired room code (4-20 letters/numbers)."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "description": "Display name for the room."
+            },
+            "hostName": {
+              "default": "MCP",
+              "description": "Name of the room creator.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            }
+          },
+          "required": [
+            "code",
+            "name"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
