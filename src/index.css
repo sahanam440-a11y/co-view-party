@@ -10,51 +10,51 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 209 40% 96%;
-    --foreground: 222 47% 11%;
+    --background: 216 38% 7%;
+    --foreground: 210 35% 96%;
 
-    --card: 210 40% 98%;
-    --card-foreground: 222 47% 11%;
+    --card: 216 32% 11%;
+    --card-foreground: 210 35% 96%;
 
-    --popover: 214 31% 91%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 216 30% 13%;
+    --popover-foreground: 210 35% 96%;
 
-    --primary: 216 19% 26%;
-    --primary-foreground: 210 19% 98%;
+    --primary: 198 52% 76%;
+    --primary-foreground: 216 38% 9%;
 
-    --secondary: 215 19% 34%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 268 35% 79%;
+    --secondary-foreground: 216 38% 9%;
 
-    --muted: 215 20% 65%;
-    --muted-foreground: 222 47% 11%;
+    --muted: 218 22% 20%;
+    --muted-foreground: 215 18% 70%;
 
-    --accent: 210 40% 98%;
-    --accent-foreground: 215 16% 46%;
+    --accent: 220 26% 17%;
+    --accent-foreground: 210 35% 96%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 85% 97%;
 
-    --border: 212 26% 83%;
-    --input: 212 26% 83%;
-    --ring: 216 19% 26%;
+    --border: 218 22% 24%;
+    --input: 218 22% 24%;
+    --ring: 198 52% 76%;
 
     --radius: 0rem;
 
-    --sidebar-background: 0 0% 98%;
+    --sidebar-background: 216 38% 7%;
 
-    --sidebar-foreground: 222 47% 11%;
+    --sidebar-foreground: 210 35% 96%;
 
-    --sidebar-primary: 216 19% 26%;
+    --sidebar-primary: 198 52% 76%;
 
-    --sidebar-primary-foreground: 210 19% 98%;
+    --sidebar-primary-foreground: 216 38% 9%;
 
-    --sidebar-accent: 215 19% 34%;
+    --sidebar-accent: 220 26% 17%;
 
-    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-accent-foreground: 210 35% 96%;
 
-    --sidebar-border: 212 26% 83%;
+    --sidebar-border: 218 22% 24%;
 
-    --sidebar-ring: 216 19% 26%;
+    --sidebar-ring: 198 52% 76%;
 
     --chart-1: 217 10% 64%;
 
@@ -94,68 +94,68 @@ All colors MUST be HSL.
 
     --spacing: 0.25rem;
 
-    /* Neon Dreamscape tokens — magenta · cyan · violet retro-futurism */
-    --aura-primary: 312 95% 62%;   /* hot magenta */
-    --aura-secondary: 188 95% 55%; /* electric cyan */
-    --aura-accent: 268 92% 66%;    /* violet */
-    --aura-warm: 340 95% 65%;      /* hot pink */
-    --neon-bg-deep: 258 60% 6%;    /* deep violet-black */
-    --gradient-cinematic: linear-gradient(135deg, hsl(312 95% 62% / 0.22) 0%, hsl(268 92% 66% / 0.16) 45%, hsl(188 95% 55% / 0.22) 100%);
-    --gradient-aurora: linear-gradient(90deg, hsl(312 95% 62%), hsl(268 92% 66%), hsl(188 95% 55%), hsl(340 95% 65%));
-    --gradient-text-luxe: linear-gradient(180deg, hsl(0 0% 100%), hsl(312 80% 92%));
-    --gradient-text-neon: linear-gradient(135deg, hsl(312 95% 70%) 0%, hsl(268 92% 75%) 50%, hsl(188 95% 65%) 100%);
-    --gradient-card: linear-gradient(135deg, hsl(312 95% 62% / 0.12), hsl(268 92% 66% / 0.08) 50%, hsl(188 95% 55% / 0.12));
-    --shadow-cinematic: 0 30px 80px -30px hsl(312 95% 50% / 0.55), 0 12px 30px -12px hsl(268 92% 30% / 0.5);
-    --shadow-glow-primary: 0 0 80px -10px hsl(312 95% 62% / 0.7), 0 0 30px -5px hsl(188 95% 55% / 0.5);
-    --shadow-neon-magenta: 0 0 40px hsl(312 95% 62% / 0.6), 0 0 80px hsl(312 95% 62% / 0.3);
-    --shadow-neon-cyan: 0 0 40px hsl(188 95% 55% / 0.6), 0 0 80px hsl(188 95% 55% / 0.3);
-    --shadow-glass: 0 8px 32px 0 hsl(258 60% 4% / 0.55), inset 0 1px 0 0 hsl(0 0% 100% / 0.08);
-    --ring-luxe: inset 0 1px 0 0 hsl(0 0% 100% / 0.1), inset 0 0 0 1px hsl(312 95% 70% / 0.08);
+    /* Moonlit Cinema palette — midnight navy, silver-blue, lavender */
+    --aura-primary: 198 52% 76%;
+    --aura-secondary: 268 35% 79%;
+    --aura-accent: 217 42% 62%;
+    --aura-warm: 36 38% 72%;
+    --neon-bg-deep: 216 38% 7%;
+    --gradient-cinematic: linear-gradient(135deg, hsl(198 52% 76% / 0.12) 0%, hsl(268 35% 79% / 0.08) 50%, hsl(217 42% 62% / 0.12) 100%);
+    --gradient-aurora: linear-gradient(90deg, hsl(198 52% 76%), hsl(268 35% 79%), hsl(217 42% 62%));
+    --gradient-text-luxe: linear-gradient(180deg, hsl(210 35% 98%), hsl(204 30% 78%));
+    --gradient-text-neon: linear-gradient(135deg, hsl(210 35% 98%) 0%, hsl(268 35% 85%) 55%, hsl(198 52% 80%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(198 52% 76% / 0.08), hsl(268 35% 79% / 0.06) 50%, hsl(217 42% 62% / 0.08));
+    --shadow-cinematic: 0 30px 80px -30px hsl(216 48% 3% / 0.8), 0 12px 30px -12px hsl(198 52% 46% / 0.18);
+    --shadow-glow-primary: 0 0 64px -18px hsl(198 52% 76% / 0.28), 0 0 30px -8px hsl(268 35% 79% / 0.18);
+    --shadow-neon-magenta: 0 0 40px hsl(198 52% 76% / 0.18), 0 0 80px hsl(198 52% 76% / 0.08);
+    --shadow-neon-cyan: 0 0 40px hsl(268 35% 79% / 0.18), 0 0 80px hsl(268 35% 79% / 0.08);
+    --shadow-glass: 0 8px 32px 0 hsl(216 48% 3% / 0.6), inset 0 1px 0 0 hsl(210 35% 96% / 0.06);
+    --ring-luxe: inset 0 1px 0 0 hsl(210 35% 96% / 0.08), inset 0 0 0 1px hsl(198 52% 76% / 0.07);
     --transition-luxe: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark {
-    --background: 258 55% 5%;
-    --foreground: 312 30% 97%;
+    --background: 216 38% 7%;
+    --foreground: 210 35% 96%;
 
-    --card: 263 45% 10%;
-    --card-foreground: 210 40% 98%;
+    --card: 216 32% 11%;
+    --card-foreground: 210 35% 96%;
 
-    --popover: 215 24% 26%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 216 30% 13%;
+    --popover-foreground: 210 35% 96%;
 
-    --primary: 212 26% 83%;
-    --primary-foreground: 228 84% 4%;
+    --primary: 198 52% 76%;
+    --primary-foreground: 216 38% 9%;
 
-    --secondary: 215 19% 34%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 268 35% 79%;
+    --secondary-foreground: 216 38% 9%;
 
-    --muted: 215 16% 46%;
-    --muted-foreground: 210 40% 98%;
+    --muted: 218 22% 20%;
+    --muted-foreground: 215 18% 70%;
 
-    --accent: 228 84% 4%;
-    --accent-foreground: 215 20% 65%;
+    --accent: 220 26% 17%;
+    --accent-foreground: 210 35% 96%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 85% 97%;
 
-    --border: 215 19% 34%;
-    --input: 215 19% 34%;
-    --ring: 212 26% 83%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 212 26% 83%;
-    --sidebar-primary-foreground: 228 84% 4%;
-    --sidebar-accent: 215 20% 65%;
-    --sidebar-accent-foreground: 228 84% 4%;
-    --sidebar-border: 215 19% 34%;
-    --sidebar-ring: 212 26% 83%;
+    --border: 218 22% 24%;
+    --input: 218 22% 24%;
+    --ring: 198 52% 76%;
+    --sidebar-background: 216 38% 7%;
+    --sidebar-foreground: 210 35% 96%;
+    --sidebar-primary: 198 52% 76%;
+    --sidebar-primary-foreground: 216 38% 9%;
+    --sidebar-accent: 220 26% 17%;
+    --sidebar-accent-foreground: 210 35% 96%;
+    --sidebar-border: 218 22% 24%;
+    --sidebar-ring: 198 52% 76%;
     --chart-1: 215 12% 83%;
     --chart-2: 212 26% 83%;
     --chart-3: 215 20% 65%;
     --chart-4: 217 10% 64%;
     --chart-5: 215 16% 46%;
-    --sidebar: 217 32% 17%;
+    --sidebar: 216 32% 11%;
     --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
     --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
     --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
@@ -180,9 +180,9 @@ All colors MUST be HSL.
     text-rendering: optimizeLegibility;
     background-color: hsl(var(--background));
     background-image:
-      radial-gradient(ellipse 80% 60% at 12% -10%, hsl(var(--aura-primary) / 0.18), transparent 60%),
-      radial-gradient(ellipse 70% 60% at 92% 10%, hsl(var(--aura-secondary) / 0.16), transparent 60%),
-      radial-gradient(ellipse 90% 70% at 50% 110%, hsl(var(--aura-accent) / 0.18), transparent 60%);
+      radial-gradient(ellipse 80% 60% at 12% -10%, hsl(var(--aura-primary) / 0.09), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 92% 10%, hsl(var(--aura-secondary) / 0.07), transparent 60%),
+      radial-gradient(ellipse 90% 70% at 50% 110%, hsl(var(--aura-accent) / 0.08), transparent 60%);
     background-attachment: fixed;
   }
 
@@ -267,7 +267,7 @@ All colors MUST be HSL.
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 18px hsl(var(--aura-primary) / 0.55));
+    filter: drop-shadow(0 0 18px hsl(var(--aura-primary) / 0.24));
   }
 
   .neon-border {
@@ -294,8 +294,8 @@ All colors MUST be HSL.
 
   .bg-grid-neon {
     background-image:
-      linear-gradient(hsl(var(--aura-secondary) / 0.10) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--aura-primary) / 0.10) 1px, transparent 1px);
+      linear-gradient(hsl(var(--aura-secondary) / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--aura-primary) / 0.04) 1px, transparent 1px);
     background-size: 44px 44px;
   }
 
@@ -350,6 +350,15 @@ All colors MUST be HSL.
 }
 
 @keyframes pulse-neon {
-  0%, 100% { filter: drop-shadow(0 0 12px hsl(var(--aura-primary) / 0.55)); }
-  50%      { filter: drop-shadow(0 0 28px hsl(var(--aura-secondary) / 0.85)); }
+  0%, 100% { filter: drop-shadow(0 0 12px hsl(var(--aura-primary) / 0.25)); }
+  50%      { filter: drop-shadow(0 0 24px hsl(var(--aura-secondary) / 0.42)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
