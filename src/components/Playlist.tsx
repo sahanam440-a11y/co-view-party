@@ -199,7 +199,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
         <div className="flex items-center gap-2">
           <Music className="h-5 w-5 text-[hsl(var(--aura-primary))]" />
           <h3 className="font-semibold tracking-wide text-luxe">Playlist</h3>
-          <span className="text-xs text-muted-foreground px-1.5 py-0.5 rounded-full border border-white/10 bg-white/5">{items.length}</span>
+          <span className="text-xs text-muted-foreground px-1.5 py-0.5 rounded-full border border-border/60 bg-muted/30">{items.length}</span>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>

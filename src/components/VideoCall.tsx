@@ -629,7 +629,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       <div 
         ref={videoAreaRef}
         className={cn(
-          'relative bg-black overflow-hidden',
+          'relative bg-background overflow-hidden',
           isMobile ? 'aspect-[3/4]' : 'aspect-video'
         )}
         onTouchStart={handleTouchStart}
@@ -744,7 +744,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             onClick={handleZoomOut}
             disabled={zoomLevel <= MIN_ZOOM}
             className={cn(
-              'w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm transition-colors',
+              'w-8 h-8 rounded-full flex items-center justify-center bg-background/85 border border-border/60 backdrop-blur-sm transition-colors',
               zoomLevel <= MIN_ZOOM ? 'text-muted-foreground/50' : 'text-foreground hover:bg-background'
             )}
           >
@@ -757,7 +757,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             onClick={handleZoomIn}
             disabled={zoomLevel >= MAX_ZOOM}
             className={cn(
-              'w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm transition-colors',
+              'w-8 h-8 rounded-full flex items-center justify-center bg-background/85 border border-border/60 backdrop-blur-sm transition-colors',
               zoomLevel >= MAX_ZOOM ? 'text-muted-foreground/50' : 'text-foreground hover:bg-background'
             )}
           >
