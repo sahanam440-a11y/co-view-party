@@ -1,0 +1,4 @@
+- [ ] Replace the neon palette and styling with Moonlit Cinema design tokens.
+- [ ] Refresh homepage, access gate, room cards, shared room shell, and room backgrounds without changing features.
+- [ ] Generate and integrate a consistent moonlit hero and room-cover image set.
+- [ ] Verify responsive views, project checks, and the newest preview diagnostics.
