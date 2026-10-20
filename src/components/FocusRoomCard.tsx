@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
 import { withRetry } from '@/lib/supabaseRetry';
 import { isNameBlocked, BLOCKED_NAME_MESSAGE } from '@/lib/nameBlocklist';
-import cardImage from '@/assets/card-focus-room.jpg';
+import cardImage from '@/assets/card-focus-moonlit.jpg';
 
 interface FocusRoomCardProps {
   sessionId: string;
@@ -76,34 +76,34 @@ export const FocusRoomCard = ({
       className={cn(
         'group relative overflow-hidden rounded-2xl shimmer-overlay',
         'glass-premium ring-luxe',
-        'border border-[hsl(188_95%_55%/0.35)]',
+        'border border-[hsl(var(--aura-primary)/0.35)]',
         'p-5 md:p-6',
         'transition-all duration-700 ease-out',
-        'hover:-translate-y-1.5',
-        'hover:border-[hsl(188_95%_55%/0.7)]',
-        'hover:shadow-[0_30px_70px_-20px_hsl(188_95%_55%/0.65),0_0_50px_-15px_hsl(170_90%_50%/0.45)]',
+        'hover:-translate-y-1',
+        'hover:border-[hsl(var(--aura-primary)/0.7)]',
+        'hover:shadow-[0_30px_70px_-20px_hsl(var(--aura-primary)/0.65),0_0_50px_-15px_hsl(var(--aura-secondary)/0.45)]',
         'animate-fade-in-up'
       )}
       style={{ animationDelay: '500ms' }}
     >
       <div className="absolute inset-0 rounded-2xl overflow-hidden">
-        <img src={cardImage} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-45 transition-opacity duration-700" />
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
+        <img src={cardImage} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:opacity-40 transition-opacity duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/75 to-card/45" />
       </div>
 
-      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(188_95%_55%/0.18),transparent_50%,hsl(170_90%_50%/0.18))]" />
+      <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(var(--aura-primary)/0.18),transparent_50%,hsl(var(--aura-secondary)/0.18))]" />
 
       <div className="absolute top-4 right-4 opacity-30 group-hover:opacity-70 transition-opacity duration-500">
-        <Brain className="h-8 w-8 text-[hsl(188_95%_55%)]" />
+        <Brain className="h-8 w-8 text-[hsl(var(--aura-primary))]" />
       </div>
 
-      <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[hsl(188_95%_55%/0.25)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+      <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[hsl(var(--aura-primary)/0.25)] blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
       <div className="relative space-y-4">
         <div className="flex items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-[hsl(188_95%_55%)] shadow-[0_0_12px_hsl(188_95%_55%/0.8)] group-hover:h-7 transition-all duration-300" />
+          <span className="h-6 w-1 rounded-full bg-[hsl(var(--aura-primary))] shadow-[0_0_12px_hsl(var(--aura-primary)/0.8)] group-hover:h-7 transition-all duration-300" />
           <div className="flex items-center gap-2">
-            <Timer className="h-4 w-4 text-[hsl(188_95%_55%)]" />
+            <Timer className="h-4 w-4 text-[hsl(var(--aura-primary))]" />
             <h3 className="text-base font-semibold tracking-tight text-foreground">
               Focus Mode
             </h3>
@@ -115,10 +115,10 @@ export const FocusRoomCard = ({
         </p>
 
         <div className="flex flex-wrap gap-1.5 text-xs">
-          <span className="bg-emerald-500/10 text-[hsl(188_95%_55%)] px-2 py-0.5 rounded-full font-medium">⏱️ 25/5</span>
-          <span className="bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded-full font-medium">🧘 Focus</span>
+          <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">⏱️ 25/5</span>
+          <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">🧘 Focus</span>
           <span className="bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full font-medium">☕ Breaks</span>
-          <span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full font-medium">👥 Sync</span>
+          <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">👥 Sync</span>
         </div>
 
         <div className="space-y-2.5 pt-1">
@@ -128,14 +128,14 @@ export const FocusRoomCard = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter your name"
-              className="rounded-xl border-border/50 bg-background/50 focus:border-[hsl(188_95%_55%/0.6)] transition-colors"
+              className="rounded-xl border-border/50 bg-background/50 focus:border-[hsl(var(--aura-primary)/0.6)] transition-colors"
             />
           </div>
 
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-[linear-gradient(135deg,hsl(188_95%_55%),hsl(170_90%_50%))] hover:brightness-110 text-white border-0 min-h-[44px]"
+            className="w-full rounded-xl group/btn shadow-md hover:shadow-lg transition-all duration-300 bg-[linear-gradient(135deg,hsl(var(--aura-primary)),hsl(var(--aura-secondary)))] hover:brightness-110 text-primary-foreground border-0 min-h-[44px]"
           >
             {isCreating ? 'Creating...' : (
               <>
