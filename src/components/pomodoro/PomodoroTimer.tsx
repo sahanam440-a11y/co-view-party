@@ -123,7 +123,7 @@ export const PomodoroTimer = ({
       case 'focus':
         return 'text-primary';
       case 'break':
-        return 'text-green-400';
+        return 'text-secondary';
       default:
         return 'text-muted-foreground';
     }
@@ -141,7 +141,7 @@ export const PomodoroTimer = ({
   };
 
   return (
-    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl p-5 space-y-4 overflow-hidden shadow-[0_20px_60px_-25px_hsl(var(--aura-primary)/0.4)]">
+      <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl p-5 space-y-4 overflow-hidden shadow-cinematic">
       <div className="pointer-events-none absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_50%_-10%,hsl(var(--aura-primary)/0.18),transparent_60%)]" />
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -149,7 +149,7 @@ export const PomodoroTimer = ({
           {mode === 'focus' ? (
             <Brain className="h-5 w-5 text-primary animate-pulse" />
           ) : mode === 'break' ? (
-            <Coffee className="h-5 w-5 text-green-400" />
+            <Coffee className="h-5 w-5 text-secondary" />
           ) : (
             <Brain className="h-5 w-5 text-muted-foreground" />
           )}
@@ -222,7 +222,7 @@ export const PomodoroTimer = ({
       {/* Timer Display */}
       <div className="relative flex flex-col items-center justify-center py-4">
         {/* Glow halo behind ring */}
-        <div className={`absolute w-40 h-40 rounded-full blur-3xl opacity-50 ${mode === 'break' ? 'bg-green-400/30' : mode === 'focus' ? 'bg-[hsl(var(--aura-primary)/0.35)]' : 'bg-white/5'}`} />
+        <div className={`absolute w-40 h-40 rounded-full blur-3xl opacity-50 ${mode === 'break' ? 'bg-secondary/25' : mode === 'focus' ? 'bg-primary/25' : 'bg-muted/30'}`} />
         {/* Progress Ring */}
         <div className="relative w-36 h-36">
           <svg className="w-full h-full transform -rotate-90">
@@ -233,7 +233,7 @@ export const PomodoroTimer = ({
               fill="none"
               stroke="currentColor"
               strokeWidth="6"
-              className="text-white/8"
+              className="text-muted-foreground/25"
             />
             <circle
               cx="72"
@@ -245,7 +245,7 @@ export const PomodoroTimer = ({
               strokeLinecap="round"
               strokeDasharray={`${2 * Math.PI * 62}`}
               strokeDashoffset={`${2 * Math.PI * 62 * (1 - progress / 100)}`}
-              className={mode === 'break' ? 'text-green-400 transition-all duration-1000 drop-shadow-[0_0_8px_hsl(142_70%_50%/0.6)]' : 'text-[hsl(var(--aura-primary))] transition-all duration-1000 drop-shadow-[0_0_8px_hsl(var(--aura-primary)/0.7)]'}
+              className={mode === 'break' ? 'text-secondary transition-all duration-1000 drop-shadow-[0_0_8px_hsl(var(--secondary)/0.5)]' : 'text-primary transition-all duration-1000 drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]'}
             />
           </svg>
 
