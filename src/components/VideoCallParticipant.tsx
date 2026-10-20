@@ -82,7 +82,7 @@ export const VideoCallParticipant = ({
     return (
       <div 
         className={cn(
-          'relative overflow-hidden bg-black h-full w-full',
+          'relative overflow-hidden bg-background h-full w-full',
           isSpotlight ? 'rounded-none' : 'rounded-2xl'
         )}
         onClick={onClick}
@@ -138,10 +138,10 @@ export const VideoCallParticipant = ({
         )}
 
         {/* Minimal overlay */}
-        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background/90 to-transparent" />
         
         <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between">
-          <span className="text-[10px] font-medium text-white truncate">
+          <span className="text-[10px] font-medium text-foreground truncate drop-shadow-lg">
             {isCurrentUser ? 'You' : participant.name.split(' ')[0]}
           </span>
           {participant.isMuted && (
@@ -159,7 +159,7 @@ export const VideoCallParticipant = ({
     <div 
       className={cn(
         'relative overflow-hidden h-full w-full transition-all duration-300',
-        isSpotlight ? 'bg-black rounded-none' : 'bg-muted/90 rounded-2xl cursor-pointer hover:ring-2 hover:ring-primary/50',
+        isSpotlight ? 'bg-background rounded-none' : 'bg-muted/90 rounded-2xl cursor-pointer hover:ring-2 hover:ring-primary/50',
         participant.isSpeaking && !isSpotlight && 'ring-2 ring-primary'
       )}
       onClick={onClick}
@@ -191,10 +191,10 @@ export const VideoCallParticipant = ({
       )}
 
       {/* Top gradient for badges */}
-      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-background/55 to-transparent pointer-events-none" />
 
       {/* Bottom gradient for info */}
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/40 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/80 via-background/50 to-transparent pointer-events-none" />
 
       {/* Screen sharing indicator */}
       {participant.isScreenSharing && !showScreenShare && (
@@ -207,7 +207,7 @@ export const VideoCallParticipant = ({
       {/* Network quality - top right */}
       <div className={cn(
         'absolute top-3 right-3 flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-sm',
-        isSpotlight ? 'bg-black/40' : 'bg-black/30'
+        isSpotlight ? 'bg-background/60' : 'bg-background/45'
       )}>
         <div className={getQualityColor(participant.connectionQuality)}>
           {participant.connectionQuality === 'poor' ? (

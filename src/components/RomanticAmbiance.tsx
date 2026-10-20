@@ -12,10 +12,10 @@ interface RomanticAmbianceProps {
 
 const THEMES = [
   { id: 'none' as const, name: 'Off', icon: X, color: 'from-muted to-muted' },
-  { id: 'candlelight' as const, name: 'Candlelight', icon: Flame, color: 'from-amber-500 to-orange-500' },
-  { id: 'starryNight' as const, name: 'Starry Night', icon: Moon, color: 'from-indigo-500 to-purple-500' },
-  { id: 'roseGarden' as const, name: 'Rose Garden', icon: Heart, color: 'from-pink-500 to-rose-500' },
-  { id: 'dreamy' as const, name: 'Dreamy', icon: Sparkles, color: 'from-violet-500 to-fuchsia-500' },
+  { id: 'candlelight' as const, name: 'Candlelight', icon: Flame, color: 'from-secondary to-primary' },
+  { id: 'starryNight' as const, name: 'Starry Night', icon: Moon, color: 'from-primary to-secondary' },
+  { id: 'roseGarden' as const, name: 'Rose Garden', icon: Heart, color: 'from-secondary to-primary' },
+  { id: 'dreamy' as const, name: 'Dreamy', icon: Sparkles, color: 'from-primary to-secondary' },
 ];
 
 export const RomanticAmbianceToggle = ({ theme, onThemeChange }: RomanticAmbianceProps) => {
@@ -30,8 +30,8 @@ export const RomanticAmbianceToggle = ({ theme, onThemeChange }: RomanticAmbianc
         variant="outline"
         size="sm"
         className={cn(
-          "gap-2 border-pink-500/30 hover:border-pink-500/50",
-          theme !== 'none' && "bg-gradient-to-r text-white border-0",
+          "gap-2 border-border hover:border-primary/50",
+          theme !== 'none' && "bg-gradient-to-r text-primary-foreground border-0",
           theme !== 'none' && currentTheme.color
         )}
       >
@@ -45,7 +45,7 @@ export const RomanticAmbianceToggle = ({ theme, onThemeChange }: RomanticAmbianc
             className="fixed inset-0 z-40" 
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute right-0 top-full mt-2 z-50 bg-card/95 backdrop-blur-md border border-pink-500/30 rounded-xl p-3 shadow-xl min-w-[200px] animate-fade-in">
+          <div className="absolute right-0 top-full mt-2 z-50 bg-card/95 backdrop-blur-md border border-border rounded-xl p-3 shadow-cinematic min-w-[200px] animate-fade-in">
             <p className="text-xs text-muted-foreground mb-2 px-1">Romantic Ambiance</p>
             <div className="space-y-1">
               {THEMES.map((t) => (
@@ -57,19 +57,19 @@ export const RomanticAmbianceToggle = ({ theme, onThemeChange }: RomanticAmbianc
                   }}
                   className={cn(
                     "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all",
-                    "hover:bg-pink-500/10",
-                    theme === t.id && "bg-pink-500/20"
+                    "hover:bg-primary/10",
+                    theme === t.id && "bg-primary/15"
                   )}
                 >
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center",
                     t.id === 'none' ? "bg-muted" : `bg-gradient-to-br ${t.color}`
                   )}>
-                    <t.icon className="w-4 h-4 text-white" />
+                    <t.icon className="w-4 h-4 text-primary-foreground" />
                   </div>
                   <span className="text-sm font-medium">{t.name}</span>
                   {theme === t.id && (
-                    <Heart className="w-3 h-3 text-pink-500 ml-auto" fill="currentColor" />
+                    <Heart className="w-3 h-3 text-primary ml-auto" fill="currentColor" />
                   )}
                 </button>
               ))}
@@ -101,7 +101,7 @@ const FloatingHearts = () => {
       {hearts.map((heart) => (
         <Heart
           key={heart.id}
-          className="absolute text-pink-500/30 animate-float-up"
+          className="absolute text-secondary/30 animate-float-up"
           style={{
             left: `${heart.left}%`,
             bottom: '-50px',
@@ -122,13 +122,13 @@ const CandlelightEffect = () => {
   return (
     <div className="fixed inset-0 pointer-events-none z-0">
       {/* Warm overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-amber-900/20 via-transparent to-orange-900/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-secondary/10 via-transparent to-primary/5" />
       
       {/* Flickering candle glow spots */}
       {[...Array(5)].map((_, i) => (
         <div
           key={i}
-          className="absolute rounded-full bg-amber-500/20 blur-3xl animate-pulse"
+          className="absolute rounded-full bg-secondary/15 blur-3xl animate-pulse"
           style={{
             width: `${150 + Math.random() * 100}px`,
             height: `${150 + Math.random() * 100}px`,
@@ -141,7 +141,7 @@ const CandlelightEffect = () => {
       ))}
       
       {/* Warm vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(120,53,15,0.2)_100%)]" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 0%, hsl(var(--background) / 0.25) 100%)' }} />
     </div>
   );
 };
@@ -164,13 +164,13 @@ const StarryNightEffect = () => {
   return (
     <div className="fixed inset-0 pointer-events-none z-0">
       {/* Deep night gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/40 via-purple-950/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-accent/25 to-transparent" />
       
       {/* Twinkling stars */}
       {stars.map((star) => (
         <div
           key={star.id}
-          className="absolute rounded-full bg-white animate-twinkle"
+          className="absolute rounded-full bg-foreground animate-twinkle"
           style={{
             left: `${star.left}%`,
             top: `${star.top}%`,
@@ -182,8 +182,8 @@ const StarryNightEffect = () => {
       ))}
       
       {/* Shooting stars */}
-      <div className="absolute top-[20%] left-[10%] w-1 h-1 bg-white rounded-full animate-shooting-star" />
-      <div className="absolute top-[30%] left-[60%] w-1 h-1 bg-white rounded-full animate-shooting-star" style={{ animationDelay: '3s' }} />
+      <div className="absolute top-[20%] left-[10%] w-1 h-1 bg-foreground rounded-full animate-shooting-star" />
+      <div className="absolute top-[30%] left-[60%] w-1 h-1 bg-foreground rounded-full animate-shooting-star" style={{ animationDelay: '3s' }} />
     </div>
   );
 };
@@ -206,13 +206,13 @@ const RoseGardenEffect = () => {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
       {/* Rose tint overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-rose-900/10 via-transparent to-pink-900/10" />
+      <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 via-transparent to-primary/10" />
       
       {/* Falling rose petals */}
       {petals.map((petal) => (
         <div
           key={petal.id}
-          className="absolute w-4 h-3 bg-gradient-to-br from-rose-400 to-pink-500 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] opacity-40 animate-fall-rotate"
+          className="absolute w-4 h-3 bg-gradient-to-br from-secondary/70 to-primary/60 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] opacity-40 animate-fall-rotate"
           style={{
             left: `${petal.left}%`,
             top: '-20px',
@@ -224,7 +224,7 @@ const RoseGardenEffect = () => {
       ))}
       
       {/* Soft pink glow */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-rose-500/10 to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-secondary/10 to-transparent" />
     </div>
   );
 };
@@ -234,7 +234,7 @@ const DreamyEffect = () => {
   return (
     <div className="fixed inset-0 pointer-events-none z-0">
       {/* Dreamy gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-violet-900/20 via-fuchsia-900/10 to-purple-900/20" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background/10 to-secondary/10" />
       
       {/* Floating orbs */}
       {[...Array(6)].map((_, i) => (
@@ -246,9 +246,7 @@ const DreamyEffect = () => {
             height: `${80 + Math.random() * 60}px`,
             left: `${i * 18}%`,
             top: `${20 + Math.random() * 50}%`,
-            background: `radial-gradient(circle, ${
-              ['rgba(167,139,250,0.3)', 'rgba(232,121,249,0.3)', 'rgba(192,132,252,0.3)'][i % 3]
-            }, transparent)`,
+            background: 'radial-gradient(circle, hsl(var(--secondary) / 0.2), transparent)',
             animationDelay: `${i * 0.8}s`,
             animationDuration: `${6 + Math.random() * 4}s`,
           }}
@@ -259,7 +257,7 @@ const DreamyEffect = () => {
       {[...Array(12)].map((_, i) => (
         <Sparkles
           key={i}
-          className="absolute text-violet-300/40 animate-pulse"
+          className="absolute text-secondary/40 animate-pulse"
           style={{
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
@@ -271,7 +269,7 @@ const DreamyEffect = () => {
       ))}
       
       {/* Soft vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(88,28,135,0.15)_100%)]" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 0%, hsl(var(--background) / 0.2) 100%)' }} />
     </div>
   );
 };
