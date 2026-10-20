@@ -115,11 +115,11 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
     <div className="p-4 space-y-4">
       <div className="text-center mb-4">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
-          <h3 className="text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
+          <Heart className="w-5 h-5 text-secondary" fill="currentColor" />
+          <h3 className="text-lg font-bold text-luxe">
             Kiss Timer
           </h3>
-          <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
+          <Heart className="w-5 h-5 text-secondary" fill="currentColor" />
         </div>
         <p className="text-muted-foreground text-xs">Random surprise kisses! 💋</p>
       </div>
@@ -127,8 +127,8 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
       <div className={cn(
         "relative rounded-2xl p-8 text-center transition-all duration-500",
         kissTime 
-          ? "bg-gradient-to-br from-pink-500/30 to-rose-500/30 border-2 border-pink-500 animate-pulse" 
-          : "bg-gradient-to-br from-pink-500/10 to-rose-500/10 border-2 border-pink-500/30"
+          ? "bg-gradient-to-br from-primary/25 to-secondary/20 border-2 border-primary animate-pulse" 
+          : "bg-gradient-to-br from-primary/10 to-secondary/10 border border-border"
       )}>
         {/* Floating hearts when kiss time */}
         {kissTime && (
@@ -136,7 +136,7 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
             {[...Array(12)].map((_, i) => (
               <Heart
                 key={i}
-                className="absolute text-pink-500 animate-bounce"
+                className="absolute text-secondary animate-bounce"
                 style={{
                   left: `${Math.random() * 100}%`,
                   top: `${Math.random() * 100}%`,
@@ -154,11 +154,11 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
         {kissTime ? (
           <div className="relative z-10 space-y-4">
             <div className="text-6xl mb-2">💋</div>
-            <h2 className="text-2xl font-bold text-pink-400 animate-pulse">
+            <h2 className="text-2xl font-bold text-primary animate-pulse">
               {message}
             </h2>
             {countdown !== null && (
-              <div className="text-5xl font-bold text-white">
+              <div className="text-5xl font-bold text-foreground">
                 {countdown}
               </div>
             )}
@@ -171,7 +171,7 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
                 <p className="text-sm text-muted-foreground">
                   Next surprise kiss in...
                 </p>
-                <div className="text-3xl font-bold text-pink-400">
+                <div className="text-3xl font-bold text-primary">
                   {formatTime(nextKissIn)}
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -195,10 +195,10 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
           onClick={handleToggle}
           size="lg"
           className={cn(
-            "text-white",
+            "text-primary-foreground",
             isRunning 
-              ? "bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
-              : "bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600"
+              ? "bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90"
+              : "bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
           )}
           disabled={kissTime}
         >
@@ -219,7 +219,7 @@ export const KissTimerGame = ({ roomId, sessionId, userName }: KissTimerGameProp
           onClick={handleReset}
           variant="outline"
           size="lg"
-          className="border-pink-500/50"
+          className="border-border"
         >
           <RotateCcw className="w-5 h-5" />
         </Button>

@@ -132,7 +132,7 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
     <div className="p-4 space-y-4">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center gap-2 text-pink-400">
+        <div className="inline-flex items-center justify-center gap-2 text-primary">
           <Camera className="w-6 h-6" />
           <h3 className="text-lg font-semibold">Couple Selfie</h3>
           <Camera className="w-6 h-6" />
@@ -146,15 +146,15 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
       <div className="relative">
         {phase === 'idle' && (
           <div className="text-center space-y-4 py-8">
-            <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center">
-              <Camera className="w-12 h-12 text-white" />
+            <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+              <Camera className="w-12 h-12 text-primary-foreground" />
             </div>
             <p className="text-sm text-muted-foreground">
               Ready for a couples selfie? Both of you will get a synchronized countdown!
             </p>
             <Button
               onClick={initiateRequest}
-              className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+              className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
             >
               <Camera className="w-4 h-4 mr-2" />
               Start Couple Selfie
@@ -164,10 +164,10 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
 
         {phase === 'waiting' && initiator === userName && (
           <div className="text-center space-y-4 py-8">
-            <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-pink-500/20 to-rose-500/20 border-2 border-pink-500 flex items-center justify-center animate-pulse">
-              <Users className="w-12 h-12 text-pink-400" />
+            <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 border-2 border-primary flex items-center justify-center animate-pulse">
+              <Users className="w-12 h-12 text-primary" />
             </div>
-            <p className="text-pink-400 font-medium">
+            <p className="text-primary font-medium">
               Waiting for your partner to accept...
             </p>
             <p className="text-sm text-muted-foreground">
@@ -185,10 +185,10 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
 
         {phase === 'waiting' && initiator !== userName && (
           <div className="text-center space-y-4 py-8">
-            <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center animate-bounce">
-              <Heart className="w-12 h-12 text-white" fill="currentColor" />
+            <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center animate-bounce">
+              <Heart className="w-12 h-12 text-primary-foreground" fill="currentColor" />
             </div>
-            <p className="text-pink-400 font-medium text-lg">
+            <p className="text-primary font-medium text-lg">
               {initiator} wants a couple selfie! 📸
             </p>
             <p className="text-sm text-muted-foreground">
@@ -197,7 +197,7 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
             <div className="flex gap-3 justify-center">
               <Button
                 onClick={acceptRequest}
-                className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+                className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
               >
                 <Camera className="w-4 h-4 mr-2" />
                 Ready! Let's do it!
@@ -217,16 +217,16 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
           <div className="text-center space-y-4 py-8 relative overflow-hidden">
             {/* Countdown Circle */}
             <div className="relative">
-              <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center animate-pulse">
-                <span className="text-6xl font-bold text-white">{countdown}</span>
+              <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center animate-pulse">
+                <span className="text-6xl font-bold text-primary-foreground">{countdown}</span>
               </div>
               {/* Pulsing rings */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full border-4 border-pink-500/50 animate-ping" />
+                <div className="w-32 h-32 rounded-full border-4 border-primary/50 animate-ping" />
               </div>
             </div>
             
-            <p className="text-2xl font-bold text-pink-400">
+            <p className="text-2xl font-bold text-primary">
               Get Ready! 📸
             </p>
             <p className="text-sm text-muted-foreground">
@@ -238,7 +238,7 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
               {[...Array(8)].map((_, i) => (
                 <Sparkles
                   key={i}
-                  className="absolute text-pink-400/60 animate-pulse"
+                  className="absolute text-secondary/60 animate-pulse"
                   style={{
                     left: `${Math.random() * 100}%`,
                     top: `${Math.random() * 100}%`,
@@ -255,15 +255,15 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
         {phase === 'capture' && (
           <div className="text-center space-y-4 py-8 relative overflow-hidden">
             {/* Flash effect */}
-            <div className="absolute inset-0 bg-white/80 animate-pulse pointer-events-none" 
+            <div className="absolute inset-0 bg-foreground/80 animate-pulse pointer-events-none" 
                  style={{ animationDuration: '0.3s', animationIterationCount: '3' }} />
             
             {/* Capture moment */}
             <div className="relative z-10">
-              <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center">
-                <Camera className="w-16 h-16 text-white" />
+              <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <Camera className="w-16 h-16 text-primary-foreground" />
               </div>
-              <p className="text-3xl font-bold text-pink-500 mt-4">
+              <p className="text-3xl font-bold text-primary mt-4">
                 💕 SELFIE! 💕
               </p>
               <p className="text-sm text-muted-foreground">
@@ -275,7 +275,7 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
             {hearts.map((heart) => (
               <div
                 key={heart.id}
-                className="absolute text-pink-500 animate-float-up pointer-events-none"
+                className="absolute text-secondary animate-float-up pointer-events-none"
                 style={{
                   left: `${heart.left}%`,
                   bottom: '-20px',
@@ -292,8 +292,8 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
 
       {/* Tips */}
       {phase === 'idle' && (
-        <div className="bg-pink-500/10 border border-pink-500/20 rounded-lg p-3 space-y-2">
-          <h4 className="text-sm font-medium text-pink-400">💡 Tips for the perfect couple selfie:</h4>
+        <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 space-y-2">
+          <h4 className="text-sm font-medium text-primary">💡 Tips for the perfect couple selfie:</h4>
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>• Both of you will see a synchronized 5-second countdown</li>
             <li>• Get your phones/cameras ready before starting!</li>
@@ -305,9 +305,9 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
 
       {/* Capture Success Dialog */}
       <Dialog open={showCaptureDialog} onOpenChange={setShowCaptureDialog}>
-        <DialogContent className="bg-gradient-to-br from-pink-500/10 to-rose-500/10 border-pink-500/30">
+        <DialogContent className="bg-gradient-cinematic border-border">
           <DialogHeader>
-            <DialogTitle className="text-center text-pink-400 flex items-center justify-center gap-2">
+            <DialogTitle className="text-center text-primary flex items-center justify-center gap-2">
               <Heart className="w-5 h-5" fill="currentColor" />
               Perfect Moment! 
               <Heart className="w-5 h-5" fill="currentColor" />
@@ -315,13 +315,13 @@ export const CoupleSelfieGame = ({ roomId, sessionId: _sessionId, userName }: Co
             <DialogDescription className="text-center">
               You just shared a beautiful selfie moment together! 📸💕
               <br />
-              <span className="text-pink-400">Share your photos with each other!</span>
+              <span className="text-primary">Share your photos with each other!</span>
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-center gap-2 pt-4">
             <Button
               onClick={() => setShowCaptureDialog(false)}
-              className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+              className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
             >
               <Heart className="w-4 h-4 mr-2" fill="currentColor" />
               Beautiful!
