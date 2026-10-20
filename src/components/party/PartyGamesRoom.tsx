@@ -15,7 +15,7 @@ const GAMES = [
     name: 'Truth or Dare',
     emoji: '🎯',
     icon: Zap,
-    color: 'from-blue-500 to-cyan-500',
+    color: 'from-primary to-secondary',
     description: 'Pick truth or dare and face the challenge!',
   },
   {
@@ -23,7 +23,7 @@ const GAMES = [
     name: 'Never Have I Ever',
     emoji: '🙅',
     icon: Hand,
-    color: 'from-emerald-500 to-teal-500',
+    color: 'from-secondary to-primary',
     description: 'Put a finger down if you\'ve done it!',
   },
   {
@@ -31,7 +31,7 @@ const GAMES = [
     name: "Who's Most Likely To",
     emoji: '👉',
     icon: Users,
-    color: 'from-purple-500 to-pink-500',
+    color: 'from-primary to-secondary',
     description: 'Point to who fits the prompt best!',
   },
   {
@@ -39,7 +39,7 @@ const GAMES = [
     name: 'Hot Takes',
     emoji: '🔥',
     icon: Flame,
-    color: 'from-orange-500 to-red-500',
+    color: 'from-secondary to-primary',
     description: 'Unpopular opinions — agree or disagree?',
   },
 ];
@@ -91,13 +91,13 @@ export const PartyGamesRoom = () => {
               onClick={() => setActiveGame(game.id)}
               className={cn(
                 "group relative overflow-hidden rounded-2xl p-6 text-left transition-all duration-500 shimmer-overlay",
-                "glass-premium ring-luxe border border-white/10",
-                "hover:-translate-y-1.5 hover:border-white/20 hover:shadow-[0_30px_60px_-25px_hsl(var(--aura-primary)/0.45)]"
+                "glass-premium ring-luxe border border-border/60",
+                "hover:-translate-y-1 hover:border-primary/40 hover:shadow-glow-primary"
               )}
             >
               <div className="flex items-start gap-4">
                 <div className={cn(
-                  "p-3 rounded-xl bg-gradient-to-br text-white shrink-0",
+                  "p-3 rounded-xl bg-gradient-to-br text-primary-foreground shrink-0",
                   game.color
                 )}>
                   <Icon className="h-6 w-6" />

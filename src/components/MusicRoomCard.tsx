@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { generateUniqueRoomCode } from '@/lib/roomCode';
 import { withRetry } from '@/lib/supabaseRetry';
-import cardImage from '@/assets/card-music-room.jpg';
+import cardImage from '@/assets/card-music-moonlit.jpg';
 
 interface MusicRoomCardProps {
   sessionId: string;
@@ -74,7 +74,7 @@ export const MusicRoomCard = ({
         'border border-[hsl(var(--aura-primary)/0.35)]',
         'p-5 md:p-6',
         'transition-all duration-700 ease-out',
-        'hover:-translate-y-1.5',
+        'hover:-translate-y-1',
         'hover:border-[hsl(var(--aura-primary)/0.7)]',
         'hover:shadow-[0_30px_70px_-20px_hsl(var(--aura-primary)/0.65),0_0_50px_-15px_hsl(var(--aura-secondary)/0.45)]',
         'animate-fade-in-up'
@@ -83,8 +83,8 @@ export const MusicRoomCard = ({
     >
       {/* Card background image */}
       <div className="absolute inset-0 rounded-2xl overflow-hidden">
-        <img src={cardImage} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-45 transition-opacity duration-700" />
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-card/30" />
+        <img src={cardImage} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:opacity-40 transition-opacity duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/75 to-card/45" />
       </div>
 
       <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[linear-gradient(135deg,hsl(var(--aura-primary)/0.18),transparent_50%,hsl(var(--aura-secondary)/0.18))]" />
@@ -131,7 +131,7 @@ export const MusicRoomCard = ({
           <Button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full rounded-xl group/btn transition-all duration-300 bg-[linear-gradient(135deg,hsl(var(--aura-primary)),hsl(268_92%_60%),hsl(var(--aura-secondary)))] hover:brightness-110 text-white border-0 min-h-[44px] shadow-[0_8px_30px_-8px_hsl(var(--aura-primary)/0.7)] hover:shadow-[0_12px_40px_-8px_hsl(var(--aura-primary)/0.9)]"
+            className="w-full rounded-xl group/btn transition-all duration-300 bg-[linear-gradient(135deg,hsl(var(--aura-primary)),hsl(268_92%_60%),hsl(var(--aura-secondary)))] hover:brightness-110 text-primary-foreground border-0 min-h-[44px] shadow-[0_8px_30px_-8px_hsl(var(--aura-primary)/0.7)] hover:shadow-[0_12px_40px_-8px_hsl(var(--aura-primary)/0.9)]"
           >
             {isCreating ? 'Creating...' : (
               <>

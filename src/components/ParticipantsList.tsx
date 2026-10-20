@@ -84,9 +84,9 @@ export const ParticipantsList = ({ participants, currentSessionId, onlineSession
   });
 
   return (
-    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl overflow-hidden shadow-[0_12px_40px_-20px_hsl(var(--aura-primary)/0.35)]">
+    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-glow-primary">
       <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_0%_0%,hsl(var(--aura-primary)/0.12),transparent_60%)]" />
-      <div className="relative p-3 border-b border-white/10 flex items-center gap-2">
+      <div className="relative p-3 border-b border-border/60 flex items-center gap-2">
         <Users className="h-5 w-5 text-[hsl(var(--aura-primary))]" />
         <h3 className="font-semibold text-luxe">Participants</h3>
         <span className="text-sm text-muted-foreground">({participants.length})</span>

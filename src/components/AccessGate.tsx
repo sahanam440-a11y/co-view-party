@@ -97,37 +97,37 @@ export const AccessGate = ({ onApproved, initialName, sessionId }: AccessGatePro
         <div
           className={cn(
             'relative overflow-hidden rounded-2xl',
-            'bg-card/60 backdrop-blur-lg',
-            'border border-amber-500/20',
+            'bg-card/75 backdrop-blur-xl ring-luxe',
+            'border border-primary/25 shadow-cinematic',
             'p-6 md:p-8',
             'animate-fade-in-up'
           )}
           style={{ animationDelay: '100ms' }}
         >
-          <span className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl" />
-          <span className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-orange-500/10 blur-3xl" />
+          <span className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
+          <span className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-secondary/10 blur-3xl" />
 
           <div className="relative space-y-5">
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="h-14 w-14 rounded-full bg-amber-500/10 flex items-center justify-center">
-                <Lock className="h-7 w-7 text-amber-500" />
+              <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center ring-1 ring-primary/20">
+                <Lock className="h-7 w-7 text-primary" />
               </div>
               <h2 className="text-lg md:text-xl font-bold tracking-tight text-foreground">
                 🚧 App Under Development
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
                 This app is still in progress. You cannot access without
-                <span className="text-amber-500 font-medium"> management permission</span>.
+                <span className="text-primary font-medium"> management permission</span>.
                 Enter your name below to request access.
               </p>
             </div>
 
             {status === 'pending' ? (
               <div className="flex flex-col items-center gap-3 py-4">
-                <div className="h-12 w-12 rounded-full bg-amber-500/10 flex items-center justify-center animate-pulse">
-                  <Clock className="h-6 w-6 text-amber-500" />
+                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
+                  <Clock className="h-6 w-6 text-primary" />
                 </div>
-                <p className="text-sm font-medium text-amber-500">Request Pending</p>
+                <p className="text-sm font-medium text-primary">Request Pending</p>
                 <p className="text-xs text-muted-foreground text-center max-w-xs">
                   Your access request for "<span className="font-medium text-foreground">{name}</span>" is being reviewed by management. You'll be notified automatically.
                 </p>
@@ -161,7 +161,7 @@ export const AccessGate = ({ onApproved, initialName, sessionId }: AccessGatePro
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your full name"
                     maxLength={50}
-                    className="rounded-xl border-border/50 bg-background/50 text-center transition-all duration-300 focus:border-amber-500/50 focus:shadow-md"
+                    className="rounded-xl border-border/60 bg-background/60 text-center transition-all duration-300 focus:border-primary/50 focus:shadow-md"
                     onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
                   />
                 </div>
@@ -169,7 +169,7 @@ export const AccessGate = ({ onApproved, initialName, sessionId }: AccessGatePro
                 <Button
                   onClick={handleSubmit}
                   disabled={status === 'submitting'}
-                  className="w-full rounded-xl min-h-[44px] bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0 shadow-md hover:shadow-lg transition-all duration-300"
+                  className="w-full rounded-xl min-h-[44px] bg-primary text-primary-foreground hover:bg-primary/90 border-0 shadow-md hover:shadow-glow-primary transition-all duration-300"
                 >
                   {status === 'submitting' ? (
                     <span className="flex items-center gap-2">

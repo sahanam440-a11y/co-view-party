@@ -54,69 +54,69 @@ export const PranabhayMansionCard = ({
       )}
       style={{ animationDelay: '800ms' }}
     >
-      {/* Animated glow ring */}
+      {/* Moonlit edge accent */}
       <div
         className="absolute -inset-[1px] rounded-2xl opacity-60 group-hover:opacity-100 transition-opacity duration-700"
         style={{
-          background: 'linear-gradient(135deg, transparent 40%, rgba(168, 162, 158, 0.3) 50%, transparent 60%)',
+          background: 'linear-gradient(135deg, transparent 40%, hsl(var(--primary) / 0.16) 50%, transparent 60%)',
           backgroundSize: '200% 200%',
           animation: 'subtleShine 4s ease-in-out infinite'
         }}
       />
 
       {/* Main card */}
-      <div className="relative rounded-2xl bg-stone-950 border border-stone-800/80 group-hover:border-stone-600/60 transition-all duration-500 p-5 md:p-6">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-stone-600/5 blur-3xl pointer-events-none" />
-        <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-amber-600/40 to-transparent" />
+      <div className="relative rounded-2xl bg-card/80 border border-primary/20 group-hover:border-primary/40 transition-all duration-500 p-5 md:p-6 shadow-cinematic backdrop-blur-xl">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-primary/5 blur-3xl pointer-events-none" />
+        <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" />
 
         <div className="relative space-y-4">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-amber-600/70 text-xs font-medium tracking-widest uppercase">
+              <div className="flex items-center gap-2 text-primary/80 text-xs font-medium tracking-widest uppercase">
                 <Lock className="h-3 w-3" />
                 Private Access
               </div>
-              <h3 className="text-xl md:text-2xl font-light text-stone-100 tracking-tight">
+              <h3 className="text-xl md:text-2xl font-light text-foreground tracking-tight">
                 Ahens Mansion
               </h3>
             </div>
             <div className="relative">
-              <div className="absolute inset-0 bg-amber-500/20 blur-md rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <Crown className="relative h-5 w-5 text-amber-600/60 group-hover:text-amber-500/80 transition-colors duration-300" />
+              <div className="absolute inset-0 bg-primary/15 blur-md rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <Crown className="relative h-5 w-5 text-primary/70 group-hover:text-primary transition-colors duration-300" />
             </div>
           </div>
 
-          <p className="text-stone-500 text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             An exclusive private space. Password required.
           </p>
 
-          <div className="h-px bg-stone-800/80" />
+          <div className="h-px bg-border/80" />
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-stone-500 uppercase tracking-wider">Name</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Name</label>
               <Input
                 value={userName}
                 onChange={(e) => onNameChange(e.target.value)}
                 placeholder="Your name"
-                className="rounded-lg border-stone-800 bg-stone-900/50 text-stone-200 placeholder:text-stone-600 focus:border-stone-600 focus:ring-stone-700/30 transition-all"
+                className="rounded-lg border-border bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 transition-all"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-stone-500 uppercase tracking-wider">Password</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Password</label>
               <Input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value.toUpperCase())}
                 placeholder="Enter password"
-                className="rounded-lg border-stone-800 bg-stone-900/50 text-stone-200 placeholder:text-stone-600 focus:border-stone-600 focus:ring-stone-700/30 font-mono tracking-widest transition-all"
+                className="rounded-lg border-border bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 font-mono tracking-widest transition-all"
               />
             </div>
           </div>
 
           <Button
             onClick={handleEnterMansion}
-            className="w-full rounded-lg py-5 font-medium group/btn bg-gradient-to-r from-stone-100 to-stone-200 hover:from-white hover:to-stone-100 text-stone-900 border-0 shadow-lg shadow-stone-900/50 hover:shadow-xl transition-all duration-300 min-h-[44px]"
+            className="w-full rounded-lg py-5 font-medium group/btn bg-gradient-to-r from-primary to-secondary hover:brightness-105 text-primary-foreground border-0 shadow-md hover:shadow-glow-primary transition-all duration-300 min-h-[44px]"
             disabled={isEntering}
           >
             {isEntering ? 'Entering...' : 'Enter Mansion'}

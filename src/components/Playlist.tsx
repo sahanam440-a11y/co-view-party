@@ -198,10 +198,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   );
 
   return (
-    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl h-full flex flex-col overflow-hidden">
+    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl h-full flex flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0 opacity-50 bg-gradient-cinematic" />
       <div className="pointer-events-none absolute -top-20 -left-20 h-48 w-48 rounded-full bg-[hsl(var(--aura-secondary)/0.18)] blur-3xl" />
-      <div className="relative p-3 border-b border-white/10 flex items-center justify-between">
+      <div className="relative p-3 border-b border-border/60 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Music className="h-5 w-5 text-[hsl(var(--aura-primary))]" />
           <h3 className="font-semibold tracking-wide text-luxe">Playlist</h3>
@@ -377,7 +377,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                     className={`group relative flex items-center gap-2 p-2 rounded-xl transition-all duration-300 ${
                       isPlaying
                         ? 'bg-[hsl(var(--aura-primary)/0.14)] ring-1 ring-[hsl(var(--aura-primary)/0.4)] shadow-[0_0_24px_-8px_hsl(var(--aura-primary)/0.5)]'
-                        : 'hover:bg-white/5 hover:ring-1 hover:ring-white/10'
+                        : 'hover:bg-muted/40 hover:ring-1 hover:ring-border/60'
                     }`}
                   >
                     {/* Thumbnail */}
@@ -390,8 +390,8 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                           loading="lazy"
                         />
                       ) : platform === 'instagram' ? (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400">
-                          <span className="text-white text-xs font-bold">IG</span>
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-secondary">
+                          <span className="text-primary-foreground text-xs font-bold">IG</span>
                         </div>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
@@ -405,7 +405,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                       <div className="flex items-center gap-1">
                         <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
                         {platform === 'instagram' && (
-                          <span className="text-[10px] px-1 py-0.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded">IG</span>
+                          <span className="text-[10px] px-1 py-0.5 bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded">IG</span>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>

@@ -89,10 +89,10 @@ export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => 
   const voiceParticipantsCount = participants.filter(p => !p.isMuted).length;
 
   return (
-    <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl overflow-hidden shadow-[0_12px_40px_-20px_hsl(var(--aura-secondary)/0.35)]">
+    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-glow-primary">
       <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_100%_0%,hsl(var(--aura-secondary)/0.15),transparent_60%)]" />
       {/* Header */}
-      <div className="relative p-3 border-b border-white/10 flex items-center justify-between">
+      <div className="relative p-3 border-b border-border/60 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Volume2 className="h-5 w-5 text-[hsl(var(--aura-secondary))]" />
           <h3 className="font-semibold">Voice Chat</h3>
