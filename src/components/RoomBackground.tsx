@@ -6,7 +6,7 @@ export const RoomBackground = () => {
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
       {/* Night sky gradient - static */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(230,40%,8%)] via-[hsl(240,30%,12%)] to-[hsl(250,25%,18%)]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-card to-background" />
       
       {/* Static stars - minimal count, no animations */}
       <div className="absolute inset-0">
@@ -24,18 +24,18 @@ export const RoomBackground = () => {
       <div className="absolute top-8 right-8 md:top-16 md:right-16">
         <div className="relative">
           {/* Moon glow */}
-          <div className="absolute inset-0 w-12 h-12 md:w-16 md:h-16 bg-[hsl(45,80%,90%)] rounded-full blur-lg opacity-20" />
+          <div className="absolute inset-0 w-12 h-12 md:w-16 md:h-16 bg-primary rounded-full blur-lg opacity-20" />
           
           {/* Moon surface */}
-          <div className="relative w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-[hsl(45,30%,95%)] via-[hsl(45,20%,90%)] to-[hsl(45,25%,85%)] shadow-xl overflow-hidden">
-            <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-[hsl(45,15%,82%)] opacity-50" />
-            <div className="absolute top-4 right-2 w-1.5 h-1.5 rounded-full bg-[hsl(45,15%,80%)] opacity-40" />
+          <div className="relative w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-foreground via-primary/70 to-secondary/60 shadow-xl overflow-hidden">
+            <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-background/30 opacity-50" />
+            <div className="absolute top-4 right-2 w-1.5 h-1.5 rounded-full bg-background/30 opacity-40" />
           </div>
         </div>
       </div>
 
       {/* Ambient light - static */}
-      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-gradient-radial from-[hsl(45,30%,90%,0.05)] to-transparent" />
+      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-gradient-radial from-primary/10 to-transparent" />
     </div>
   );
 };

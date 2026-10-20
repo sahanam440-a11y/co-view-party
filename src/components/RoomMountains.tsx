@@ -13,12 +13,12 @@ export const RoomMountains = () => {
       <defs>
         {/* Simplified gradients */}
         <linearGradient id="room-mountain-back" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="hsl(250, 30%, 12%)" />
-          <stop offset="100%" stopColor="hsl(250, 25%, 8%)" />
+          <stop offset="0%" stopColor="hsl(var(--aura-accent))" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="hsl(var(--background))" />
         </linearGradient>
         <linearGradient id="room-mountain-front" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="hsl(250, 35%, 8%)" />
-          <stop offset="100%" stopColor="hsl(250, 30%, 4%)" />
+          <stop offset="0%" stopColor="hsl(var(--background))" />
+          <stop offset="100%" stopColor="hsl(var(--background))" />
         </linearGradient>
       </defs>
 

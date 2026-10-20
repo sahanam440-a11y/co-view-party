@@ -57,7 +57,7 @@ const Index = () => {
             <section className="container mx-auto px-4 pb-8 md:pb-10">
               <div className="max-w-6xl mx-auto">
                 <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, hsl(var(--aura-primary)), hsl(var(--aura-secondary)))', boxShadow: '0 0 18px hsl(var(--aura-primary) / 0.7)' }} />
+                  <div className="h-9 w-1 rounded-full bg-gradient-to-b from-primary to-secondary shadow-glow-primary" />
                   <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Get Started</h2>
                   <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
@@ -76,7 +76,7 @@ const Index = () => {
             <section className="container mx-auto px-4 pb-8 md:pb-10">
               <div className="max-w-6xl mx-auto">
                 <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, #ec4899, #a855f7)', boxShadow: '0 0 16px rgba(236,72,153,0.55)' }} />
+                  <div className="h-9 w-1 rounded-full bg-gradient-to-b from-primary to-secondary shadow-glow-primary" />
                   <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Special Rooms</h2>
                   <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
@@ -93,7 +93,7 @@ const Index = () => {
             <section className="container mx-auto px-4 pb-12 md:pb-16">
               <div className="max-w-6xl mx-auto">
                 <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '700ms' }}>
-                  <div className="h-9 w-1 rounded-full" style={{ background: 'linear-gradient(180deg, #f59e0b, #f97316)', boxShadow: '0 0 16px rgba(245,158,11,0.55)' }} />
+                  <div className="h-9 w-1 rounded-full bg-gradient-to-b from-secondary to-primary shadow-glow-primary" />
                   <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Exclusive</h2>
                   <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
                 </div>
