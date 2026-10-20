@@ -41,7 +41,7 @@ interface PlaylistProps {
 // Extract YouTube video ID
 const extractYouTubeId = (url: string): string | null => {
   const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
     /^([a-zA-Z0-9_-]{11})$/,
   ];
   
@@ -294,12 +294,12 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-4">
                     {searchResults.map((result) => (
-                      <div
+                      <Button
+                        variant="ghost"
                         key={result.id}
-                        as="button"
                         type="button"
                         disabled={addingVideoId !== null}
-                        className="flex w-full gap-3 p-2 border border-border text-left hover:bg-muted/50 disabled:opacity-60 transition-colors group"
+                        className="h-auto w-full justify-start gap-3 rounded-md border border-border p-2 text-left whitespace-normal hover:bg-muted/50 disabled:opacity-60 transition-colors group"
                         onClick={() => handleAddFromSearch(result)}
                       >
                         <div className="w-32 h-20 flex-shrink-0 overflow-hidden relative">
@@ -320,7 +320,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                             {result.channelTitle}
                           </p>
                         </div>
-                      </div>
+                      </Button>
                     ))}
                   </div>
                 </ScrollArea>
