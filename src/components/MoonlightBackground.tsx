@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-export const MoonlightBackground = () => {
+export const MoonlightBackground = ({ showMoon = true }: { showMoon?: boolean }) => {
   // More stars for richer sky
   const stars = useMemo(() => 
     Array.from({ length: 30 }, (_, i) => ({
@@ -104,7 +104,7 @@ export const MoonlightBackground = () => {
       />
 
       {/* Moon - high detail */}
-      <div className="absolute top-16 right-16 md:top-24 md:right-24 lg:top-32 lg:right-32">
+      {showMoon && <div className="absolute top-16 right-16 md:top-24 md:right-24 lg:top-32 lg:right-32">
         <div className="relative">
           {/* Moon outer glow */}
           <div 
@@ -131,7 +131,7 @@ export const MoonlightBackground = () => {
             <div className="absolute bottom-[35%] right-[30%] w-[10%] h-[10%] rounded-full" style={{ background: 'hsl(216 22% 75%)', opacity: 0.25 }} />
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Ambient moonlight cast */}
       <div 

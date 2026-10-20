@@ -41,7 +41,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      <MoonlightBackground />
+      <MoonlightBackground showMoon={false} />
       <HeroSection />
 
       <main className="relative pt-8 md:pt-12">
