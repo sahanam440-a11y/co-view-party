@@ -17,6 +17,15 @@ interface VideoCallProps {
   sessionId: string;
 }
 
+type WebkitFullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type WebkitFullscreenElement = HTMLDivElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
 export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
@@ -97,8 +106,9 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       try {
         if (containerRef.current.requestFullscreen) {
           await containerRef.current.requestFullscreen();
-        } else if ((containerRef.current as any).webkitRequestFullscreen) {
-          await (containerRef.current as any).webkitRequestFullscreen();
+        } else {
+          const container = containerRef.current as WebkitFullscreenElement;
+          if (container.webkitRequestFullscreen) await container.webkitRequestFullscreen();
         }
         setIsFullscreen(true);
         setIsPiP(false);
@@ -109,8 +119,9 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       try {
         if (document.exitFullscreen) {
           await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
+        } else {
+          const webkitDocument = document as WebkitFullscreenDocument;
+          if (webkitDocument.webkitExitFullscreen) await webkitDocument.webkitExitFullscreen();
         }
         setIsFullscreen(false);
       } catch (err) {
@@ -124,7 +135,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     const handleFullscreenChange = () => {
       const isCurrentlyFullscreen = !!(
         document.fullscreenElement || 
-        (document as any).webkitFullscreenElement
+        (document as WebkitFullscreenDocument).webkitFullscreenElement
       );
       setIsFullscreen(isCurrentlyFullscreen);
     };

@@ -145,10 +145,8 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
         throw new Error(data.error);
       }
 
-      const results: VideoSearchResult[] = (data?.results || []).map((r: any) => ({
-        ...r,
-        platform: 'youtube' as const,
-      }));
+      const responseData = data as { results?: VideoSearchResult[] };
+      const results = responseData.results || [];
 
       if (results.length === 0) {
         setSearchError('No videos found');
@@ -316,6 +314,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="Video title"
+                      maxLength={200}
                     />
                   </div>
                   {addError && (

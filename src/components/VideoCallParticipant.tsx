@@ -28,38 +28,40 @@ export const VideoCallParticipant = ({
 
   // Attach camera video track
   useEffect(() => {
-    if (!videoRef.current || !participant.videoTrack) return;
+    const videoElement = videoRef.current;
+    if (!videoElement || !participant.videoTrack) return;
 
     const publication = participant.videoTrack;
     if (publication.track) {
       const mediaTrack = publication.track;
       if (mediaTrack.kind === Track.Kind.Video) {
-        mediaTrack.attach(videoRef.current);
+        mediaTrack.attach(videoElement);
       }
     }
 
     return () => {
       if (publication.track) {
-        publication.track.detach(videoRef.current!);
+        publication.track.detach(videoElement);
       }
     };
   }, [participant.videoTrack]);
 
   // Attach screen share track
   useEffect(() => {
-    if (!screenRef.current || !participant.screenTrack) return;
+    const screenElement = screenRef.current;
+    if (!screenElement || !participant.screenTrack) return;
 
     const publication = participant.screenTrack;
     if (publication.track) {
       const mediaTrack = publication.track;
       if (mediaTrack.kind === Track.Kind.Video) {
-        mediaTrack.attach(screenRef.current);
+        mediaTrack.attach(screenElement);
       }
     }
 
     return () => {
       if (publication.track) {
-        publication.track.detach(screenRef.current!);
+        publication.track.detach(screenElement);
       }
     };
   }, [participant.screenTrack]);
