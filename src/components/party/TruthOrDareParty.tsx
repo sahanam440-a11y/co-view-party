@@ -100,7 +100,7 @@ export const TruthOrDareParty = () => {
             <Button
               size="lg"
               onClick={() => handlePick('truth')}
-              className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white border-0 px-8 py-6 text-lg"
+              className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0 px-8 py-6 text-lg"
             >
               <Zap className="h-5 w-5 mr-2" />
               Truth
@@ -108,7 +108,7 @@ export const TruthOrDareParty = () => {
             <Button
               size="lg"
               onClick={() => handlePick('dare')}
-              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white border-0 px-8 py-6 text-lg"
+              className="bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90 text-primary-foreground border-0 px-8 py-6 text-lg"
             >
               <Flame className="h-5 w-5 mr-2" />
               Dare
@@ -119,8 +119,8 @@ export const TruthOrDareParty = () => {
         <div className="flex flex-col items-center gap-6 py-6 w-full max-w-md">
           {/* Category badge */}
           <span className={cn(
-            "px-4 py-1.5 rounded-full text-sm font-semibold uppercase tracking-wider text-white",
-            category === 'truth' ? "bg-gradient-to-r from-blue-500 to-cyan-500" : "bg-gradient-to-r from-red-500 to-orange-500"
+            "px-4 py-1.5 rounded-full text-sm font-semibold uppercase tracking-wider text-primary-foreground",
+            category === 'truth' ? "bg-gradient-to-r from-primary to-secondary" : "bg-gradient-to-r from-secondary to-primary"
           )}>
             {category === 'truth' ? '🔵 Truth' : '🔴 Dare'}
           </span>

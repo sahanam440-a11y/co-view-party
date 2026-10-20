@@ -67,7 +67,7 @@ export const WhosMostLikelyTo = () => {
         <p className="text-muted-foreground text-sm text-center max-w-xs">
           Read the prompt aloud. Everyone points to the person they think fits best!
         </p>
-        <Button size="lg" onClick={getNext} className="px-8 py-6 text-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0">
+        <Button size="lg" onClick={getNext} className="px-8 py-6 text-lg bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0">
           <Users className="h-5 w-5 mr-2" />
           Start Playing
         </Button>
@@ -96,7 +96,7 @@ export const WhosMostLikelyTo = () => {
       </p>
 
       {/* Next */}
-      <Button onClick={getNext} size="lg" className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0">
+      <Button onClick={getNext} size="lg" className="gap-2 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0">
         <RotateCcw className="h-4 w-4" />
         Next Question
       </Button>

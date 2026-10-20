@@ -76,7 +76,7 @@ export const HotTakesParty = () => {
         <p className="text-muted-foreground text-sm text-center max-w-xs">
           Unpopular opinions! Vote agree or disagree and debate with friends.
         </p>
-        <Button size="lg" onClick={getNext} className="px-8 py-6 text-lg bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0">
+        <Button size="lg" onClick={getNext} className="px-8 py-6 text-lg bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0">
           <Flame className="h-5 w-5 mr-2" />
           Start Debating
         </Button>
@@ -106,7 +106,7 @@ export const HotTakesParty = () => {
           disabled={voted}
           className={cn(
             "px-6 py-5 text-base gap-2",
-            !voted ? "bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white border-0" : "bg-muted"
+            !voted ? "bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0" : "bg-muted"
           )}
         >
           <ThumbsUp className="h-5 w-5" />
@@ -118,7 +118,7 @@ export const HotTakesParty = () => {
           disabled={voted}
           className={cn(
             "px-6 py-5 text-base gap-2",
-            !voted ? "bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white border-0" : "bg-muted"
+            !voted ? "bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90 text-primary-foreground border-0" : "bg-muted"
           )}
         >
           <ThumbsDown className="h-5 w-5" />

@@ -76,7 +76,7 @@ export const NeverHaveIEver = () => {
         <p className="text-muted-foreground text-sm text-center max-w-xs">
           Read the statement aloud. Put a finger down if you HAVE done it!
         </p>
-        <Button size="lg" onClick={getNext} className="px-8 py-6 text-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0">
+        <Button size="lg" onClick={getNext} className="px-8 py-6 text-lg bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0">
           <Hand className="h-5 w-5 mr-2" />
           Start Playing
         </Button>
@@ -106,7 +106,7 @@ export const NeverHaveIEver = () => {
           disabled={answered}
           className={cn(
             "px-6 py-5 text-base gap-2",
-            !answered && "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white border-0"
+            !answered && "bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90 text-primary-foreground border-0"
           )}
         >
           <ThumbsDown className="h-5 w-5" />
@@ -119,7 +119,7 @@ export const NeverHaveIEver = () => {
           disabled={answered}
           className={cn(
             "px-6 py-5 text-base gap-2",
-            !answered && "bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white border-0"
+            !answered && "bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground border-0"
           )}
         >
           <ThumbsUp className="h-5 w-5" />
