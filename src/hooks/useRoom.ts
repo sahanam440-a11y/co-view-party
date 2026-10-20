@@ -276,19 +276,23 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
 
     if (positionError) throw new Error('Could not load the playlist order. Please try again.');
 
-    const { error } = await supabase.from('playlist_items').insert({
+    const { data: insertedItem, error } = await supabase.from('playlist_items').insert({
       room_id: room.id,
       video_url: videoUrl,
       video_title: videoTitle,
       video_thumbnail: videoThumbnail || null,
       added_by: userName,
       position: (lastItem?.position ?? -1) + 1,
-    });
+    }).select('*').single();
 
     if (error) {
       console.error('Failed to add playlist item:', error);
       throw new Error('Could not add this video. Please try again.');
     }
+
+    setPlaylist((current) => current.some((item) => item.id === insertedItem.id)
+      ? current
+      : [...current, insertedItem].sort((a, b) => a.position - b.position));
   }, [room?.id, userName]);
 
   // Remove from playlist

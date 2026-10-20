@@ -39,25 +39,9 @@ interface PlaylistProps {
   onPlay: (item: PlaylistItem) => void;
 }
 
-// Extract Instagram Reel ID
-const extractInstagramReelId = (url: string): string | null => {
-  const patterns = [
-    /instagram\.com\/reel\/([A-Za-z0-9_-]+)/,
-    /instagram\.com\/reels\/([A-Za-z0-9_-]+)/,
-    /instagram\.com\/p\/([A-Za-z0-9_-]+)/,
-  ];
-  
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-};
-
 // Detect video platform
-const detectPlatform = (url: string): 'youtube' | 'instagram' | 'unknown' => {
+const detectPlatform = (url: string): 'youtube' | 'unknown' => {
   if (extractYouTubeId(url)) return 'youtube';
-  if (extractInstagramReelId(url)) return 'instagram';
   return 'unknown';
 };
 
@@ -67,7 +51,7 @@ export const getYouTubeThumbnail = (videoId: string | null): string | null => {
 };
 
 // Export extractors for use in other components
-export { extractYouTubeId, extractInstagramReelId, detectPlatform };
+export { extractYouTubeId, detectPlatform };
 
 export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -186,7 +170,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
     setSearchError(null);
     setAddingVideoId(result.id);
     try {
-      await onAdd(videoUrl, result.title, result.thumbnail);
+      await onAdd(videoUrl, result.title.slice(0, 200), result.thumbnail);
       toast.success('Video added to the playlist');
       setIsOpen(false);
     } catch (err) {
@@ -405,10 +389,6 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                           className="w-full h-full object-cover"
                           loading="lazy"
                         />
-                      ) : platform === 'instagram' ? (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-secondary">
-                          <span className="text-primary-foreground text-xs font-bold">IG</span>
-                        </div>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <Music className="h-5 w-5 text-muted-foreground" />
@@ -420,9 +400,6 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                     <div className="flex-1 min-w-0 overflow-hidden">
                       <div className="flex items-center gap-1">
                         <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
-                        {platform === 'instagram' && (
-                          <span className="text-[10px] px-1 py-0.5 bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded">IG</span>
-                        )}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
                       {isPlaying && <span className="text-xs text-primary font-medium">Now Playing</span>}

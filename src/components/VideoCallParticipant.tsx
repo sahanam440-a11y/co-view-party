@@ -67,13 +67,13 @@ export const VideoCallParticipant = ({
   const getQualityColor = (quality: NetworkQuality) => {
     switch (quality) {
       case 'excellent':
-        return 'text-green-400';
+        return 'text-primary';
       case 'good':
-        return 'text-yellow-400';
+        return 'text-secondary';
       case 'poor':
-        return 'text-red-400';
+        return 'text-destructive';
       default:
-        return 'text-white/60';
+        return 'text-muted-foreground';
     }
   };
 
@@ -145,8 +145,8 @@ export const VideoCallParticipant = ({
             {isCurrentUser ? 'You' : participant.name.split(' ')[0]}
           </span>
           {participant.isMuted && (
-            <div className="w-4 h-4 flex items-center justify-center rounded-full bg-red-500/90">
-              <MicOff className="h-2.5 w-2.5 text-white" />
+            <div className="w-4 h-4 flex items-center justify-center rounded-full bg-destructive">
+              <MicOff className="h-2.5 w-2.5 text-destructive-foreground" />
             </div>
           )}
         </div>
@@ -222,12 +222,12 @@ export const VideoCallParticipant = ({
       <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between">
         <div className="flex items-center gap-3 min-w-0">
           <span className={cn(
-            'font-semibold text-white drop-shadow-lg truncate',
+          'font-semibold text-foreground drop-shadow-lg truncate',
             isSpotlight ? 'text-lg' : 'text-base'
           )}>
             {participant.name}
             {isCurrentUser && (
-              <span className="ml-2 text-white/70 font-normal text-sm">(You)</span>
+              <span className="ml-2 text-foreground/70 font-normal text-sm">(You)</span>
             )}
           </span>
         </div>
@@ -238,25 +238,25 @@ export const VideoCallParticipant = ({
             'flex items-center justify-center rounded-full transition-all shadow-lg',
             isSpotlight ? 'h-10 w-10' : 'h-8 w-8',
             participant.isMuted 
-              ? 'bg-red-500' 
+              ? 'bg-destructive' 
               : participant.isSpeaking 
                 ? 'bg-primary animate-pulse' 
-                : 'bg-white/20 backdrop-blur-sm'
+                : 'bg-background/70 backdrop-blur-sm'
           )}>
             {participant.isMuted ? (
-              <MicOff className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
+              <MicOff className={cn('text-destructive-foreground', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             ) : (
-              <Mic className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
+              <Mic className={cn('text-foreground', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             )}
           </div>
 
           {/* Video off indicator */}
           {!participant.isVideoEnabled && (
             <div className={cn(
-              'flex items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shadow-lg',
+              'flex items-center justify-center rounded-full bg-background/70 backdrop-blur-sm shadow-lg',
               isSpotlight ? 'h-10 w-10' : 'h-8 w-8'
             )}>
-              <VideoOff className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
+              <VideoOff className={cn('text-foreground', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             </div>
           )}
         </div>
@@ -270,7 +270,7 @@ export const VideoCallParticipant = ({
             isSpotlight ? 'rounded-none' : 'rounded-2xl'
           )} 
           style={{ 
-            boxShadow: '0 0 20px rgba(var(--primary), 0.4), inset 0 0 20px rgba(var(--primary), 0.1)' 
+            boxShadow: '0 0 20px hsl(var(--primary) / 0.4), inset 0 0 20px hsl(var(--primary) / 0.1)' 
           }}
           />
         </div>
