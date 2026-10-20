@@ -1,0 +1,1 @@
+- Keep YouTube URL parsing in `src/lib/youtubeUrl.ts` so playlist entry points share one tested validator and supported formats stay consistent.
