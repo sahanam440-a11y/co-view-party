@@ -4,7 +4,7 @@
    return (
      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
        {/* Deep night sky gradient */}
-       <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--background))] via-[hsl(220,30%,8%)] to-[hsl(220,35%,4%)]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-card to-background" />
        
        {/* Subtle stars */}
        <div className="absolute inset-0">
@@ -24,7 +24,7 @@
        
        {/* Soft moon glow */}
        <div 
-         className="absolute w-32 h-32 rounded-full bg-secondary/5 blur-3xl"
+         className="absolute w-32 h-32 rounded-full bg-primary/10 blur-3xl"
          style={{ top: '10%', right: '15%' }}
        />
        
