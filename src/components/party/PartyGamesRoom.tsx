@@ -62,7 +62,7 @@ export const PartyGamesRoom = () => {
         </Button>
 
         {/* Game content */}
-        <div className="bg-card/40 backdrop-blur-md border border-border/50 rounded-2xl overflow-hidden">
+        <div className="glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-cinematic">
           {activeGame === 'truth-or-dare' && <TruthOrDareParty />}
           {activeGame === 'never-have-i-ever' && <NeverHaveIEver />}
           {activeGame === 'whos-most-likely' && <WhosMostLikelyTo />}

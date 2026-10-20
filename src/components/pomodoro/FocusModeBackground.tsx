@@ -20,11 +20,11 @@ export const FocusModeBackground = ({ mode }: FocusModeBackgroundProps) => {
       {mode === 'focus' && (
         <>
           {/* Deep focus gradient - calming deep blue/purple */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[hsl(230,50%,5%)] via-[hsl(250,40%,8%)] to-[hsl(260,35%,12%)] opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-card to-accent opacity-80" />
           
           {/* Subtle vignette for focus */}
-          <div className="absolute inset-0 bg-radial-gradient from-transparent via-transparent to-black/40" 
-               style={{ background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.4) 100%)' }} />
+          <div className="absolute inset-0" 
+               style={{ background: 'radial-gradient(ellipse at center, transparent 30%, hsl(var(--background) / 0.45) 100%)' }} />
           
           {/* Minimal floating particles - very subtle */}
           <div className="absolute inset-0">
@@ -50,7 +50,7 @@ export const FocusModeBackground = ({ mode }: FocusModeBackgroundProps) => {
       {mode === 'break' && (
         <>
           {/* Break mode gradient - warmer, more inviting */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[hsl(280,30%,12%)] via-[hsl(320,25%,15%)] to-[hsl(350,20%,10%)] opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-accent to-card opacity-80" />
           
           {/* Playful floating elements */}
           <div className="absolute inset-0 overflow-hidden">
@@ -64,9 +64,7 @@ export const FocusModeBackground = ({ mode }: FocusModeBackgroundProps) => {
                   height: `${20 + i * 8}px`,
                   left: `${10 + i * 12}%`,
                   top: `${60 + Math.sin(i) * 20}%`,
-                  background: `linear-gradient(135deg, 
-                    hsl(${280 + i * 20}, 60%, 50%, 0.15), 
-                    hsl(${300 + i * 20}, 50%, 60%, 0.1))`,
+                  background: `linear-gradient(135deg, hsl(var(--primary) / ${0.07 + (i % 3) * 0.015}), hsl(var(--secondary) / 0.08))`,
                   animationDelay: `${i * 0.3}s`,
                   animationDuration: `${2 + i * 0.3}s`,
                 }}
@@ -89,7 +87,7 @@ export const FocusModeBackground = ({ mode }: FocusModeBackgroundProps) => {
           </div>
           
           {/* Warm glow at bottom */}
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-48 bg-gradient-to-t from-pink-500/5 to-transparent blur-3xl" />
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-48 bg-gradient-to-t from-secondary/10 to-transparent blur-3xl" />
           
           {/* Coffee emoji hint */}
           <div className="absolute bottom-8 right-8 text-4xl opacity-20 animate-bounce" style={{ animationDuration: '3s' }}>
