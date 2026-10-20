@@ -48,8 +48,8 @@ const StatusDot = ({ status }: { status: PresenceStatus }) => (
   <span
     className={cn(
       'inline-block h-2.5 w-2.5 rounded-full border border-background shrink-0',
-      status === 'online' && 'bg-green-500 shadow-[0_0_6px_1px_rgba(34,197,94,0.45)]',
-      status === 'away' && 'bg-yellow-500 animate-pulse',
+      status === 'online' && 'bg-primary shadow-[0_0_6px_1px_hsl(var(--primary)/0.45)]',
+      status === 'away' && 'bg-secondary animate-pulse',
       status === 'offline' && 'bg-muted-foreground/40',
     )}
   />
@@ -84,7 +84,7 @@ export const ParticipantsList = ({ participants, currentSessionId, onlineSession
   });
 
   return (
-    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-glow-primary">
+    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-cinematic">
       <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_0%_0%,hsl(var(--aura-primary)/0.12),transparent_60%)]" />
       <div className="relative p-3 border-b border-border/60 flex items-center gap-2">
         <Users className="h-5 w-5 text-[hsl(var(--aura-primary))]" />
@@ -93,7 +93,7 @@ export const ParticipantsList = ({ participants, currentSessionId, onlineSession
 
         {/* Online badge */}
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="inline-block h-2 w-2 rounded-full bg-green-500 shadow-[0_0_8px_hsl(142_70%_50%/0.7)] animate-pulse" />
+          <span className="inline-block h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.7)] animate-pulse" />
           {onlineCount} active
         </span>
       </div>
@@ -146,9 +146,9 @@ export const ParticipantsList = ({ participants, currentSessionId, onlineSession
                           className={cn(
                             'text-[11px] leading-tight block',
                             p.status === 'online'
-                              ? 'text-green-500'
+                              ? 'text-primary'
                               : p.status === 'away'
-                                ? 'text-yellow-500'
+                                ? 'text-secondary'
                                 : 'text-muted-foreground',
                           )}
                         >
@@ -163,13 +163,13 @@ export const ParticipantsList = ({ participants, currentSessionId, onlineSession
                       {/* Host crown */}
                       {p.is_host && (
                         <span title="Host">
-                          <Crown className="h-4 w-4 text-yellow-500" />
+                          <Crown className="h-4 w-4 text-secondary" />
                         </span>
                       )}
 
                       {/* Connection indicator */}
                       {p.status === 'online' ? (
-                        <Wifi className="h-3.5 w-3.5 text-green-500/60" />
+                        <Wifi className="h-3.5 w-3.5 text-primary/70" />
                       ) : p.status === 'offline' ? (
                         <WifiOff className="h-3.5 w-3.5 text-muted-foreground/40" />
                       ) : null}

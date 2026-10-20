@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+import { extractYouTubeId } from '@/lib/youtubeUrl';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
@@ -37,20 +38,6 @@ interface PlaylistProps {
   onRemove: (id: string) => void;
   onPlay: (item: PlaylistItem) => void;
 }
-
-// Extract YouTube video ID
-const extractYouTubeId = (url: string): string | null => {
-  const patterns = [
-    /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
-    /^([a-zA-Z0-9_-]{11})$/,
-  ];
-  
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-};
 
 // Extract Instagram Reel ID
 const extractInstagramReelId = (url: string): string | null => {
