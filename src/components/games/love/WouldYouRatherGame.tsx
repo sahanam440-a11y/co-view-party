@@ -62,11 +62,11 @@ export const WouldYouRatherGame = ({ roomId, sessionId, userName }: WouldYouRath
     <div className="p-4 space-y-4">
       <div className="text-center mb-6">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
-          <h3 className="text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
+          <Heart className="w-5 h-5 text-secondary" fill="currentColor" />
+          <h3 className="text-lg font-bold text-luxe">
             Would You Rather
           </h3>
-          <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
+          <Heart className="w-5 h-5 text-secondary" fill="currentColor" />
         </div>
         <p className="text-muted-foreground text-xs">Discuss together and pick! 💕</p>
       </div>
@@ -79,14 +79,14 @@ export const WouldYouRatherGame = ({ roomId, sessionId, userName }: WouldYouRath
             "w-full p-4 rounded-xl border-2 text-left transition-all duration-300",
             "hover:scale-[1.02] active:scale-[0.98]",
             selected === 'a' 
-              ? "border-pink-500 bg-pink-500/20" 
+              ? "border-primary bg-primary/15" 
               : selected === 'b'
               ? "border-border/30 opacity-50"
-              : "border-pink-500/30 hover:border-pink-500/60 bg-pink-500/5"
+              : "border-primary/30 hover:border-primary/60 bg-primary/5"
           )}
         >
           <div className="flex items-start gap-3">
-            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 font-bold">
+            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
               A
             </span>
             <p className="text-sm pt-1">{currentScenario.a}</p>
@@ -106,14 +106,14 @@ export const WouldYouRatherGame = ({ roomId, sessionId, userName }: WouldYouRath
             "w-full p-4 rounded-xl border-2 text-left transition-all duration-300",
             "hover:scale-[1.02] active:scale-[0.98]",
             selected === 'b' 
-              ? "border-rose-500 bg-rose-500/20" 
+              ? "border-secondary bg-secondary/15" 
               : selected === 'a'
               ? "border-border/30 opacity-50"
-              : "border-rose-500/30 hover:border-rose-500/60 bg-rose-500/5"
+              : "border-secondary/30 hover:border-secondary/60 bg-secondary/5"
           )}
         >
           <div className="flex items-start gap-3">
-            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold">
+            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center text-secondary font-bold">
               B
             </span>
             <p className="text-sm pt-1">{currentScenario.b}</p>
@@ -128,7 +128,7 @@ export const WouldYouRatherGame = ({ roomId, sessionId, userName }: WouldYouRath
           </p>
           <Button
             onClick={handleNext}
-            className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+            className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
           >
             Next Question
             <ArrowRight className="w-4 h-4 ml-2" />
