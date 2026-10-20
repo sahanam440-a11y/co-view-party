@@ -14,9 +14,9 @@ const NetworkQualityIndicator = ({ quality }: { quality: NetworkQuality }) => {
   const getQualityColor = () => {
     switch (quality) {
       case 'excellent':
-        return 'text-green-500';
+        return 'text-primary';
       case 'good':
-        return 'text-yellow-500';
+        return 'text-secondary';
       case 'poor':
         return 'text-destructive';
       default:
@@ -89,7 +89,7 @@ export const VoiceChat = ({ roomCode, userName, sessionId }: VoiceChatProps) => 
   const voiceParticipantsCount = participants.filter(p => !p.isMuted).length;
 
   return (
-    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-glow-primary">
+    <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-cinematic">
       <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_100%_0%,hsl(var(--aura-secondary)/0.15),transparent_60%)]" />
       {/* Header */}
       <div className="relative p-3 border-b border-border/60 flex items-center justify-between">
@@ -213,7 +213,7 @@ const VoiceParticipantBadge = ({ participant, isCurrentUser }: VoiceParticipantB
       className={cn(
         'flex items-center gap-2 px-3 py-1.5 rounded-full text-sm transition-all',
         participant.isSpeaking
-          ? 'bg-primary/20 border-2 border-primary ring-2 ring-primary/30'
+          ? 'bg-primary/15 border-2 border-primary ring-2 ring-primary/20'
           : participant.isMuted
             ? 'bg-muted/50 border border-border/50'
             : 'bg-card border border-border'

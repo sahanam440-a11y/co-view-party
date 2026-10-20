@@ -17,6 +17,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
+import { toast } from 'sonner';
+import { extractYouTubeId } from '@/lib/youtubeUrl';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
@@ -32,44 +34,14 @@ interface PlaylistProps {
   items: PlaylistItem[];
   currentVideoUrl: string | null;
   isHost: boolean;
-  onAdd: (url: string, title: string, thumbnail?: string) => void;
+  onAdd: (url: string, title: string, thumbnail?: string) => Promise<void>;
   onRemove: (id: string) => void;
   onPlay: (item: PlaylistItem) => void;
 }
 
-// Extract YouTube video ID
-const extractYouTubeId = (url: string): string | null => {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
-    /^([a-zA-Z0-9_-]{11})$/,
-  ];
-  
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-};
-
-// Extract Instagram Reel ID
-const extractInstagramReelId = (url: string): string | null => {
-  const patterns = [
-    /instagram\.com\/reel\/([A-Za-z0-9_-]+)/,
-    /instagram\.com\/reels\/([A-Za-z0-9_-]+)/,
-    /instagram\.com\/p\/([A-Za-z0-9_-]+)/,
-  ];
-  
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-};
-
 // Detect video platform
-const detectPlatform = (url: string): 'youtube' | 'instagram' | 'unknown' => {
+const detectPlatform = (url: string): 'youtube' | 'unknown' => {
   if (extractYouTubeId(url)) return 'youtube';
-  if (extractInstagramReelId(url)) return 'instagram';
   return 'unknown';
 };
 
@@ -79,7 +51,7 @@ export const getYouTubeThumbnail = (videoId: string | null): string | null => {
 };
 
 // Export extractors for use in other components
-export { extractYouTubeId, extractInstagramReelId, detectPlatform };
+export { extractYouTubeId, detectPlatform };
 
 export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -92,6 +64,9 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   const [searchResults, setSearchResults] = useState<VideoSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [addingVideoId, setAddingVideoId] = useState<string | null>(null);
+  const [isAddingManual, setIsAddingManual] = useState(false);
 
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -115,27 +90,30 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   const handleAddManual = async () => {
     if (!url.trim()) return;
 
-    const platform = detectPlatform(url);
     const youtubeId = extractYouTubeId(url);
-    
+    if (!youtubeId) {
+      setAddError('Enter a valid YouTube video link, including a Shorts or live link.');
+      return;
+    }
+
     let videoTitle = title.trim();
     if (!videoTitle) {
-      if (platform === 'instagram') {
-        videoTitle = `Instagram Reel`;
-      } else {
-        videoTitle = `Video ${items.length + 1}`;
-      }
+      videoTitle = `Video ${items.length + 1}`;
     }
-    
-    // For YouTube, use YouTube thumbnail; for Instagram, we'll handle it in display
-    const thumbnail = youtubeId 
-      ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` 
-      : undefined;
 
-    onAdd(url, videoTitle, thumbnail);
-    setUrl('');
-    setTitle('');
-    setIsOpen(false);
+    setAddError(null);
+    setIsAddingManual(true);
+    try {
+      await onAdd(url.trim(), videoTitle, `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg`);
+      toast.success('Video added to the playlist');
+      setUrl('');
+      setTitle('');
+      setIsOpen(false);
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : 'Could not add this video. Please try again.');
+    } finally {
+      setIsAddingManual(false);
+    }
   };
 
   const handleSearch = async () => {
@@ -151,20 +129,24 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
       });
 
       if (error) {
-        console.error('Supabase function error:', error);
-        // Handle FunctionsHttpError, FunctionsRelayError, FunctionsFetchError
-        const errorMessage = error.message || 'Search failed';
+        console.error('YouTube search function error:', error);
+        let errorMessage = error.message || 'Search failed';
+        if ('context' in error && error.context instanceof Response) {
+          const body = await error.context.clone().json().catch(() => null) as { error?: string; details?: { error?: { message?: string } } } | null;
+          errorMessage = body?.details?.error?.message || body?.error || errorMessage;
+        }
         throw new Error(errorMessage);
       }
 
       if (!data) {
         throw new Error('No response from search');
       }
+      if (data.error) {
+        throw new Error(data.error);
+      }
 
-      const results: VideoSearchResult[] = (data?.results || []).map((r: any) => ({
-        ...r,
-        platform: 'youtube' as const,
-      }));
+      const responseData = data as { results?: VideoSearchResult[] };
+      const results = responseData.results || [];
 
       if (results.length === 0) {
         setSearchError('No videos found');
@@ -181,9 +163,19 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
     }
   };
 
-  const handleAddFromSearch = (result: VideoSearchResult) => {
+  const handleAddFromSearch = async (result: VideoSearchResult) => {
     const videoUrl = `https://www.youtube.com/watch?v=${result.id}`;
-    onAdd(videoUrl, result.title, result.thumbnail);
+    setSearchError(null);
+    setAddingVideoId(result.id);
+    try {
+      await onAdd(videoUrl, result.title.slice(0, 200), result.thumbnail);
+      toast.success('Video added to the playlist');
+      setIsOpen(false);
+    } catch (err) {
+      setSearchError(err instanceof Error ? err.message : 'Could not add this video. Please try again.');
+    } finally {
+      setAddingVideoId(null);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -205,7 +197,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
         <div className="flex items-center gap-2">
           <Music className="h-5 w-5 text-[hsl(var(--aura-primary))]" />
           <h3 className="font-semibold tracking-wide text-luxe">Playlist</h3>
-          <span className="text-xs text-muted-foreground px-1.5 py-0.5 rounded-full border border-white/10 bg-white/5">{items.length}</span>
+          <span className="text-xs text-muted-foreground px-1.5 py-0.5 rounded-full border border-border/60 bg-muted/30">{items.length}</span>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
@@ -258,7 +250,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                 {searchResults.length === 0 && !isSearching && !searchError && (
                     <div className="text-center py-12 text-muted-foreground">
                       <Search className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                      <p>Search for videos to add</p>
+                      <p>Find something to watch together</p>
                     </div>
                   )}
 
@@ -271,9 +263,12 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-4">
                     {searchResults.map((result) => (
-                      <div
+                      <Button
+                        variant="ghost"
                         key={result.id}
-                        className="flex gap-3 p-2 border border-border hover:bg-muted/50 transition-colors group cursor-pointer"
+                        type="button"
+                        disabled={addingVideoId !== null}
+                        className="h-auto w-full justify-start gap-3 rounded-md border border-border p-2 text-left whitespace-normal hover:bg-muted/50 disabled:opacity-60 transition-colors group"
                         onClick={() => handleAddFromSearch(result)}
                       >
                         <div className="w-32 h-20 flex-shrink-0 overflow-hidden relative">
@@ -283,7 +278,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute inset-0 bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <Plus className="h-6 w-6" />
+                            {addingVideoId === result.id ? <Loader2 className="h-6 w-6 animate-spin" /> : <Plus className="h-6 w-6" />}
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -294,7 +289,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                             {result.channelTitle}
                           </p>
                         </div>
-                      </div>
+                      </Button>
                     ))}
                   </div>
                 </ScrollArea>
@@ -307,10 +302,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                     <Input
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
-                      placeholder="YouTube or Instagram Reel URL..."
+                      placeholder="Paste a YouTube video link..."
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Supports: YouTube, YouTube Shorts, Instagram Reels
+                      YouTube videos, Shorts, and live streams
                     </p>
                   </div>
                   <div>
@@ -319,10 +314,14 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="Video title"
+                      maxLength={200}
                     />
                   </div>
-                  <Button onClick={handleAddManual} className="w-full" disabled={!url.trim()}>
-                    Add to Playlist
+                  {addError && (
+                    <p role="alert" className="text-sm text-destructive">{addError}</p>
+                  )}
+                  <Button onClick={handleAddManual} className="w-full" disabled={!url.trim() || isAddingManual}>
+                    {isAddingManual ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Adding…</> : 'Add to Playlist'}
                   </Button>
                 </div>
               </TabsContent>
@@ -389,10 +388,6 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                           className="w-full h-full object-cover"
                           loading="lazy"
                         />
-                      ) : platform === 'instagram' ? (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-secondary">
-                          <span className="text-primary-foreground text-xs font-bold">IG</span>
-                        </div>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <Music className="h-5 w-5 text-muted-foreground" />
@@ -404,9 +399,6 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                     <div className="flex-1 min-w-0 overflow-hidden">
                       <div className="flex items-center gap-1">
                         <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
-                        {platform === 'instagram' && (
-                          <span className="text-[10px] px-1 py-0.5 bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded">IG</span>
-                        )}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
                       {isPlaying && <span className="text-xs text-primary font-medium">Now Playing</span>}

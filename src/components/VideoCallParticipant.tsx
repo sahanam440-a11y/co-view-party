@@ -28,38 +28,40 @@ export const VideoCallParticipant = ({
 
   // Attach camera video track
   useEffect(() => {
-    if (!videoRef.current || !participant.videoTrack) return;
+    const videoElement = videoRef.current;
+    if (!videoElement || !participant.videoTrack) return;
 
     const publication = participant.videoTrack;
     if (publication.track) {
       const mediaTrack = publication.track;
       if (mediaTrack.kind === Track.Kind.Video) {
-        mediaTrack.attach(videoRef.current);
+        mediaTrack.attach(videoElement);
       }
     }
 
     return () => {
       if (publication.track) {
-        publication.track.detach(videoRef.current!);
+        publication.track.detach(videoElement);
       }
     };
   }, [participant.videoTrack]);
 
   // Attach screen share track
   useEffect(() => {
-    if (!screenRef.current || !participant.screenTrack) return;
+    const screenElement = screenRef.current;
+    if (!screenElement || !participant.screenTrack) return;
 
     const publication = participant.screenTrack;
     if (publication.track) {
       const mediaTrack = publication.track;
       if (mediaTrack.kind === Track.Kind.Video) {
-        mediaTrack.attach(screenRef.current);
+        mediaTrack.attach(screenElement);
       }
     }
 
     return () => {
       if (publication.track) {
-        publication.track.detach(screenRef.current!);
+        publication.track.detach(screenElement);
       }
     };
   }, [participant.screenTrack]);
@@ -67,13 +69,13 @@ export const VideoCallParticipant = ({
   const getQualityColor = (quality: NetworkQuality) => {
     switch (quality) {
       case 'excellent':
-        return 'text-green-400';
+        return 'text-primary';
       case 'good':
-        return 'text-yellow-400';
+        return 'text-secondary';
       case 'poor':
-        return 'text-red-400';
+        return 'text-destructive';
       default:
-        return 'text-white/60';
+        return 'text-muted-foreground';
     }
   };
 
@@ -82,7 +84,7 @@ export const VideoCallParticipant = ({
     return (
       <div 
         className={cn(
-          'relative overflow-hidden bg-black h-full w-full',
+          'relative overflow-hidden bg-background h-full w-full',
           isSpotlight ? 'rounded-none' : 'rounded-2xl'
         )}
         onClick={onClick}
@@ -138,15 +140,15 @@ export const VideoCallParticipant = ({
         )}
 
         {/* Minimal overlay */}
-        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background/90 to-transparent" />
         
         <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between">
-          <span className="text-[10px] font-medium text-white truncate">
+          <span className="text-[10px] font-medium text-foreground truncate drop-shadow-lg">
             {isCurrentUser ? 'You' : participant.name.split(' ')[0]}
           </span>
           {participant.isMuted && (
-            <div className="w-4 h-4 flex items-center justify-center rounded-full bg-red-500/90">
-              <MicOff className="h-2.5 w-2.5 text-white" />
+            <div className="w-4 h-4 flex items-center justify-center rounded-full bg-destructive">
+              <MicOff className="h-2.5 w-2.5 text-destructive-foreground" />
             </div>
           )}
         </div>
@@ -159,7 +161,7 @@ export const VideoCallParticipant = ({
     <div 
       className={cn(
         'relative overflow-hidden h-full w-full transition-all duration-300',
-        isSpotlight ? 'bg-black rounded-none' : 'bg-muted/90 rounded-2xl cursor-pointer hover:ring-2 hover:ring-primary/50',
+        isSpotlight ? 'bg-background rounded-none' : 'bg-muted/90 rounded-2xl cursor-pointer hover:ring-2 hover:ring-primary/50',
         participant.isSpeaking && !isSpotlight && 'ring-2 ring-primary'
       )}
       onClick={onClick}
@@ -191,10 +193,10 @@ export const VideoCallParticipant = ({
       )}
 
       {/* Top gradient for badges */}
-      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-background/55 to-transparent pointer-events-none" />
 
       {/* Bottom gradient for info */}
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/40 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/80 via-background/50 to-transparent pointer-events-none" />
 
       {/* Screen sharing indicator */}
       {participant.isScreenSharing && !showScreenShare && (
@@ -207,7 +209,7 @@ export const VideoCallParticipant = ({
       {/* Network quality - top right */}
       <div className={cn(
         'absolute top-3 right-3 flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-sm',
-        isSpotlight ? 'bg-black/40' : 'bg-black/30'
+        isSpotlight ? 'bg-background/60' : 'bg-background/45'
       )}>
         <div className={getQualityColor(participant.connectionQuality)}>
           {participant.connectionQuality === 'poor' ? (
@@ -222,12 +224,12 @@ export const VideoCallParticipant = ({
       <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between">
         <div className="flex items-center gap-3 min-w-0">
           <span className={cn(
-            'font-semibold text-white drop-shadow-lg truncate',
+          'font-semibold text-foreground drop-shadow-lg truncate',
             isSpotlight ? 'text-lg' : 'text-base'
           )}>
             {participant.name}
             {isCurrentUser && (
-              <span className="ml-2 text-white/70 font-normal text-sm">(You)</span>
+              <span className="ml-2 text-foreground/70 font-normal text-sm">(You)</span>
             )}
           </span>
         </div>
@@ -238,25 +240,25 @@ export const VideoCallParticipant = ({
             'flex items-center justify-center rounded-full transition-all shadow-lg',
             isSpotlight ? 'h-10 w-10' : 'h-8 w-8',
             participant.isMuted 
-              ? 'bg-red-500' 
+              ? 'bg-destructive' 
               : participant.isSpeaking 
                 ? 'bg-primary animate-pulse' 
-                : 'bg-white/20 backdrop-blur-sm'
+                : 'bg-background/70 backdrop-blur-sm'
           )}>
             {participant.isMuted ? (
-              <MicOff className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
+              <MicOff className={cn('text-destructive-foreground', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             ) : (
-              <Mic className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
+              <Mic className={cn('text-foreground', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             )}
           </div>
 
           {/* Video off indicator */}
           {!participant.isVideoEnabled && (
             <div className={cn(
-              'flex items-center justify-center rounded-full bg-white/20 backdrop-blur-sm shadow-lg',
+              'flex items-center justify-center rounded-full bg-background/70 backdrop-blur-sm shadow-lg',
               isSpotlight ? 'h-10 w-10' : 'h-8 w-8'
             )}>
-              <VideoOff className={cn('text-white', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
+              <VideoOff className={cn('text-foreground', isSpotlight ? 'h-5 w-5' : 'h-4 w-4')} />
             </div>
           )}
         </div>
@@ -270,7 +272,7 @@ export const VideoCallParticipant = ({
             isSpotlight ? 'rounded-none' : 'rounded-2xl'
           )} 
           style={{ 
-            boxShadow: '0 0 20px rgba(var(--primary), 0.4), inset 0 0 20px rgba(var(--primary), 0.1)' 
+            boxShadow: '0 0 20px hsl(var(--primary) / 0.4), inset 0 0 20px hsl(var(--primary) / 0.1)' 
           }}
           />
         </div>

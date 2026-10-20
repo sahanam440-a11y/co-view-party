@@ -99,11 +99,11 @@ export const TruthOrDareGame = ({ roomId, sessionId, userName }: TruthOrDareGame
       {mode === 'select' ? (
         <div className="text-center space-y-6">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Heart className="w-6 h-6 text-pink-500" fill="currentColor" />
-            <h3 className="text-xl font-bold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
+            <Heart className="w-6 h-6 text-secondary" fill="currentColor" />
+            <h3 className="text-xl font-bold text-luxe">
               Truth or Dare
             </h3>
-            <Heart className="w-6 h-6 text-pink-500" fill="currentColor" />
+            <Heart className="w-6 h-6 text-secondary" fill="currentColor" />
           </div>
           
           <p className="text-muted-foreground text-sm">Choose your destiny, lovebirds! 💕</p>
@@ -112,7 +112,7 @@ export const TruthOrDareGame = ({ roomId, sessionId, userName }: TruthOrDareGame
             <Button
               onClick={() => handleChoice('truth')}
               size="lg"
-              className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white px-8"
+              className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground px-8"
             >
               <Heart className="w-5 h-5 mr-2" />
               Truth
@@ -120,7 +120,7 @@ export const TruthOrDareGame = ({ roomId, sessionId, userName }: TruthOrDareGame
             <Button
               onClick={() => handleChoice('dare')}
               size="lg"
-              className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8"
+              className="bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90 text-primary-foreground px-8"
             >
               <Flame className="w-5 h-5 mr-2" />
               Dare
@@ -131,7 +131,7 @@ export const TruthOrDareGame = ({ roomId, sessionId, userName }: TruthOrDareGame
         <div className="text-center space-y-6">
           <div className={cn(
             "inline-flex items-center gap-2 px-4 py-2 rounded-full",
-            mode === 'truth' ? "bg-pink-500/20 text-pink-400" : "bg-orange-500/20 text-orange-400"
+            mode === 'truth' ? "bg-primary/15 text-primary" : "bg-secondary/15 text-secondary"
           )}>
             {mode === 'truth' ? (
               <Heart className="w-4 h-4" fill="currentColor" />
@@ -146,8 +146,8 @@ export const TruthOrDareGame = ({ roomId, sessionId, userName }: TruthOrDareGame
           <div className={cn(
             "p-6 rounded-xl border-2",
             mode === 'truth' 
-              ? "bg-gradient-to-br from-pink-500/10 to-rose-500/10 border-pink-500/30" 
-              : "bg-gradient-to-br from-orange-500/10 to-red-500/10 border-orange-500/30"
+              ? "bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/30" 
+              : "bg-gradient-to-br from-secondary/10 to-primary/10 border-secondary/30"
           )}>
             <p className="text-lg font-medium leading-relaxed">{currentPrompt}</p>
           </div>
@@ -163,10 +163,10 @@ export const TruthOrDareGame = ({ roomId, sessionId, userName }: TruthOrDareGame
             <Button
               onClick={handleNext}
               className={cn(
-                "text-white",
+                "text-primary-foreground",
                 mode === 'truth' 
-                  ? "bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600"
-                  : "bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
+                  ? "bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
+                  : "bg-gradient-to-r from-secondary to-primary hover:from-secondary/90 hover:to-primary/90"
               )}
             >
               <RefreshCw className="w-4 h-4 mr-2" />

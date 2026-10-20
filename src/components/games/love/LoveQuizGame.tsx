@@ -89,21 +89,21 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
     <div className="p-4 space-y-4">
       <div className="text-center mb-4">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
-          <h3 className="text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
+          <Heart className="w-5 h-5 text-secondary" fill="currentColor" />
+          <h3 className="text-lg font-bold text-luxe">
             Love Quiz
           </h3>
-          <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
+          <Heart className="w-5 h-5 text-secondary" fill="currentColor" />
         </div>
         <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
           <span>Score: {score.correct}/{score.total}</span>
-          <span className="px-2 py-1 rounded-full bg-pink-500/20 text-pink-400">
+          <span className="px-2 py-1 rounded-full bg-primary/15 text-primary">
             {currentQuestion.category}
           </span>
         </div>
       </div>
 
-      <div className="bg-gradient-to-br from-pink-500/10 to-rose-500/10 border-2 border-pink-500/30 rounded-xl p-6">
+      <div className="bg-gradient-cinematic border border-border rounded-xl p-6">
         <p className="text-center text-lg font-medium mb-4">
           {currentQuestion.question}
         </p>
@@ -118,12 +118,12 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               placeholder="Type your answer..."
-              className="border-pink-500/30 focus:border-pink-500"
+              className="border-border focus:border-primary"
             />
             <Button
               onClick={handleSubmitAnswer}
               disabled={!answer.trim()}
-              className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+              className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
             >
               Lock In Answer
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -140,12 +140,12 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
               value={guess}
               onChange={(e) => setGuess(e.target.value)}
               placeholder="Your guess..."
-              className="border-pink-500/30 focus:border-pink-500"
+              className="border-border focus:border-primary"
             />
             <Button
               onClick={handleSubmitGuess}
               disabled={!guess.trim()}
-              className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+              className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
             >
               Submit Guess
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -157,7 +157,7 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
           <div className="space-y-4 text-center">
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Their answer:</p>
-              <p className="text-xl font-bold text-pink-400">"{savedAnswer}"</p>
+              <p className="text-xl font-bold text-primary">"{savedAnswer}"</p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Your guess:</p>
@@ -170,7 +170,7 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
                 <div className="flex gap-3 justify-center">
                   <Button
                     onClick={() => handleVerdict(true)}
-                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     <Check className="w-4 h-4 mr-2" />
                     Correct!
@@ -178,7 +178,7 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
                   <Button
                     onClick={() => handleVerdict(false)}
                     variant="outline"
-                    className="border-red-500/50 text-red-400 hover:bg-red-500/10"
+                    className="border-destructive/50 text-destructive hover:bg-destructive/10"
                   >
                     <X className="w-4 h-4 mr-2" />
                     Not quite
@@ -188,14 +188,14 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
             ) : (
               <div className={cn(
                 "pt-4 animate-fade-in",
-                isCorrect ? "text-green-400" : "text-pink-400"
+                isCorrect ? "text-primary" : "text-secondary"
               )}>
                 <p className="text-lg font-semibold">
                   {isCorrect ? "You know each other so well! 💕" : "Time to learn more about each other! 💖"}
                 </p>
                 <Button
                   onClick={handleNext}
-                  className="mt-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+                  className="mt-4 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-primary-foreground"
                 >
                   Next Question
                   <ArrowRight className="w-4 h-4 ml-2" />
@@ -212,7 +212,7 @@ export const LoveQuizGame = ({ roomId, sessionId, userName }: LoveQuizGameProps)
           onClick={handleReset}
           variant="ghost"
           size="sm"
-          className="text-pink-400"
+          className="text-primary"
         >
           <RotateCcw className="w-3 h-3 mr-1" />
           Reset

@@ -17,6 +17,15 @@ interface VideoCallProps {
   sessionId: string;
 }
 
+type WebkitFullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type WebkitFullscreenElement = HTMLDivElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
 export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
@@ -97,8 +106,9 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       try {
         if (containerRef.current.requestFullscreen) {
           await containerRef.current.requestFullscreen();
-        } else if ((containerRef.current as any).webkitRequestFullscreen) {
-          await (containerRef.current as any).webkitRequestFullscreen();
+        } else {
+          const container = containerRef.current as WebkitFullscreenElement;
+          if (container.webkitRequestFullscreen) await container.webkitRequestFullscreen();
         }
         setIsFullscreen(true);
         setIsPiP(false);
@@ -109,8 +119,9 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
       try {
         if (document.exitFullscreen) {
           await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
+        } else {
+          const webkitDocument = document as WebkitFullscreenDocument;
+          if (webkitDocument.webkitExitFullscreen) await webkitDocument.webkitExitFullscreen();
         }
         setIsFullscreen(false);
       } catch (err) {
@@ -124,7 +135,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     const handleFullscreenChange = () => {
       const isCurrentlyFullscreen = !!(
         document.fullscreenElement || 
-        (document as any).webkitFullscreenElement
+        (document as WebkitFullscreenDocument).webkitFullscreenElement
       );
       setIsFullscreen(isCurrentlyFullscreen);
     };
@@ -342,10 +353,10 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         size === 'large' ? 'w-16 h-16' : 'w-14 h-14',
         disabled && 'opacity-50 cursor-not-allowed',
         danger 
-          ? 'bg-red-500 hover:bg-red-600 text-white'
+          ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
           : active 
             ? 'bg-primary text-primary-foreground' 
-            : 'bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm'
+            : 'bg-background/80 hover:bg-background text-foreground backdrop-blur-sm border border-border/70'
       )}
     >
       <Icon className={size === 'large' ? 'h-7 w-7' : 'h-6 w-6'} />
@@ -355,7 +366,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   // Not connected state
   if (!isConnected && !isConnecting) {
     return (
-      <div className="rounded-xl bg-gradient-to-br from-card/80 to-card/60 backdrop-blur-xl border border-border/30 shadow-lg overflow-hidden">
+      <div className="rounded-xl bg-card/80 backdrop-blur-xl border border-border/60 shadow-cinematic overflow-hidden">
         <div className="p-6 text-center">
           <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
             <Video className="h-8 w-8 text-primary" />
@@ -382,7 +393,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   // Connecting state
   if (isConnecting) {
     return (
-      <div className="rounded-xl bg-gradient-to-br from-card/80 to-card/60 backdrop-blur-xl border border-border/30 shadow-lg overflow-hidden">
+      <div className="rounded-xl bg-card/80 backdrop-blur-xl border border-border/60 shadow-cinematic overflow-hidden">
         <div className="p-8 text-center">
           <div className="mx-auto h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center mb-4 animate-pulse">
             <Phone className="h-8 w-8 text-primary" />
@@ -401,7 +412,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     return (
       <>
         {/* Placeholder */}
-        <div className="rounded-xl bg-gradient-to-br from-card/60 to-card/40 backdrop-blur-xl border border-border/30 shadow-lg p-4">
+        <div className="rounded-xl bg-card/75 backdrop-blur-xl border border-border/60 shadow-cinematic p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 flex items-center justify-center rounded-full bg-primary/20 text-primary">
@@ -422,8 +433,8 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         <div
           ref={pipRef}
           className={cn(
-            'fixed z-50 rounded-2xl overflow-hidden shadow-2xl border border-white/20',
-            'bg-black',
+            'fixed z-50 rounded-2xl overflow-hidden shadow-cinematic border border-border/80',
+            'bg-background',
             isDragging && 'scale-105'
           )}
           style={{
@@ -450,22 +461,22 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
               onClick={toggleMute}
               className={cn(
                 'w-8 h-8 rounded-full flex items-center justify-center transition-colors',
-                isMuted ? 'bg-red-500' : 'bg-white/20'
+                isMuted ? 'bg-destructive' : 'bg-background/80 border border-border/70'
               )}
             >
-              {isMuted ? <MicOff className="h-4 w-4 text-white" /> : <Mic className="h-4 w-4 text-white" />}
+              {isMuted ? <MicOff className="h-4 w-4 text-destructive-foreground" /> : <Mic className="h-4 w-4 text-foreground" />}
             </button>
             <button
               onClick={handleToggleCall}
-              className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center"
+              className="w-8 h-8 rounded-full bg-destructive flex items-center justify-center"
             >
-              <PhoneOff className="h-4 w-4 text-white" />
+              <PhoneOff className="h-4 w-4 text-destructive-foreground" />
             </button>
             <button
               onClick={togglePiP}
-              className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"
+              className="w-8 h-8 rounded-full bg-background/80 border border-border/70 flex items-center justify-center"
             >
-              <Maximize2 className="h-4 w-4 text-white" />
+              <Maximize2 className="h-4 w-4 text-foreground" />
             </button>
           </div>
         </div>
@@ -478,7 +489,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
     return (
       <div 
         ref={containerRef}
-        className="fixed inset-0 z-50 bg-black flex flex-col"
+        className="fixed inset-0 z-50 bg-background flex flex-col"
       >
         {/* Main video area */}
         <div className="flex-1 relative">
@@ -512,7 +523,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             <div className="absolute top-4 right-4 flex flex-col gap-2">
               <button
                 onClick={toggleScreenShareFitMode}
-                className="h-10 px-3 rounded-full flex items-center justify-center gap-2 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors text-sm font-medium"
+                className="h-10 px-3 rounded-full flex items-center justify-center gap-2 bg-background/85 backdrop-blur-sm text-foreground hover:bg-background transition-colors text-sm font-medium border border-border/60"
               >
                 {screenShareFitMode === 'fit' ? (
                   <>
@@ -536,7 +547,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                       'w-9 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-colors',
                       zoomLevel === preset 
                         ? 'bg-primary text-primary-foreground' 
-                        : 'bg-black/50 backdrop-blur-sm text-white hover:bg-black/70'
+                        : 'bg-background/85 backdrop-blur-sm text-foreground hover:bg-background border border-border/60'
                     )}
                   >
                     {preset}x
@@ -577,7 +588,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           {spotlightParticipant && (
             <button
               onClick={() => setSpotlightId(null)}
-              className="absolute top-4 left-4 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white transition-colors"
+              className="absolute top-4 left-4 p-2 rounded-full bg-background/85 hover:bg-background text-foreground border border-border/60 transition-colors"
             >
               <RotateCcw className="h-5 w-5" />
             </button>
@@ -585,7 +596,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         </div>
 
         {/* Bottom controls */}
-        <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+        <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background via-background/70 to-transparent">
           <div className="flex items-center justify-center gap-4">
             <ControlButton
               onClick={toggleVideo}
@@ -623,13 +634,13 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
   return (
     <div 
       ref={containerRef}
-      className="rounded-xl bg-gradient-to-br from-card/80 to-card/60 backdrop-blur-xl border border-border/30 shadow-lg overflow-hidden"
+      className="rounded-xl bg-card/80 backdrop-blur-xl border border-border/60 shadow-cinematic overflow-hidden"
     >
       {/* Video area */}
       <div 
         ref={videoAreaRef}
         className={cn(
-          'relative bg-black overflow-hidden',
+          'relative bg-background overflow-hidden',
           isMobile ? 'aspect-[3/4]' : 'aspect-video'
         )}
         onTouchStart={handleTouchStart}
@@ -706,7 +717,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
         </div>
 
         {/* Participant count badge */}
-        <div className="absolute top-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-sm">
+        <div className="absolute top-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/85 backdrop-blur-sm text-foreground text-sm border border-border/60">
           <Users className="h-4 w-4" />
           <span>{participants.length}</span>
         </div>
@@ -717,7 +728,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           {screenSharingParticipant && isMobile && (
             <button
               onClick={toggleScreenShareFitMode}
-              className="h-8 px-2 rounded-full flex items-center justify-center gap-1.5 bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors text-xs font-medium"
+              className="h-8 px-2 rounded-full flex items-center justify-center gap-1.5 bg-background/85 backdrop-blur-sm text-foreground hover:bg-background transition-colors text-xs font-medium border border-border/60"
             >
               {screenShareFitMode === 'fit' ? (
                 <>
@@ -735,7 +746,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           {zoomLevel > 1 && (
             <button
               onClick={resetZoom}
-              className="w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center bg-background/85 backdrop-blur-sm text-foreground hover:bg-background transition-colors border border-border/60"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -744,21 +755,21 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
             onClick={handleZoomOut}
             disabled={zoomLevel <= MIN_ZOOM}
             className={cn(
-              'w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm transition-colors',
-              zoomLevel <= MIN_ZOOM ? 'text-white/40' : 'text-white hover:bg-black/70'
+              'w-8 h-8 rounded-full flex items-center justify-center bg-background/85 border border-border/60 backdrop-blur-sm transition-colors',
+              zoomLevel <= MIN_ZOOM ? 'text-muted-foreground/50' : 'text-foreground hover:bg-background'
             )}
           >
             <ZoomOut className="h-4 w-4" />
           </button>
-          <div className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white text-xs min-w-[40px] text-center">
+          <div className="px-2 py-1 rounded-full bg-background/85 backdrop-blur-sm text-foreground text-xs min-w-[40px] text-center border border-border/60">
             {Math.round(zoomLevel * 100)}%
           </div>
           <button
             onClick={handleZoomIn}
             disabled={zoomLevel >= MAX_ZOOM}
             className={cn(
-              'w-8 h-8 rounded-full flex items-center justify-center bg-black/50 backdrop-blur-sm transition-colors',
-              zoomLevel >= MAX_ZOOM ? 'text-white/40' : 'text-white hover:bg-black/70'
+              'w-8 h-8 rounded-full flex items-center justify-center bg-background/85 border border-border/60 backdrop-blur-sm transition-colors',
+              zoomLevel >= MAX_ZOOM ? 'text-muted-foreground/50' : 'text-foreground hover:bg-background'
             )}
           >
             <ZoomIn className="h-4 w-4" />
@@ -776,7 +787,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
                   'w-10 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-colors',
                   zoomLevel === preset 
                     ? 'bg-primary text-primary-foreground' 
-                    : 'bg-black/50 backdrop-blur-sm text-white hover:bg-black/70'
+                    : 'bg-background/85 backdrop-blur-sm text-foreground hover:bg-background border border-border/60'
                 )}
               >
                 {preset}x
@@ -787,14 +798,14 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
 
         {/* Tap hint for spotlight */}
         {spotlightParticipant && (
-          <div className="absolute top-12 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white/80 text-xs">
+          <div className="absolute top-12 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-background/85 backdrop-blur-sm text-foreground/80 text-xs border border-border/60">
             Tap to exit spotlight
           </div>
         )}
 
         {/* Pinch to zoom hint - show once on mobile */}
         {isMobile && zoomLevel === 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white/60 text-xs">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-background/85 backdrop-blur-sm text-foreground/60 text-xs border border-border/60">
             Pinch to zoom
           </div>
         )}
@@ -855,7 +866,7 @@ export const VideoCall = ({ roomCode, userName, sessionId }: VideoCallProps) => 
           </button>
           <button
             onClick={handleToggleCall}
-            className="w-10 h-10 rounded-full flex items-center justify-center bg-red-500 text-white hover:bg-red-600 transition-colors"
+            className="w-10 h-10 rounded-full flex items-center justify-center bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors"
           >
             <PhoneOff className="h-5 w-5" />
           </button>

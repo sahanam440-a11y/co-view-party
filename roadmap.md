@@ -1,4 +1,6 @@
 - [ ] Replace the neon palette and styling with Moonlit Cinema design tokens.
 - [ ] Refresh homepage, access gate, room cards, shared room shell, and room backgrounds without changing features.
+- [ ] Finish the Moonlit Cinema styling across VoiceChat, VideoCall, ParticipantsList, and themed panels.
+- [ ] Diagnose and fix the YouTube video-to-playlist add flow.
 - [ ] Generate and integrate a consistent moonlit hero and room-cover image set.
-- [ ] Verify responsive views, project checks, and the newest preview diagnostics.
+- [ ] Verify responsive views, the playlist-add flow, project checks, and newest preview diagnostics.

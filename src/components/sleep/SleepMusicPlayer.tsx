@@ -421,8 +421,8 @@ const getYouTubeThumbnail = (videoId: string) =>
  
    return (
      <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-        <div className="relative glass-premium ring-luxe border border-white/10 rounded-2xl overflow-hidden shadow-[0_20px_60px_-25px_hsl(220_60%_30%/0.6)]">
-          <div className="pointer-events-none absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_15%_0%,hsl(230_60%_50%/0.18),transparent_55%),radial-gradient(circle_at_85%_100%,hsl(260_55%_45%/0.15),transparent_55%)]" />
+        <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-cinematic">
+          <div className="pointer-events-none absolute inset-0 opacity-45 bg-gradient-cinematic" />
          {/* YouTube player container - off-screen */}
          <div 
            style={{ 

@@ -263,19 +263,37 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
 
   // Add to playlist
   const addToPlaylist = useCallback(async (videoUrl: string, videoTitle: string, videoThumbnail?: string) => {
-    if (!room?.id || !userName) return;
+    if (!room?.id) throw new Error('The room is still loading. Please try again.');
+    if (!userName) throw new Error('Enter your name before adding a video.');
 
-    const maxPosition = playlist.length > 0 ? Math.max(...playlist.map(p => p.position)) : -1;
+    const { data: lastItem, error: positionError } = await supabase
+      .from('playlist_items')
+      .select('position')
+      .eq('room_id', room.id)
+      .order('position', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
-    await supabase.from('playlist_items').insert({
+    if (positionError) throw new Error('Could not load the playlist order. Please try again.');
+
+    const { data: insertedItem, error } = await supabase.from('playlist_items').insert({
       room_id: room.id,
       video_url: videoUrl,
       video_title: videoTitle,
       video_thumbnail: videoThumbnail || null,
       added_by: userName,
-      position: maxPosition + 1,
-    });
-  }, [room?.id, userName, playlist]);
+      position: (lastItem?.position ?? -1) + 1,
+    }).select('*').single();
+
+    if (error) {
+      console.error('Failed to add playlist item:', error);
+      throw new Error('Could not add this video. Please try again.');
+    }
+
+    setPlaylist((current) => current.some((item) => item.id === insertedItem.id)
+      ? current
+      : [...current, insertedItem].sort((a, b) => a.position - b.position));
+  }, [room?.id, userName]);
 
   // Remove from playlist
   const removeFromPlaylist = useCallback(async (itemId: string) => {
