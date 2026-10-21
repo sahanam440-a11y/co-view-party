@@ -100,7 +100,7 @@ export const JaaBebuluCard = ({ userName, onNameChange, updateUserName }: JaaBeb
               onChange={(e) => onNameChange(e.target.value)}
               placeholder="Your name"
               maxLength={30}
-              className="rounded-full border-primary/25 bg-background/60 text-center text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:ring-primary/25 transition-all"
+              className="mx-auto max-w-[240px] rounded-full border-primary/25 bg-background/60 text-center text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:ring-primary/25 transition-all"
             />
           </div>
           <div className="space-y-1.5">
@@ -110,7 +110,7 @@ export const JaaBebuluCard = ({ userName, onNameChange, updateUserName }: JaaBeb
               value={password}
               onChange={(e) => setPassword(e.target.value.toUpperCase())}
               placeholder="Our password"
-              className="rounded-full border-primary/25 bg-background/60 text-center font-mono tracking-widest text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:ring-primary/25 transition-all"
+              className="mx-auto max-w-[240px] rounded-full border-primary/25 bg-background/60 text-center font-mono tracking-widest text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:ring-primary/25 transition-all"
               onKeyDown={(e) => e.key === 'Enter' && handleEnter()}
             />
           </div>
