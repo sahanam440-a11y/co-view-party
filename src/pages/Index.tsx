@@ -10,6 +10,7 @@ import { FocusRoomCard } from '@/components/FocusRoomCard';
 import { SleepTogetherCard } from '@/components/SleepTogetherCard';
 import { MusicRoomCard } from '@/components/MusicRoomCard';
 import { PranabhayMansionCard } from '@/components/PranabhayMansionCard';
+import { JaaBebuluCard } from '@/components/JaaBebuluCard';
 import { PartyGamesCard } from '@/components/PartyGamesCard';
 import { AccessGate } from '@/components/AccessGate';
 import { useSession } from '@/hooks/useSession';
@@ -85,6 +86,20 @@ const Index = () => {
                   <LoveBirdsCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
                   <FocusRoomCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
                   <SleepTogetherCard sessionId={sessionId} userName={name} onNameChange={setName} updateUserName={updateUserName} />
+                </div>
+              </div>
+            </section>
+
+            {/* Section: Just Us — private couple space */}
+            <section className="container mx-auto pb-8 md:pb-10">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '550ms' }}>
+                  <div className="h-9 w-1 rounded-full bg-gradient-to-b from-secondary to-primary shadow-glow-primary" />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">Just Us</h2>
+                  <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
+                </div>
+                <div className="flex justify-center">
+                  <JaaBebuluCard userName={name} onNameChange={setName} updateUserName={updateUserName} />
                 </div>
               </div>
             </section>

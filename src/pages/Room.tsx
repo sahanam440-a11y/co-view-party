@@ -293,7 +293,7 @@ const Room = () => {
                 onThemeChange={setAmbianceTheme} 
               />
             )}
-            {code !== 'PRANABHAY' && (
+            {code !== 'PRANABHAY' && code !== 'JAABEBULU' && (
               <Button variant="outline" size="sm" onClick={handleShare}>
                 <Share2 className="h-4 w-4 mr-2" />
                 Share
