@@ -21,11 +21,13 @@
      
      console.log(`Cleaning up data older than: ${twentyFourHoursAgo}`);
      
-     // Get rooms older than 24 hours
-     const { data: oldRooms, error: roomsFetchError } = await supabase
-       .from('rooms')
-       .select('id')
-       .lt('created_at', twentyFourHoursAgo);
+    // Get rooms older than 24 hours — permanent rooms are never deleted
+    const PERMANENT_ROOM_CODES = ['PRANABHAY', 'JAABEBULU'];
+    const { data: oldRooms, error: roomsFetchError } = await supabase
+      .from('rooms')
+      .select('id, code')
+      .lt('created_at', twentyFourHoursAgo)
+      .not('code', 'in', `(${PERMANENT_ROOM_CODES.map(c => `"${c}"`).join(',')})`);
      
      if (roomsFetchError) {
        throw new Error(`Failed to fetch old rooms: ${roomsFetchError.message}`);
