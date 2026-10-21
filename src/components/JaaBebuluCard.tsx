@@ -52,7 +52,7 @@ export const JaaBebuluCard = ({ userName, onNameChange, updateUserName }: JaaBeb
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
           <clipPath id="jaa-bebulu-hourglass" clipPathUnits="objectBoundingBox">
-            <path d="M0.5,0 C0.8,0 1,0.04 1,0.14 L1,0.20 C1,0.30 0.68,0.38 0.65,0.5 C0.68,0.62 1,0.70 1,0.80 L1,0.86 C1,0.96 0.8,1 0.5,1 C0.2,1 0,0.96 0,0.86 L0,0.80 C0,0.70 0.32,0.62 0.35,0.5 C0.32,0.38 0,0.30 0,0.20 L0,0.14 C0,0.04 0.2,0 0.5,0 Z" />
+            <path d="M0.5,0 C0.8,0 1,0.04 1,0.14 L1,0.20 C1,0.30 0.95,0.36 0.80,0.42 C0.70,0.46 0.70,0.54 0.80,0.58 C0.95,0.64 1,0.70 1,0.80 L1,0.86 C1,0.96 0.8,1 0.5,1 C0.2,1 0,0.96 0,0.86 L0,0.80 C0,0.70 0.05,0.64 0.20,0.58 C0.30,0.54 0.30,0.46 0.20,0.42 C0.05,0.36 0,0.30 0,0.20 L0,0.14 C0,0.04 0.2,0 0.5,0 Z" />
           </clipPath>
         </defs>
       </svg>
