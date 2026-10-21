@@ -79,7 +79,7 @@ export const JaaBebuluCard = ({ userName, onNameChange, updateUserName }: JaaBeb
           <p className="text-xs text-muted-foreground uppercase tracking-[0.25em]">
             Just for us
           </p>
-          <p className="text-sm text-muted-foreground leading-relaxed max-w-[240px] mx-auto">
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-[200px] mx-auto">
             Our own private space. Only our password opens the door.
           </p>
         </div>
