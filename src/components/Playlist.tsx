@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Play, Music, Search, X, Loader2, ExternalLink } from 'lucide-react';
+import { Plus, Trash2, Play, Music, Search, X, Loader2, ExternalLink, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -19,6 +19,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { extractYouTubeId } from '@/lib/youtubeUrl';
+import { isSecretVideo, secretVideoLabel } from '@/lib/proposalConfig';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
@@ -37,6 +38,8 @@ interface PlaylistProps {
   onAdd: (url: string, title: string, thumbnail?: string) => Promise<void>;
   onRemove: (id: string) => void;
   onPlay: (item: PlaylistItem) => void;
+  /** Show the "Mark as secret" option (proposal room) */
+  showSecretOption?: boolean;
 }
 
 // Detect video platform
@@ -53,7 +56,7 @@ export const getYouTubeThumbnail = (videoId: string | null): string | null => {
 // Export extractors for use in other components
 export { extractYouTubeId, detectPlatform };
 
-export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
+export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay, showSecretOption = false }: PlaylistProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
@@ -67,6 +70,8 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   const [addError, setAddError] = useState<string | null>(null);
   const [addingVideoId, setAddingVideoId] = useState<string | null>(null);
   const [isAddingManual, setIsAddingManual] = useState(false);
+  // Proposal room: optionally mark a new video as secret-locked
+  const [markSecret, setMarkSecret] = useState(false);
 
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
