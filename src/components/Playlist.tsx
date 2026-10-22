@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Play, Music, Search, X, Loader2, ExternalLink } from 'lucide-react';
+import { Plus, Trash2, Play, Music, Search, X, Loader2, ExternalLink, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -19,6 +19,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { extractYouTubeId } from '@/lib/youtubeUrl';
+import { isSecretVideo, secretVideoLabel } from '@/lib/proposalConfig';
 
 type PlaylistItem = Database['public']['Tables']['playlist_items']['Row'];
 
@@ -37,6 +38,8 @@ interface PlaylistProps {
   onAdd: (url: string, title: string, thumbnail?: string) => Promise<void>;
   onRemove: (id: string) => void;
   onPlay: (item: PlaylistItem) => void;
+  /** Show the "Mark as secret" option (proposal room) */
+  showSecretOption?: boolean;
 }
 
 // Detect video platform
@@ -53,7 +56,7 @@ export const getYouTubeThumbnail = (videoId: string | null): string | null => {
 // Export extractors for use in other components
 export { extractYouTubeId, detectPlatform };
 
-export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: PlaylistProps) => {
+export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay, showSecretOption = false }: PlaylistProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
@@ -67,6 +70,8 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
   const [addError, setAddError] = useState<string | null>(null);
   const [addingVideoId, setAddingVideoId] = useState<string | null>(null);
   const [isAddingManual, setIsAddingManual] = useState(false);
+  // Proposal room: optionally mark a new video as secret-locked
+  const [markSecret, setMarkSecret] = useState(false);
 
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -99,6 +104,9 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
     let videoTitle = title.trim();
     if (!videoTitle) {
       videoTitle = `Video ${items.length + 1}`;
+    }
+    if (markSecret) {
+      videoTitle = `[SECRET] ${videoTitle}`;
     }
 
     setAddError(null);
@@ -167,8 +175,11 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
     const videoUrl = `https://www.youtube.com/watch?v=${result.id}`;
     setSearchError(null);
     setAddingVideoId(result.id);
+    const finalTitle = markSecret
+      ? `[SECRET] ${result.title.slice(0, 190)}`
+      : result.title.slice(0, 200);
     try {
-      await onAdd(videoUrl, result.title.slice(0, 200), result.thumbnail);
+      await onAdd(videoUrl, finalTitle, result.thumbnail);
       toast.success('Video added to the playlist');
       setIsOpen(false);
     } catch (err) {
@@ -210,6 +221,19 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
             <DialogHeader>
               <DialogTitle>Add Video</DialogTitle>
             </DialogHeader>
+
+            {showSecretOption && (
+              <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={markSecret}
+                  onChange={(e) => setMarkSecret(e.target.checked)}
+                  className="h-4 w-4 rounded border-border accent-[hsl(var(--primary))]"
+                />
+                <Lock className="h-3.5 w-3.5 text-[hsl(var(--aura-primary))] flex-shrink-0" />
+                <span>Mark as secret video — it only plays after the password is entered</span>
+              </label>
+            )}
             
             <Tabs defaultValue="search" className="flex-1 flex flex-col min-h-0">
               <TabsList className="grid w-full grid-cols-2">
@@ -364,6 +388,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
             <div className="space-y-1">
               {filteredItems.map((item) => {
                 const youtubeId = extractYouTubeId(item.video_url);
+                const isSecret = isSecretVideo(item.video_title);
                 const platform = detectPlatform(item.video_url);
                 const isPlaying = currentVideoUrl === item.video_url;
                 const thumbnailUrl = item.video_thumbnail || (
@@ -398,7 +423,10 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay }: Pl
                     {/* Title & Info */}
                     <div className="flex-1 min-w-0 overflow-hidden">
                       <div className="flex items-center gap-1">
-                        <p className="font-medium text-xs md:text-sm truncate">{item.video_title}</p>
+                        {isSecret && <Lock className="h-3 w-3 text-[hsl(var(--aura-primary))] flex-shrink-0" />}
+                        <p className="font-medium text-xs md:text-sm truncate">
+                          {isSecret ? secretVideoLabel : item.video_title}
+                        </p>
                       </div>
                       <p className="text-xs text-muted-foreground truncate">Added by {item.added_by}</p>
                       {isPlaying && <span className="text-xs text-primary font-medium">Now Playing</span>}

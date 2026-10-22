@@ -1,5 +1,26 @@
 import { describe, it, expect } from "vitest";
 import { extractYouTubeId } from "@/lib/youtubeUrl";
+import { isSecretVideo, stripSecretMarker, SECRET_VIDEO_PASSWORD } from "@/lib/proposalConfig";
+
+describe("secret proposal video", () => {
+  it("treats a [SECRET]-prefixed title as locked, case-insensitively", () => {
+    expect(isSecretVideo("[SECRET] Our song")).toBe(true);
+    expect(isSecretVideo("  [secret] Our song")).toBe(true);
+  });
+
+  it("leaves normal titles unlocked", () => {
+    expect(isSecretVideo("Our song")).toBe(false);
+    expect(isSecretVideo("")).toBe(false);
+  });
+
+  it("strips the [SECRET] marker from the title", () => {
+    expect(stripSecretMarker("[SECRET] Our song")).toBe("Our song");
+  });
+
+  it("has a password configured for the gate", () => {
+    expect(SECRET_VIDEO_PASSWORD.length).toBeGreaterThan(0);
+  });
+});
 
 describe("example", () => {
   it("should pass", () => {
