@@ -186,7 +186,7 @@ export const YouTubePlayer = ({
         host: 'https://www.youtube-nocookie.com',
         width: '100%',
         height: '100%',
-        videoId,
+        videoId: effectiveVideoId,
         playerVars: {
           autoplay: 1, // Enable autoplay - let browser handle restrictions naturally
           playsinline: 1, // Required for iOS inline playback
@@ -280,7 +280,7 @@ export const YouTubePlayer = ({
         playerRef.current = null;
       }
     };
-  }, [videoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
+  }, [effectiveVideoId, isMobile, syncPlayerSize, volume, onNextVideo, onPlaybackChange]);
 
   // INSTANT sync from broadcast channel (sub-100ms)
   useEffect(() => {
@@ -377,7 +377,7 @@ export const YouTubePlayer = ({
   // Reset initial sync flag when video changes
   useEffect(() => {
     initialSyncDoneRef.current = false;
-  }, [videoId]);
+  }, [effectiveVideoId]);
 
   // Keep iframe sized correctly on resize/orientation changes
   useEffect(() => {
@@ -503,8 +503,8 @@ export const YouTubePlayer = ({
       title: videoTitle || 'Playing Video',
       artist: "Manyu's Play",
       album: 'Video Playlist',
-      artwork: videoId ? [
-        { src: getVideoThumbnail(videoId)!, sizes: '480x360', type: 'image/jpeg' },
+      artwork: effectiveVideoId ? [
+        { src: getVideoThumbnail(effectiveVideoId)!, sizes: '480x360', type: 'image/jpeg' },
       ] : [],
     });
 
