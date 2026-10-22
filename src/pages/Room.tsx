@@ -13,6 +13,8 @@ import { RoomBackground } from '@/components/RoomBackground';
 import { RoomMountains } from '@/components/RoomMountains';
 import { VoiceChat } from '@/components/VoiceChat';
 import { VideoCall } from '@/components/VideoCall';
+import { ProposalGallery } from '@/components/ProposalGallery';
+import { PROPOSAL_ROOM_CODE } from '@/lib/proposalConfig';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
@@ -235,6 +237,7 @@ const Room = () => {
   }
 
   const isLovebirdsRoom = room?.room_type === 'lovebirds';
+  const isProposalRoom = code === PROPOSAL_ROOM_CODE;
   const isPomodoroRoom = room?.room_type === 'pomodoro';
   const isSleepRoom = room?.room_type === 'sleep';
   const isMusicRoom = room?.room_type === 'music';
@@ -446,11 +449,18 @@ const Room = () => {
               {playerAPI.renderControls()}
             </div>
 
-            {/* Video Call */}
-            <VideoCall roomCode={code || ''} userName={userName} sessionId={sessionId} />
+            {/* Proposal room: gallery takes the place of calls */}
+            {isProposalRoom ? (
+              <ProposalGallery roomName={room?.name || 'our room'} />
+            ) : (
+              <>
+                {/* Video Call */}
+                <VideoCall roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
-            {/* Voice Chat */}
-            <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+                {/* Voice Chat */}
+                <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+              </>
+            )}
 
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
@@ -463,6 +473,7 @@ const Room = () => {
               onAdd={addToPlaylist}
               onRemove={removeFromPlaylist}
               onPlay={handlePlayVideo}
+              showSecretOption={isProposalRoom}
             />
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
