@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize, RotateCcw, RotateCw } from 'lucide-react';
+import { Play, Pause, SkipForward, Volume2, VolumeX, Maximize, Minimize, RotateCcw, RotateCw, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { isSecretVideo, secretVideoLabel, SECRET_VIDEO_PASSWORD } from '@/lib/proposalConfig';
 
 // Helper to extract thumbnail URL from video ID
 const getVideoThumbnail = (videoId: string | null) => {
@@ -129,6 +131,13 @@ export const YouTubePlayer = ({
 
   const videoId = videoUrl ? extractVideoId(videoUrl) : null;
 
+  // Secret video gate (proposal room): the player stays hidden until the password is entered
+  const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const [secretInput, setSecretInput] = useState('');
+  const [secretError, setSecretError] = useState<string | null>(null);
+  const isSecretLocked = isSecretVideo(videoTitle ?? '') && !secretUnlocked;
+  const effectiveVideoId = isSecretLocked ? null : videoId;
+
   const syncPlayerSize = useCallback(() => {
     const container = containerRef.current;
     const player = playerRef.current;
@@ -163,7 +172,7 @@ export const YouTubePlayer = ({
 
   // Initialize player
   useEffect(() => {
-    if (!videoId) return;
+    if (!effectiveVideoId) return;
 
     setIsReady(false);
     setPlayerErrorCode(null);
