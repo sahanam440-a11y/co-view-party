@@ -581,7 +581,7 @@ export const YouTubePlayer = ({
         }
       }
     };
-  }, [videoId, videoTitle, playbackState, handleSkip, onNextVideo, onPlaybackChange]);
+  }, [effectiveVideoId, videoTitle, playbackState, handleSkip, onNextVideo, onPlaybackChange]);
 
   // Handle visibility change - try to resume playback when app is backgrounded
   useEffect(() => {
@@ -733,6 +733,50 @@ export const YouTubePlayer = ({
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  const handleSecretSubmit = useCallback(() => {
+    if (secretInput.trim().toUpperCase() === SECRET_VIDEO_PASSWORD.toUpperCase()) {
+      setSecretUnlocked(true);
+      setSecretError(null);
+      setSecretInput('');
+    } else {
+      setSecretError('Wrong password — try again');
+    }
+  }, [secretInput]);
+
+  // Locked secret video: show the password gate instead of the player
+  if (isSecretLocked) {
+    const renderVideoOnly = () => (
+      <div className="aspect-video bg-card/40 flex items-center justify-center border border-border/50 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 opacity-50 bg-gradient-cinematic" />
+        <div className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-[hsl(var(--aura-primary)/0.18)] blur-3xl" />
+        <form
+          onSubmit={(e) => { e.preventDefault(); handleSecretSubmit(); }}
+          className="relative text-center px-6 max-w-sm w-full space-y-4 py-8"
+        >
+          <div className="mx-auto h-14 w-14 rounded-full bg-[hsl(var(--aura-primary)/0.15)] flex items-center justify-center ring-1 ring-[hsl(var(--aura-primary)/0.3)]">
+            <Lock className="h-6 w-6 text-[hsl(var(--aura-primary))]" />
+          </div>
+          <div>
+            <p className="text-lg font-semibold text-luxe">{secretVideoLabel}</p>
+            <p className="text-sm text-muted-foreground mt-1">Enter the password to reveal this surprise.</p>
+          </div>
+          <Input
+            value={secretInput}
+            onChange={(e) => { setSecretInput(e.target.value); setSecretError(null); }}
+            placeholder="Secret password"
+            autoFocus
+            autoCapitalize="characters"
+            className="text-center tracking-widest"
+          />
+          <Button type="submit" className="w-full">Unlock</Button>
+          {secretError && <p className="text-destructive text-xs">{secretError}</p>}
+        </form>
+      </div>
+    );
+    const renderControls = () => null;
+    return { renderVideoOnly, renderControls };
+  }
 
   if (!videoId) {
     const renderVideoOnly = () => (
