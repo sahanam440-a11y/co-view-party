@@ -501,6 +501,7 @@ const Room = () => {
                   onAdd={addToPlaylist}
                   onRemove={removeFromPlaylist}
                   onPlay={handlePlayVideo}
+                  showSecretOption={isProposalRoom}
                 />
               </div>
             </div>
@@ -530,11 +531,18 @@ const Room = () => {
                 </>
               )}
 
-              {/* Video Call */}
-              <VideoCall roomCode={code || ''} userName={userName} sessionId={sessionId} />
+              {/* Proposal room: gallery takes the place of calls */}
+              {isProposalRoom ? (
+                <ProposalGallery roomName={room?.name || 'our room'} />
+              ) : (
+                <>
+                  {/* Video Call */}
+                  <VideoCall roomCode={code || ''} userName={userName} sessionId={sessionId} />
 
-              {/* Voice Chat */}
-              <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+                  {/* Voice Chat */}
+                  <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
+                </>
+              )}
 
               {/* Participants */}
               <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
