@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2, LogIn } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2, LogIn, Flower2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -289,7 +289,7 @@ const Room = () => {
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   return (
-    <div className="min-h-screen relative flex flex-col">
+    <div className={cn('min-h-screen relative flex flex-col', isProposalRoom && blushMode && 'blush-room')}>
        {/* Lightweight Room Background */}
        {!isPomodoroRoom && !isSleepRoom && !isMusicRoom && <RoomBackground />}
       {isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
@@ -302,6 +302,16 @@ const Room = () => {
        
       {/* Romantic Ambiance Effects for Lovebirds rooms */}
       {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
+
+      {/* Proposal room: love effects overlay + blush veil */}
+      {isProposalRoom && (
+        <>
+          <LoveEffectsOverlay bursts={bursts} />
+          {blushMode && (
+            <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-primary/15 via-transparent to-secondary/15" />
+          )}
+        </>
+      )}
       
       {/* Simplified mountain silhouette - hidden during focus mode */}
        {pomodoroMode !== 'focus' && !isSleepRoom && !isMusicRoom && (
@@ -331,10 +341,25 @@ const Room = () => {
           <div className="flex items-center gap-2">
             {/* Romantic Ambiance Toggle for Lovebirds rooms */}
             {isLovebirdsRoom && (
-              <RomanticAmbianceToggle 
-                theme={ambianceTheme} 
-                onThemeChange={setAmbianceTheme} 
+              <RomanticAmbianceToggle
+                theme={ambianceTheme}
+                onThemeChange={setAmbianceTheme}
               />
+            )}
+            {/* Proposal room: blush mode + love effects picker */}
+            {isProposalRoom && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleBlush}
+                  className={cn('gap-2 border-border hover:border-primary/50', blushMode && 'bg-primary/20 border-primary/50')}
+                >
+                  <Flower2 className="h-4 w-4" />
+                  <span className="hidden sm:inline">Blush</span>
+                </Button>
+                <LoveEffectsPicker onTrigger={trigger} />
+              </>
             )}
             {code !== 'PRANABHAY' && code !== 'JAABEBULU' && (
               <Button variant="outline" size="sm" onClick={handleShare}>
