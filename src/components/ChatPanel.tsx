@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SwipeableMessage } from './SwipeableMessage';
 import { DeleteMessageDialog } from './DeleteMessageDialog';
+import { StickerKeyboard } from './StickerKeyboard';
 import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
@@ -34,6 +35,7 @@ interface ChatPanelProps {
   onMarkAsRead?: (messageId: string) => void;
   getReactions?: (messageId: string) => ReactionData[];
   onToggleReaction?: (messageId: string, emoji: string) => void;
+  showStickers?: boolean;
 }
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'];
@@ -52,7 +54,7 @@ const parseReplyFromMessage = (message: string): { replyToId: string | null; cle
   return { replyToId: null, cleanMessage: message };
 };
 
-export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead, getReactions, onToggleReaction }: ChatPanelProps) => {
+export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMessage, userName, sessionId, typingUsers = [], onTyping, onStopTyping, getReadBy, onMarkAsRead, getReactions, onToggleReaction, showStickers }: ChatPanelProps) => {
   const [newMessage, setNewMessage] = useState('');
   const [showReactions, setShowReactions] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
@@ -101,6 +103,19 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
     onSendMessage(emoji, true);
     setShowReactions(false);
   };
+
+  // Emoji keyboard: insert into the input so the message can still be typed around it
+  const handleEmojiInsert = useCallback((emoji: string) => {
+    setNewMessage((prev) => prev + emoji);
+    inputRef.current?.focus();
+    onTyping?.();
+  }, [onTyping]);
+
+  // Sticker keyboard: send the big centered sticker immediately
+  const handleStickerSend = useCallback((sticker: string) => {
+    onSendMessage(sticker, true);
+    setShowReactions(false);
+  }, [onSendMessage]);
 
   const handleReply = useCallback((message: ChatMessage) => {
     setReplyingTo(message);
@@ -239,8 +254,13 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
         </div>
       )}
 
-      {/* Reaction picker - fixed at bottom */}
-      {showReactions && (
+      {/* Reaction / sticker keyboard - fixed at bottom */}
+      {showReactions && (showStickers ? (
+        <StickerKeyboard
+          onPickEmoji={handleEmojiInsert}
+          onSendSticker={handleStickerSend}
+        />
+      ) : (
         <div className="p-2 border-t border-border/50 flex gap-1 flex-wrap justify-center bg-muted/30 backdrop-blur-sm flex-shrink-0">
           {REACTIONS.map((emoji) => (
             <button
@@ -252,7 +272,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
             </button>
           ))}
         </div>
-      )}
+      ))}
 
       {/* Input form - always visible at bottom */}
       <form onSubmit={handleSend} className="p-3 border-t border-border/50 flex gap-2 flex-shrink-0">
