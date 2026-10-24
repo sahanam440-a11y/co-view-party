@@ -17,6 +17,9 @@ import { ProposalGallery } from '@/components/ProposalGallery';
 import { PROPOSAL_ROOM_CODE } from '@/lib/proposalConfig';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
+import { LoveEffectsOverlay, LoveEffectsPicker, useLoveEffects } from '@/components/LoveEffects';
+import { detectLoveEffects } from '@/lib/loveEffects';
+import { cn } from '@/lib/utils';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
 import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
@@ -83,6 +86,28 @@ const Room = () => {
   const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
+  const [blushMode, setBlushMode] = useState(() => {
+    try {
+      return localStorage.getItem('proposal-blush-mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleBlush = useCallback(() => {
+    setBlushMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('proposal-blush-mode', next ? '1' : '0');
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+  }, []);
+
+  // Love effects (falling flowers, kisses, love words)
+  const { bursts, trigger } = useLoveEffects();
 
   const {
     room,
@@ -114,6 +139,21 @@ const Room = () => {
   const handleToggleReaction = useCallback((messageId: string, emoji: string) => {
     toggleReaction(messageId, emoji, userName);
   }, [toggleReaction, userName]);
+
+  // Auto-trigger love effects when the latest chat message is romantic
+  // (skips the first sync so loading history doesn't flood the room)
+  const lastEffectMessageRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const latest = messages[messages.length - 1];
+    if (lastEffectMessageRef.current === latest.id) return;
+    const isFirstSync = lastEffectMessageRef.current === null;
+    lastEffectMessageRef.current = latest.id;
+    if (isFirstSync) return;
+    detectLoveEffects(latest.message).forEach((effect, i) => {
+      setTimeout(() => trigger(effect), i * 700);
+    });
+  }, [messages, trigger]);
 
   // Pomodoro state
   const {
