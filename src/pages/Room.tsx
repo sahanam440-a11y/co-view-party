@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, Share2, LogIn } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Share2, LogIn, Flower2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVideoPlayer } from '@/components/VideoPlayer';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -17,6 +17,9 @@ import { ProposalGallery } from '@/components/ProposalGallery';
 import { PROPOSAL_ROOM_CODE } from '@/lib/proposalConfig';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
+import { LoveEffectsOverlay, LoveEffectsPicker, useLoveEffects } from '@/components/LoveEffects';
+import { detectLoveEffects } from '@/lib/loveEffects';
+import { cn } from '@/lib/utils';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
 import { FocusModeBackground } from '@/components/pomodoro/FocusModeBackground';
 import { KpopMusicPlayer } from '@/components/pomodoro/KpopMusicPlayer';
@@ -83,6 +86,28 @@ const Room = () => {
   const isMobile = useIsMobile();
   const [copied, setCopied] = useState(false);
   const [ambianceTheme, setAmbianceTheme] = useState<AmbianceTheme>('none');
+  const [blushMode, setBlushMode] = useState(() => {
+    try {
+      return localStorage.getItem('proposal-blush-mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleBlush = useCallback(() => {
+    setBlushMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('proposal-blush-mode', next ? '1' : '0');
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+  }, []);
+
+  // Love effects (falling flowers, kisses, love words)
+  const { bursts, trigger } = useLoveEffects();
 
   const {
     room,
@@ -114,6 +139,21 @@ const Room = () => {
   const handleToggleReaction = useCallback((messageId: string, emoji: string) => {
     toggleReaction(messageId, emoji, userName);
   }, [toggleReaction, userName]);
+
+  // Auto-trigger love effects when the latest chat message is romantic
+  // (skips the first sync so loading history doesn't flood the room)
+  const lastEffectMessageRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const latest = messages[messages.length - 1];
+    if (lastEffectMessageRef.current === latest.id) return;
+    const isFirstSync = lastEffectMessageRef.current === null;
+    lastEffectMessageRef.current = latest.id;
+    if (isFirstSync) return;
+    detectLoveEffects(latest.message).forEach((effect, i) => {
+      setTimeout(() => trigger(effect), i * 700);
+    });
+  }, [messages, trigger]);
 
   // Pomodoro state
   const {
@@ -249,7 +289,7 @@ const Room = () => {
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   return (
-    <div className="min-h-screen relative flex flex-col">
+    <div className={cn('min-h-screen relative flex flex-col', isProposalRoom && blushMode && 'blush-room')}>
        {/* Lightweight Room Background */}
        {!isPomodoroRoom && !isSleepRoom && !isMusicRoom && <RoomBackground />}
       {isPomodoroRoom && pomodoroMode === 'idle' && <RoomBackground />}
@@ -262,6 +302,16 @@ const Room = () => {
        
       {/* Romantic Ambiance Effects for Lovebirds rooms */}
       {isLovebirdsRoom && <RomanticAmbianceBackground theme={ambianceTheme} />}
+
+      {/* Proposal room: love effects overlay + blush veil */}
+      {isProposalRoom && (
+        <>
+          <LoveEffectsOverlay bursts={bursts} />
+          {blushMode && (
+            <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-primary/15 via-transparent to-secondary/15" />
+          )}
+        </>
+      )}
       
       {/* Simplified mountain silhouette - hidden during focus mode */}
        {pomodoroMode !== 'focus' && !isSleepRoom && !isMusicRoom && (
@@ -291,10 +341,25 @@ const Room = () => {
           <div className="flex items-center gap-2">
             {/* Romantic Ambiance Toggle for Lovebirds rooms */}
             {isLovebirdsRoom && (
-              <RomanticAmbianceToggle 
-                theme={ambianceTheme} 
-                onThemeChange={setAmbianceTheme} 
+              <RomanticAmbianceToggle
+                theme={ambianceTheme}
+                onThemeChange={setAmbianceTheme}
               />
+            )}
+            {/* Proposal room: blush mode + love effects picker */}
+            {isProposalRoom && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleBlush}
+                  className={cn('gap-2 border-border hover:border-primary/50', blushMode && 'bg-primary/20 border-primary/50')}
+                >
+                  <Flower2 className="h-4 w-4" />
+                  <span className="hidden sm:inline">Blush</span>
+                </Button>
+                <LoveEffectsPicker onTrigger={trigger} />
+              </>
             )}
             {code !== 'PRANABHAY' && code !== 'JAABEBULU' && (
               <Button variant="outline" size="sm" onClick={handleShare}>
@@ -361,7 +426,7 @@ const Room = () => {
 
              {/* Chat */}
              <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} showStickers={isProposalRoom} />
              </div>
            </div>
          ) : isSleepRoom ? (
@@ -394,7 +459,7 @@ const Room = () => {
  
              {/* Chat */}
              <div className="h-[300px]">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} showStickers={isProposalRoom} />
              </div>
            </div>
          ) : isPartyRoom ? (
@@ -410,7 +475,7 @@ const Room = () => {
 
              {/* Chat */}
              <div className={isMobile ? 'h-[480px] flex-shrink-0' : 'h-[350px]'}>
-               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
+               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} showStickers={isProposalRoom} />
              </div>
            </div>
          ) : isMobile ? (
@@ -478,7 +543,7 @@ const Room = () => {
 
             {/* Chat - Fixed height container for WhatsApp-like scrolling */}
             <div className="h-[480px] flex-shrink-0">
-               <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} showStickers={isProposalRoom} />
             </div>
           </div>
         ) : (
@@ -549,7 +614,7 @@ const Room = () => {
 
               {/* Chat */}
               <div className="flex-1 min-h-64">
-                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} />
+                <ChatPanel messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onEditMessage={editMessage} userName={userName} sessionId={sessionId} typingUsers={typingUsers} onTyping={onTyping} onStopTyping={stopTyping} getReadBy={getReadBy} onMarkAsRead={markAsRead} getReactions={getReactions} onToggleReaction={handleToggleReaction} showStickers={isProposalRoom} />
               </div>
             </div>
           </div>

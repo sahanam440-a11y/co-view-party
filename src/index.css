@@ -354,6 +354,52 @@ All colors MUST be HSL.
   50%      { filter: drop-shadow(0 0 24px hsl(var(--aura-secondary) / 0.42)); }
 }
 
+/* Blush mode — pink token override scoped to the proposal room (Jaa Bebulu).
+   Applied via a .blush-room class on the room root; only that room turns pink. */
+.blush-room {
+  --background: 330 30% 9%;
+  --foreground: 345 60% 96%;
+  --card: 330 26% 12%;
+  --card-foreground: 345 60% 96%;
+  --popover: 330 24% 14%;
+  --popover-foreground: 345 60% 96%;
+  --primary: 342 78% 78%;
+  --primary-foreground: 330 40% 10%;
+  --secondary: 315 45% 80%;
+  --secondary-foreground: 330 40% 10%;
+  --muted: 330 22% 20%;
+  --muted-foreground: 340 20% 74%;
+  --accent: 330 30% 17%;
+  --accent-foreground: 345 60% 96%;
+  --border: 330 22% 26%;
+  --input: 330 22% 26%;
+  --ring: 342 78% 78%;
+  --aura-primary: 342 78% 78%;
+  --aura-secondary: 315 45% 80%;
+  --aura-accent: 330 40% 68%;
+  --aura-warm: 350 45% 76%;
+  --gradient-cinematic: linear-gradient(135deg, hsl(342 78% 78% / 0.12) 0%, hsl(315 45% 80% / 0.08) 50%, hsl(330 40% 68% / 0.12) 100%);
+}
+
+/* Love effect animations */
+@keyframes love-petal-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.9; }
+  100% { transform: translateY(112vh) rotate(320deg); opacity: 0.9; }
+}
+
+@keyframes love-rise {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  12% { transform: translateY(-8vh) scale(1); opacity: 1; }
+  82% { opacity: 0.9; }
+  100% { transform: translateY(-88vh) scale(1.1); opacity: 0; }
+}
+
+@keyframes love-sway {
+  0%, 100% { transform: translateX(-12px); }
+  50% { transform: translateX(12px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
