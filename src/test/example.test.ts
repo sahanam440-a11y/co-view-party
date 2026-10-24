@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { extractYouTubeId } from "@/lib/youtubeUrl";
 import { isSecretVideo, stripSecretMarker, SECRET_VIDEO_PASSWORD } from "@/lib/proposalConfig";
+import { detectLoveEffects } from "@/lib/loveEffects";
 
 describe("secret proposal video", () => {
   it("treats a [SECRET]-prefixed title as locked, case-insensitively", () => {
@@ -43,5 +44,33 @@ describe("extractYouTubeId", () => {
     expect(extractYouTubeId("https://instagram.com/reel/dQw4w9WgXcQ")).toBeNull();
     expect(extractYouTubeId("https://youtube.com/watch?v=short")).toBeNull();
     expect(extractYouTubeId("not a video link")).toBeNull();
+  });
+});
+
+describe("detectLoveEffects", () => {
+  it("triggers kisses for kiss words", () => {
+    expect(detectLoveEffects("kiss me")).toContain("kisses");
+  });
+
+  it("triggers love words for love messages", () => {
+    expect(detectLoveEffects("I love you so much")).toContain("loveWords");
+  });
+
+  it("triggers flowers for rose messages", () => {
+    expect(detectLoveEffects("a rose for you")).toContain("flowers");
+  });
+
+  it("triggers kisses and hearts from emojis", () => {
+    const effects = detectLoveEffects("😘❤️");
+    expect(effects).toContain("kisses");
+    expect(effects).toContain("hearts");
+  });
+
+  it("does not match plain messages", () => {
+    expect(detectLoveEffects("are you coming to the room?")).toEqual([]);
+  });
+
+  it("does not match love inside unrelated words", () => {
+    expect(detectLoveEffects("I wear gloves in winter")).toEqual([]);
   });
 });
