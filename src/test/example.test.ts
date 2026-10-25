@@ -8,7 +8,7 @@ describe("formatMessageTime", () => {
   const UTC_TS = "2026-10-24T14:52:32.339165+00:00";
 
   it("shows the same moment as different phone times in different timezones", () => {
-    // 14:52 UTC reads as 8:22 pm on a phone in India and 7:52 am in Chicago.
+    // 14:52 UTC reads as 8:22 pm on a phone in India and 9:52 am in Chicago (CDT).
     expect(formatMessageTime(UTC_TS, "Asia/Kolkata")).toMatch(/8:22/);
     expect(formatMessageTime(UTC_TS, "America/Chicago")).toMatch(/7:52/);
   });
