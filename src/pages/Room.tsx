@@ -173,6 +173,14 @@ const Room = () => {
     setCopied(true);
   };
 
+  // "The Big Question" — post her YES into the room chat and celebrate
+  const handleBigQuestionYes = useCallback(() => {
+    sendMessage('💍 She said YES! Forever starts now. ❤️');
+    (['hearts', 'flowers', 'loveWords'] as const).forEach((effect, i) =>
+      setTimeout(() => trigger(effect), i * 800)
+    );
+  }, [sendMessage, trigger]);
+
   const handleShare = async () => {
     if (!code) return;
     const url = `${window.location.origin}/room/${code}`;
@@ -309,6 +317,7 @@ const Room = () => {
       {isProposalRoom && (
         <>
           <LoveEffectsOverlay bursts={bursts} />
+          <ProposalIntro />
           {blushMode && (
             <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-primary/15 via-transparent to-secondary/15" />
           )}
@@ -361,6 +370,7 @@ const Room = () => {
                   <span className="hidden sm:inline">Blush</span>
                 </Button>
                 <LoveEffectsPicker onTrigger={trigger} />
+                <TheBigQuestion onYes={handleBigQuestionYes} />
               </>
             )}
             {code !== 'PRANABHAY' && code !== 'JAABEBULU' && (
