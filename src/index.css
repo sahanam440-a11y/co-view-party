@@ -302,6 +302,29 @@ All colors MUST be HSL.
   .animate-pulse-neon { animation: pulse-neon 3.2s ease-in-out infinite; }
   .animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
   .animate-aurora-pan { animation: aurora-pan 14s linear infinite; }
+
+  /* Proposal room moments */
+  .animate-pulse-soft { animation: pulse-soft 2.6s ease-in-out infinite; }
+  .animate-heartbeat { animation: heartbeat 1.6s ease-in-out infinite; }
+  .animate-fade-in { animation: fade-in 0.8s ease-out both; }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.05); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.18); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.14); }
+  56% { transform: scale(1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes aurora-shift {

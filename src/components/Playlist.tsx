@@ -438,7 +438,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay, show
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Play ${item.video_title}`}
+                        aria-label={isSecret ? 'Play secret video' : `Play ${item.video_title}`}
                         className="h-9 w-9 text-primary hover:text-primary hover:bg-primary/10"
                         onClick={(e) => {
                           e.preventDefault();
@@ -454,7 +454,7 @@ export const Playlist = ({ items, currentVideoUrl, onAdd, onRemove, onPlay, show
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Remove ${item.video_title} from playlist`}
+                        aria-label={isSecret ? 'Remove secret video from playlist' : `Remove ${item.video_title} from playlist`}
                         className="h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={(e) => handleDeleteClick(e, item)}
                       >
