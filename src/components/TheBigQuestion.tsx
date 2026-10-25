@@ -130,5 +130,3 @@ export const TheBigQuestion = ({
     </>
   );
 };
-
-export const bigQuestionClass = cn('');

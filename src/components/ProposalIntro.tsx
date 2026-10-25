@@ -88,6 +88,3 @@ export const ProposalIntro = () => {
     </>
   );
 };
-
-// Keep the legacy helper referenced so tree-shaking never breaks its consumers.
-export { triggerLegacyBurst };
