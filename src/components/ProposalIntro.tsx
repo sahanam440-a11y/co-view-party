@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { triggerLegacyBurst } from '@/lib/loveEffects';
 import { LoveEffectsOverlay, useLoveEffects } from '@/components/LoveEffects';
 
 const SEEN_KEY = 'proposal-intro-seen';
