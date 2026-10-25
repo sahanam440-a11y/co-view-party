@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Heart, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 /**
  * "The Big Question" — a playful full-screen proposal moment for the
