@@ -140,7 +140,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
   }, [messageToDelete, onDeleteMessage]);
 
   const formatTime = (date: string) => {
-    return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return formatMessageTime(date);
   };
 
   // Create a map of message IDs to messages for quick lookup
