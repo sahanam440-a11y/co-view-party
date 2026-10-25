@@ -18,6 +18,8 @@ import { PROPOSAL_ROOM_CODE } from '@/lib/proposalConfig';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
 import { LoveEffectsOverlay, LoveEffectsPicker, useLoveEffects } from '@/components/LoveEffects';
+import { ProposalIntro } from '@/components/ProposalIntro';
+import { TheBigQuestion } from '@/components/TheBigQuestion';
 import { detectLoveEffects } from '@/lib/loveEffects';
 import { cn } from '@/lib/utils';
 import { PomodoroTimer } from '@/components/pomodoro/PomodoroTimer';
