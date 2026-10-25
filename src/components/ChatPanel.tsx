@@ -7,6 +7,7 @@ import { DeleteMessageDialog } from './DeleteMessageDialog';
 import { StickerKeyboard } from './StickerKeyboard';
 import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
+import { formatMessageTime } from '@/lib/messageTime';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
 import type { ReactionData } from '@/hooks/useMessageReactions';
 
