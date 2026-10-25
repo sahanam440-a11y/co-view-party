@@ -2,6 +2,21 @@ import { describe, it, expect } from "vitest";
 import { extractYouTubeId } from "@/lib/youtubeUrl";
 import { isSecretVideo, stripSecretMarker, SECRET_VIDEO_PASSWORD } from "@/lib/proposalConfig";
 import { detectLoveEffects } from "@/lib/loveEffects";
+import { formatMessageTime } from "@/lib/messageTime";
+
+describe("formatMessageTime", () => {
+  const UTC_TS = "2026-10-24T14:52:32.339165+00:00";
+
+  it("shows the same moment as different phone times in different timezones", () => {
+    // 14:52 UTC reads as 8:22 pm on a phone in India and 9:52 am in Chicago (CDT).
+    expect(formatMessageTime(UTC_TS, "Asia/Kolkata")).toMatch(/8:22/);
+    expect(formatMessageTime(UTC_TS, "America/Chicago")).toMatch(/9:52/);
+  });
+
+  it("returns empty text for invalid timestamps instead of a wrong time", () => {
+    expect(formatMessageTime("not a time")).toBe("");
+  });
+});
 
 describe("secret proposal video", () => {
   it("treats a [SECRET]-prefixed title as locked, case-insensitively", () => {

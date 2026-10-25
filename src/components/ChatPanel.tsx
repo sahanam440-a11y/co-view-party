@@ -7,6 +7,7 @@ import { DeleteMessageDialog } from './DeleteMessageDialog';
 import { StickerKeyboard } from './StickerKeyboard';
 import { TypingIndicator } from './TypingIndicator';
 import type { Database } from '@/integrations/supabase/types';
+import { formatMessageTime } from '@/lib/messageTime';
 import type { ReadReceiptData } from '@/hooks/useReadReceipts';
 import type { ReactionData } from '@/hooks/useMessageReactions';
 
@@ -140,7 +141,7 @@ export const ChatPanel = ({ messages, onSendMessage, onDeleteMessage, onEditMess
   }, [messageToDelete, onDeleteMessage]);
 
   const formatTime = (date: string) => {
-    return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return formatMessageTime(date);
   };
 
   // Create a map of message IDs to messages for quick lookup
