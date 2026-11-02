@@ -123,7 +123,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       // Already in the room — refresh last_seen_at so we show as online immediately
       await supabase
         .from('room_participants')
-        .update({ last_seen_at: new Date().toISOString(), user_name: userName })
+        .update({ last_seen_at: new Date().toISOString(), user_name: userName, ...deviceClockFields() })
         .eq('id', existing.id);
     } else {
       // Check participant limit for lovebirds rooms
@@ -146,6 +146,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         session_id: sessionId,
         is_host: room.host_id === sessionId,
         last_seen_at: new Date().toISOString(),
+        ...deviceClockFields(),
       });
     }
 
@@ -460,7 +461,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     const sendHeartbeat = async () => {
       await supabase
         .from('room_participants')
-        .update({ last_seen_at: new Date().toISOString() })
+        .update({ last_seen_at: new Date().toISOString(), ...deviceClockFields() })
         .eq('room_id', room.id)
         .eq('session_id', sessionId);
     };
