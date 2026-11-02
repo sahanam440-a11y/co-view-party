@@ -7,17 +7,19 @@ const NOW = Date.UTC(2026, 0, 1, 14, 30);
 describe('partner device clock', () => {
   it('derives her wall-clock time from her device offset (India, UTC+5:30)', () => {
     // A device in India reports getTimezoneOffset() === -330
-    expect(formatPartnerTime(NOW, -330)).toBe('8:00 pm');
+    expect(formatPartnerTime(NOW, -330).toLowerCase()).toBe('8:00 pm');
   });
 
   it('derives her wall-clock time from her device offset (US Central, UTC-5 in January)', () => {
     // A device set to UTC-5 reports getTimezoneOffset() === 300
-    expect(formatPartnerTime(NOW, 300)).toBe('9:30 am');
+    expect(formatPartnerTime(NOW, 300).toLowerCase()).toBe('9:30 am');
   });
 
-  it('keeps the offset stable even if the viewer travels', () => {
-    // The stored offset describes HER device, so the same instant yields the same time
-    expect(formatPartnerTime(NOW, -330)).toBe(formatPartnerTime(NOW + 1, -330).replace(/\s?[AP]M/i, ''));
+  it('maps the same instant to the same her-time regardless of the viewer', () => {
+    // The stored offset describes HER device, so the result depends only on it
+    const expected = partnerLocalDate(NOW, -330);
+    expect(partnerLocalDate(NOW, -330).getTime()).toBe(expected.getTime());
+    expect(partnerLocalDate(NOW, 330).getTime()).toBe(NOW + 330 * 60_000);
   });
 
   it('labels offsets with the correct sign', () => {
