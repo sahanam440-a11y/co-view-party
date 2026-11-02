@@ -19,7 +19,7 @@ describe('partner device clock', () => {
     // The stored offset describes HER device, so the result depends only on it
     const expected = partnerLocalDate(NOW, -330);
     expect(partnerLocalDate(NOW, -330).getTime()).toBe(expected.getTime());
-    expect(partnerLocalDate(NOW, 330).getTime()).toBe(NOW + 330 * 60_000);
+    expect(partnerLocalDate(NOW, 330).getTime()).toBe(NOW - 330 * 60_000);
   });
 
   it('labels offsets with the correct sign', () => {
