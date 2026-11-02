@@ -571,6 +571,11 @@ const Room = () => {
               </>
             )}
 
+            {/* Partner's device clock (proposal room) */}
+            {isProposalRoom && (
+              <PartnerClock partnerName={partnerName} offsetMinutes={partnerOffset} isLive={partnerClockLive} />
+            )}
+
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
@@ -651,6 +656,11 @@ const Room = () => {
                   {/* Voice Chat */}
                   <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
                 </>
+              )}
+
+              {/* Partner's device clock (proposal room) */}
+              {isProposalRoom && (
+                <PartnerClock partnerName={partnerName} offsetMinutes={partnerOffset} isLive={partnerClockLive} />
               )}
 
               {/* Participants */}
