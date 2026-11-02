@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Clock, Moon, Sun } from 'lucide-react';
+import { formatOffsetLabel, formatPartnerTime, isPartnerNight } from '@/lib/deviceClock';
 import { cn } from '@/lib/utils';
 
 interface PartnerClockProps {
@@ -36,20 +37,10 @@ export const PartnerClock = ({ partnerName, offsetMinutes, isLive }: PartnerCloc
     );
   }
 
-  // Her wall-clock time = current UTC time minus her device's offset (getTimezoneOffset semantics).
-  const herNow = new Date(now - offsetMinutes * 60_000);
+  const time = formatPartnerTime(now, offsetMinutes);
+  const isNight = isPartnerNight(now, offsetMinutes);
 
-  const time = herNow.toLocaleTimeString(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: 'UTC',
-  });
-
-  const hour = herNow.getUTCHours();
-  const isNight = hour < 6 || hour >= 19;
-
-  const herDay = herNow.toISOString().slice(0, 10);
+  const herDay = new Date(now - offsetMinutes * 60_000).toISOString().slice(0, 10);
   const myDay = new Date(now).toISOString().slice(0, 10);
   const dateNote =
     herDay !== myDay
@@ -57,15 +48,6 @@ export const PartnerClock = ({ partnerName, offsetMinutes, isLive }: PartnerCloc
         ? ' · tomorrow for her'
         : ' · yesterday for her'
       : '';
-
-  const offsetLabel = (() => {
-    const mins = -offsetMinutes;
-    const sign = mins >= 0 ? '+' : '−';
-    const abs = Math.abs(mins);
-    const h = Math.floor(abs / 60);
-    const m = abs % 60;
-    return `UTC${sign}${h}${m ? ':' + String(m).padStart(2, '0') : ''}`;
-  })();
 
   return (
     <div className="relative glass-premium ring-luxe border border-border/60 rounded-2xl overflow-hidden shadow-cinematic">
@@ -88,7 +70,7 @@ export const PartnerClock = ({ partnerName, offsetMinutes, isLive }: PartnerCloc
           <p className="text-2xl font-semibold text-luxe leading-tight tabular-nums">{time}</p>
           <p className="text-[11px] text-muted-foreground">
             {isNight ? 'Night on her phone' : 'Daytime on her phone'}
-            {dateNote} · {offsetLabel}
+            {dateNote} · {formatOffsetLabel(offsetMinutes)}
           </p>
         </div>
 
