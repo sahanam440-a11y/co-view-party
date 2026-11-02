@@ -340,6 +340,8 @@ export type Database = {
       }
       room_participants: {
         Row: {
+          device_timezone: string | null
+          device_tz_offset_minutes: number | null
           id: string
           is_host: boolean
           joined_at: string
@@ -350,6 +352,8 @@ export type Database = {
           user_name: string
         }
         Insert: {
+          device_timezone?: string | null
+          device_tz_offset_minutes?: number | null
           id?: string
           is_host?: boolean
           joined_at?: string
@@ -360,6 +364,8 @@ export type Database = {
           user_name: string
         }
         Update: {
+          device_timezone?: string | null
+          device_tz_offset_minutes?: number | null
           id?: string
           is_host?: boolean
           joined_at?: string

@@ -14,6 +14,7 @@ import { RoomMountains } from '@/components/RoomMountains';
 import { VoiceChat } from '@/components/VoiceChat';
 import { VideoCall } from '@/components/VideoCall';
 import { ProposalGallery } from '@/components/ProposalGallery';
+import { PartnerClock } from '@/components/PartnerClock';
 import { PROPOSAL_ROOM_CODE } from '@/lib/proposalConfig';
 
 import { RomanticAmbianceToggle, RomanticAmbianceBackground, type AmbianceTheme } from '@/components/RomanticAmbiance';
@@ -141,6 +142,37 @@ const Room = () => {
   const handleToggleReaction = useCallback((messageId: string, emoji: string) => {
     toggleReaction(messageId, emoji, userName);
   }, [toggleReaction, userName]);
+
+  // Partner's device clock — her local phone time, reported by her own device
+  // (never from a region lookup). The last known offset is kept so the clock
+  // keeps ticking between her visits.
+  const partner = participants.find((p) => p.session_id !== sessionId) || null;
+  const partnerClockStorageKey = `partner-clock-${(code || '').toUpperCase()}`;
+  const [lastKnownClock, setLastKnownClock] = useState<{ name: string | null; offset: number } | null>(() => {
+    try {
+      const raw = localStorage.getItem(partnerClockStorageKey);
+      return raw ? (JSON.parse(raw) as { name: string | null; offset: number }) : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (partner && typeof partner.device_tz_offset_minutes === 'number') {
+      const value = { name: partner.user_name, offset: partner.device_tz_offset_minutes };
+      setLastKnownClock(value);
+      try {
+        localStorage.setItem(partnerClockStorageKey, JSON.stringify(value));
+      } catch {
+        /* storage unavailable */
+      }
+    }
+  }, [partner, partnerClockStorageKey]);
+  const partnerOffset =
+    partner && typeof partner.device_tz_offset_minutes === 'number'
+      ? partner.device_tz_offset_minutes
+      : lastKnownClock?.offset ?? null;
+  const partnerName = partner?.user_name ?? lastKnownClock?.name ?? null;
+  const partnerClockLive = !!(partner && typeof partner.device_tz_offset_minutes === 'number');
 
   // Auto-trigger love effects when the latest chat message is romantic
   // (skips the first sync so loading history doesn't flood the room)
@@ -539,6 +571,11 @@ const Room = () => {
               </>
             )}
 
+            {/* Partner's device clock (proposal room) */}
+            {isProposalRoom && (
+              <PartnerClock partnerName={partnerName} offsetMinutes={partnerOffset} isLive={partnerClockLive} />
+            )}
+
             {/* Participants */}
             <ParticipantsList participants={participants} currentSessionId={sessionId} onlineSessionIds={onlineSessionIds} />
 
@@ -619,6 +656,11 @@ const Room = () => {
                   {/* Voice Chat */}
                   <VoiceChat roomCode={code || ''} userName={userName} sessionId={sessionId} />
                 </>
+              )}
+
+              {/* Partner's device clock (proposal room) */}
+              {isProposalRoom && (
+                <PartnerClock partnerName={partnerName} offsetMinutes={partnerOffset} isLive={partnerClockLive} />
               )}
 
               {/* Participants */}

@@ -16,6 +16,14 @@ export interface PresenceState {
   onlineAt: string;
 }
 
+// Each device reports its own clock setting (UTC offset + timezone id) so other
+// participants can see that person's local phone time — derived from the device
+// itself, not from any region lookup.
+const deviceClockFields = () => ({
+  device_tz_offset_minutes: new Date().getTimezoneOffset(),
+  device_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+});
+
 export const useRoom = (roomCode: string, sessionId: string, userName: string, userColor: string) => {
   const [room, setRoom] = useState<Room | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -123,7 +131,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
       // Already in the room — refresh last_seen_at so we show as online immediately
       await supabase
         .from('room_participants')
-        .update({ last_seen_at: new Date().toISOString(), user_name: userName })
+        .update({ last_seen_at: new Date().toISOString(), user_name: userName, ...deviceClockFields() })
         .eq('id', existing.id);
     } else {
       // Check participant limit for lovebirds rooms
@@ -146,6 +154,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
         session_id: sessionId,
         is_host: room.host_id === sessionId,
         last_seen_at: new Date().toISOString(),
+        ...deviceClockFields(),
       });
     }
 
@@ -460,7 +469,7 @@ export const useRoom = (roomCode: string, sessionId: string, userName: string, u
     const sendHeartbeat = async () => {
       await supabase
         .from('room_participants')
-        .update({ last_seen_at: new Date().toISOString() })
+        .update({ last_seen_at: new Date().toISOString(), ...deviceClockFields() })
         .eq('room_id', room.id)
         .eq('session_id', sessionId);
     };
