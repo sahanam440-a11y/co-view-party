@@ -16,6 +16,14 @@ export interface PresenceState {
   onlineAt: string;
 }
 
+// Each device reports its own clock setting (UTC offset + timezone id) so other
+// participants can see that person's local phone time — derived from the device
+// itself, not from any region lookup.
+const deviceClockFields = () => ({
+  device_tz_offset_minutes: new Date().getTimezoneOffset(),
+  device_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+});
+
 export const useRoom = (roomCode: string, sessionId: string, userName: string, userColor: string) => {
   const [room, setRoom] = useState<Room | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
