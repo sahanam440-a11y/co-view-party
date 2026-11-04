@@ -404,6 +404,27 @@ All colors MUST be HSL.
   --gradient-cinematic: linear-gradient(135deg, hsl(342 78% 78% / 0.12) 0%, hsl(315 45% 80% / 0.08) 50%, hsl(330 40% 68% / 0.12) 100%);
 }
 
+/* Jaa Bebulu girl-silhouette card — rose token override scoped to the card only. */
+.bebulu-card {
+  --background: 335 32% 10%;
+  --foreground: 345 55% 97%;
+  --card: 335 28% 13%;
+  --card-foreground: 345 55% 97%;
+  --popover: 335 26% 14%;
+  --popover-foreground: 345 55% 97%;
+  --primary: 342 82% 78%;
+  --primary-foreground: 335 45% 10%;
+  --secondary: 315 48% 80%;
+  --secondary-foreground: 335 45% 10%;
+  --muted: 335 24% 20%;
+  --muted-foreground: 340 20% 75%;
+  --accent: 335 30% 17%;
+  --accent-foreground: 345 55% 97%;
+  --border: 338 26% 30%;
+  --input: 338 26% 26%;
+  --ring: 342 82% 78%;
+}
+
 /* Love effect animations */
 @keyframes love-petal-fall {
   0% { transform: translateY(0) rotate(0deg); opacity: 0; }
