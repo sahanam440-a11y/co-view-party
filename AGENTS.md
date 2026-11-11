@@ -1,1 +1,2 @@
 - Keep YouTube URL parsing in `src/lib/youtubeUrl.ts` so playlist entry points share one tested validator and supported formats stay consistent.
+- Keep homepage entries for separately hosted special rooms in focused card components so redirect behavior and visual styling remain isolated.
