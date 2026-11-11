@@ -55,6 +55,18 @@ const Index = () => {
         {/* Room content — only visible after approval */}
         {isApproved && (
           <>
+            {/* Featured private room — kept first in the room list */}
+            <section className="container mx-auto px-4 pb-8 md:pb-10">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '75ms' }}>
+                  <div className="h-9 w-1 rounded-full bg-gradient-to-b from-secondary to-primary shadow-glow-primary" />
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">A Space for Jenni</h2>
+                  <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
+                </div>
+                <JenniAhensCard />
+              </div>
+            </section>
+
             {/* Section: Get Started */}
             <section className="container mx-auto px-4 pb-8 md:pb-10">
               <div className="max-w-6xl mx-auto">
@@ -102,18 +114,6 @@ const Index = () => {
                 <div className="flex justify-center">
                   <JaaBebuluCard userName={name} onNameChange={setName} updateUserName={updateUserName} />
                 </div>
-              </div>
-            </section>
-
-            {/* Section: a direct, private entry to Jenni Ahens' room */}
-            <section className="container mx-auto px-4 pb-8 md:pb-10">
-              <div className="max-w-6xl mx-auto">
-                <div className="flex items-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: '625ms' }}>
-                  <div className="h-9 w-1 rounded-full bg-gradient-to-b from-secondary to-primary shadow-glow-primary" />
-                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-luxe">A Space for Jenni</h2>
-                  <div className="flex-1 h-px ml-2 bg-gradient-to-r from-white/15 to-transparent" />
-                </div>
-                <JenniAhensCard />
               </div>
             </section>
 
