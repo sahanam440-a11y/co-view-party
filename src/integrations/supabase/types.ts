@@ -23,6 +23,7 @@ export type Database = {
           session_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -53,6 +54,7 @@ export type Database = {
           user_color: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -90,16 +92,17 @@ export type Database = {
           created_at: string
           game_id: string
           id: string
-          move_data: Json
+          move_data: NonNullable<Json>
           move_type: string
           session_id: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_id: string
           id?: string
-          move_data?: Json
+          move_data?: NonNullable<Json>
           move_type: string
           session_id: string
           user_name: string
@@ -108,7 +111,7 @@ export type Database = {
           created_at?: string
           game_id?: string
           id?: string
-          move_data?: Json
+          move_data?: NonNullable<Json>
           move_type?: string
           session_id?: string
           user_name?: string
@@ -134,6 +137,7 @@ export type Database = {
           user_color: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           game_id: string
           id?: string
@@ -177,6 +181,7 @@ export type Database = {
           updated_at: string
           winner_session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_turn?: string | null
@@ -220,6 +225,7 @@ export type Database = {
           session_id: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -249,6 +255,7 @@ export type Database = {
           video_title: string
           video_url: string
         }
+        ComputedFields: never
         Insert: {
           added_by: string
           created_at?: string
@@ -296,6 +303,7 @@ export type Database = {
           updated_at: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           break_duration?: number
           created_at?: string
@@ -351,6 +359,7 @@ export type Database = {
           user_color: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           device_timezone?: string | null
           device_tz_offset_minutes?: number | null
@@ -401,6 +410,7 @@ export type Database = {
           room_password: string | null
           room_type: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
