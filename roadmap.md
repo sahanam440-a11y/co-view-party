@@ -1,3 +1,4 @@
+- [ ] Remove Jaa Bebulu room and saved data.
 - [ ] Replace the neon palette and styling with Moonlit Cinema design tokens.
 - [ ] Refresh homepage, access gate, room cards, shared room shell, and room backgrounds without changing features.
 - [ ] Finish the Moonlit Cinema styling across VoiceChat, VideoCall, ParticipantsList, and themed panels.
